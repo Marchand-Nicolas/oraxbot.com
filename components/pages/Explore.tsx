@@ -222,6 +222,7 @@ export default function Explore({ lang }: ExploreProps) {
   const menuAuthHandledRef = useRef(false);
   const actionHandledRef = useRef(false);
   const hasLoadedInitialPageRef = useRef(false);
+  const handledGroupLinkRef = useRef<string | null>(null);
 
   const resolveCurrentSession = useCallback(
     (platformOverride?: PlatformConfig | null) => {
@@ -715,7 +716,16 @@ export default function Explore({ lang }: ExploreProps) {
     const groupId = Array.isArray(router.query.group)
       ? router.query.group[0]
       : router.query.group;
-    if (!groupId) return;
+    if (!groupId) {
+      handledGroupLinkRef.current = null;
+      return;
+    }
+
+    // Ignore a stale query that is still present while closeViewGroup waits
+    // for router.push("/explore") to drop the ?group= param.
+    if (handledGroupLinkRef.current === String(groupId)) return;
+    handledGroupLinkRef.current = String(groupId);
+
     const selectedGroupId = groupId;
 
     let cancelled = false;
