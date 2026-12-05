@@ -1,4 +1,5 @@
 import type { GetServerSideProps } from "next";
+import Head from "next/head";
 import { useEffect, useState } from "react";
 import styles from "../../styles/Join.module.css";
 import dashboardStyles from "../../styles/Dashboard.module.css";
@@ -21,7 +22,7 @@ import {
   trackOraxPlusEvent,
 } from "../../utils/oraxPlus";
 import type { Channel, DiscordGuild, DiscordUser } from "../../types";
-import { voteLabel } from "../../utils/i18n";
+import { SITE_LOGO_URL, SITE_NAME, SITE_URL, voteLabel } from "../../utils/i18n";
 import {
   getOraxPlusPricing,
   getPricingRegion,
@@ -46,31 +47,150 @@ interface ChannelLimitData {
 
 interface JoinGroupProps {
   pricingRegion: PricingRegion;
+  preview: JoinGroupPreview;
+  inviteLinkId: string | null;
+}
+
+interface JoinGroupPreview {
+  found: boolean;
+  name: string | null;
+  description: string | null;
+  imageUrl: string | null;
+  serverCount: number;
+  messageCount: number;
+}
+
+const EMPTY_PREVIEW: JoinGroupPreview = {
+  found: false,
+  name: null,
+  description: null,
+  imageUrl: null,
+  serverCount: 0,
+  messageCount: 0,
+};
+
+function toMetaText(value: unknown, maxLength: number): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.length <= maxLength) return trimmed;
+  return `${trimmed.slice(0, maxLength - 1).trimEnd()}…`;
+}
+
+function toMetaCount(value: unknown): number {
+  const count = Number(value);
+  return Number.isFinite(count) && count > 0 ? Math.floor(count) : 0;
+}
+
+async function fetchJoinPreview(
+  linkId: string | null,
+): Promise<JoinGroupPreview> {
+  if (!linkId) return EMPTY_PREVIEW;
+  try {
+    const response = await fetch(`${config.apiV2}preview_group`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ linkId }),
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!response.ok) return EMPTY_PREVIEW;
+    const data = (await response.json()) as Record<string, unknown>;
+    if (!data || data.result === false) return EMPTY_PREVIEW;
+    const name = toMetaText(data.name, 100);
+    if (!name) return EMPTY_PREVIEW;
+    return {
+      found: true,
+      name,
+      description: toMetaText(data.description, 300),
+      imageUrl: toMetaText(data.image_url, 512),
+      serverCount: toMetaCount(data.server_count),
+      messageCount: toMetaCount(data.message_count),
+    };
+  } catch {
+    return EMPTY_PREVIEW;
+  }
+}
+
+function formatCount(count: number): string {
+  return count.toLocaleString("en-US");
+}
+
+function buildJoinMeta(preview: JoinGroupPreview, linkId: string | null) {
+  const url = linkId
+    ? `${SITE_URL}/join/${encodeURIComponent(linkId)}`
+    : `${SITE_URL}/join`;
+  const name = preview.name;
+
+  const title = name
+    ? `Join ${name} on ${SITE_NAME}`
+    : `Join an interserver group on ${SITE_NAME}`;
+
+  const stats: string[] = [];
+  if (preview.serverCount > 0) {
+    stats.push(
+      `${formatCount(preview.serverCount)} ${
+        preview.serverCount === 1 ? "server" : "servers"
+      } connected`,
+    );
+  }
+  if (preview.messageCount > 0) {
+    stats.push(`${formatCount(preview.messageCount)} messages synced`);
+  }
+
+  const fallbackDescription = name
+    ? `You have been invited to join the ${name} interserver group${
+        stats.length ? ` — ${stats.join(", ")}` : ""
+      }. Connect a channel to start chatting.`
+    : "Connect a channel to chat across servers on Discord, Fluxer and Telegram.";
+
+  return {
+    url,
+    title,
+    description: preview.description || fallbackDescription,
+    image: preview.imageUrl || SITE_LOGO_URL,
+    imageAlt: name ? `${name} on ${SITE_NAME}` : SITE_NAME,
+  };
 }
 
 export const getServerSideProps: GetServerSideProps<JoinGroupProps> = async ({
   req,
-}) => ({
-  props: {
-    pricingRegion: getPricingRegion(req.headers["x-vercel-ip-country"]),
-  },
-});
+  params,
+}) => {
+  const inviteLinkId =
+    typeof params?.linkId === "string" ? params.linkId : null;
+  const preview = await fetchJoinPreview(inviteLinkId);
+
+  return {
+    props: {
+      pricingRegion: getPricingRegion(req.headers["x-vercel-ip-country"]),
+      preview,
+      inviteLinkId,
+    },
+  };
+};
 
 function getPlatformToken(platform: PlatformConfig): string | null {
   const token = getCookie(platform.cookieName);
   return token && token !== "undefined" ? token : null;
 }
 
-export default function JoinGroup({ pricingRegion }: JoinGroupProps) {
+export default function JoinGroup({
+  pricingRegion,
+  preview,
+  inviteLinkId,
+}: JoinGroupProps) {
   const router = useRouter();
   const pricing = getOraxPlusPricing(pricingRegion, "en");
+  const meta = buildJoinMeta(preview, inviteLinkId);
   const [platformSlug, setPlatformSlug] = useState<string | null>(null);
   const [guilds, setGuilds] = useState<DiscordGuild[]>([]);
   const [user, setUser] = useState<DiscordUser | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
   const [loadingGuilds, setLoadingGuilds] = useState(false);
   const [loadingChannels, setLoadingChannels] = useState(false);
-  const [group, setGroup] = useState<Record<string, unknown>>({});
+  const [group, setGroup] = useState<Record<string, unknown>>(() =>
+    preview.found ? { result: true, name: preview.name } : {},
+  );
   const [channels, setChannels] = useState<{ result?: Channel[] }>({});
   const [joiningChannelId, setJoiningChannelId] = useState<string | null>(
     null,
@@ -112,17 +232,26 @@ export default function JoinGroup({ pricingRegion }: JoinGroupProps) {
 
   useEffect(() => {
     if (!router.isReady || !linkId) return;
-    fetch(`${config.apiV2}preview_group`, {
-      method: "POST",
-      body: JSON.stringify({ linkId }),
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-      .then((res) => res.json())
-      .then((res) => {
-        setGroup(res);
-      });
+
+    // The server already fetched the preview for the embed metadata; reuse it
+    // instead of paying for a second identical request after hydration.
+    if (preview.found) {
+      setGroup({ result: true, name: preview.name });
+    } else {
+      setGroup({});
+      fetch(`${config.apiV2}preview_group`, {
+        method: "POST",
+        body: JSON.stringify({ linkId }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+        .then((res) => res.json())
+        .then((res) => {
+          setGroup(res);
+        });
+    }
+
     // Default to the platform the user just logged in with (?platform=), else
     // the first one they are already logged into, else Discord.
     const requestedPlatform = getPlatform(router.query.platform);
@@ -132,7 +261,7 @@ export default function JoinGroup({ pricingRegion }: JoinGroupProps) {
         : platformList.find((p) => getPlatformToken(p));
     setPlatformSlug((current) => current ?? (activePlatform?.slug || "discord"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [router.isReady, linkId]);
+  }, [router.isReady, linkId, preview.found, preview.name]);
 
   // Back from Stripe after unlocking Orax Plus for the group owner.
   const checkoutResult = router.query.orax_plus;
@@ -384,6 +513,21 @@ export default function JoinGroup({ pricingRegion }: JoinGroupProps) {
 
   return (
     <>
+      <Head>
+        <title>{meta.title}</title>
+        <meta name="description" content={meta.description} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content={SITE_NAME} />
+        <meta property="og:title" content={meta.title} />
+        <meta property="og:description" content={meta.description} />
+        <meta property="og:url" content={meta.url} />
+        <meta property="og:image" content={meta.image} />
+        <meta property="og:image:alt" content={meta.imageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={meta.title} />
+        <meta name="twitter:description" content={meta.description} />
+        <meta name="twitter:image" content={meta.image} />
+      </Head>
       <div className={dashboardStyles.background} />
       <div className={styles.page}>
         <a href="/" target="_blank" rel="noreferrer">
