@@ -63,16 +63,16 @@ const fr: Translation = {
       " Abonnez-vous à Orax Plus pour activer la traduction automatique de ce groupe.",
     voteNotDetectedTitle: "Vote non détecté pour le moment",
     voteNotDetectedDesc:
-      "Top.gg traite peut-être encore votre vote. Si Orax Plus n'apparaît pas d'ici une minute, rechargez la page.",
+      "Votre vote est peut-être encore en cours de traitement. Si Orax Plus n'apparaît pas d'ici une minute, rechargez la page.",
     activatedTitle: "Orax Plus activé",
     activatedExtendedDesc:
-      "Votre vote Top.gg a prolongé le plan de ce serveur.",
-    activatedNewDesc: "Votre vote Top.gg a été appliqué à ce serveur.",
+      "Votre vote a prolongé le plan de ce serveur.",
+    activatedNewDesc: "Votre vote a été appliqué à ce serveur.",
     activatedTopggDesc:
-      "Votre dernier vote Top.gg a été appliqué à ce serveur.",
+      "Votre dernier vote a été appliqué à ce serveur.",
     voteOpenedTitle: "Vote ouvert",
     voteOpenedDesc:
-      "Orax Plus s'activera automatiquement lorsque Top.gg enverra le vote.",
+      "Orax Plus s'activera automatiquement dès que votre vote sera détecté.",
     voteSetupFailedTitle: "Échec de la préparation du vote",
     retrievingVote: "Récupération de votre vote…",
     activatedFluxerDesc: "Votre vote a été appliqué à ce serveur.",
@@ -427,7 +427,7 @@ const fr: Translation = {
   },
 
   vote: {
-    topgg: "Voter sur Top.gg",
+    topgg: "Voter sur Botillon",
     fluxerlist: "Voter sur Fluxerlist",
   },
 

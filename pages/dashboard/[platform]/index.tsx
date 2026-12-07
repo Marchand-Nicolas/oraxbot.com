@@ -707,7 +707,9 @@ function Dashboard({
                           provider:
                             voteProvider.provider === "fluxerlist"
                               ? "Fluxerlist"
-                              : "Top.gg",
+                              : lang === "fr"
+                                ? "Botillon"
+                                : "Top.gg",
                         })
                       : tt("oraxPlus.freeDescNoVote")}
                 </p>

@@ -3,7 +3,7 @@ import { notify } from "../components/ui/NotificationSystem";
 import type { OraxPlusStatus } from "../types";
 import { platformApi } from "./platformApi";
 import type { PlatformConfig } from "./platforms";
-import { t } from "./i18n";
+import { getGlobalLanguage, t } from "./i18n";
 
 interface OraxPlusVoteResult {
   activated: boolean;
@@ -50,8 +50,14 @@ export function trackOraxPlusEvent(
 const FLUXERLIST_POLL_INTERVAL_MS = 5000;
 let fluxerlistVoteAttempt: Promise<OraxPlusVoteResult> | null = null;
 
+function getDiscordFallbackVoteUrl() {
+  return getGlobalLanguage() === "fr"
+    ? config.botillonVoteUrl
+    : config.topggVoteUrl;
+}
+
 export function openTopggVote() {
-  window.open(config.topggVoteUrl, "_blank");
+  window.open(getDiscordFallbackVoteUrl(), "_blank");
   notify.info(
     t("oraxPlus.voteOpenedTitle"),
     t("oraxPlus.voteOpenedDesc"),
@@ -116,11 +122,15 @@ async function startTopggVote(
       activated?: boolean;
       vote_url?: string;
       message?: string;
-    }>("start_orax_plus_vote", { guildId, origin }, { platform });
+    }>(
+      "start_orax_plus_vote",
+      { guildId, origin, locale: getGlobalLanguage() },
+      { platform },
+    );
 
     if (!data?.result) {
       throw new Error(
-        data?.message || "Unable to prepare the Top.gg vote for this server.",
+        data?.message || "Unable to prepare the vote for this server.",
       );
     }
 
@@ -134,25 +144,27 @@ async function startTopggVote(
     }
 
     const voteUrl =
-      typeof data.vote_url === "string" ? data.vote_url : config.topggVoteUrl;
+      typeof data.vote_url === "string"
+        ? data.vote_url
+        : getDiscordFallbackVoteUrl();
     if (voteWindow) {
       voteWindow.location.href = voteUrl;
     } else {
       window.location.href = voteUrl;
     }
-    notify.success(
-      t("oraxPlus.activatedTitle"),
-      t("oraxPlus.activatedTopggDesc"),
+    notify.info(
+      t("oraxPlus.voteOpenedTitle"),
+      t("oraxPlus.voteOpenedDesc"),
     );
     return { activated: false, voteOpened: true };
   } catch (error) {
-voteWindow?.close();
-      notify.error(
-        t("oraxPlus.voteSetupFailedTitle"),
-        error instanceof Error
-          ? error.message
-          : "Unable to prepare the Top.gg vote.",
-      );
+    voteWindow?.close();
+    notify.error(
+      t("oraxPlus.voteSetupFailedTitle"),
+      error instanceof Error
+        ? error.message
+        : "Unable to prepare the vote.",
+    );
     return { activated: false, voteOpened: false };
   }
 }
