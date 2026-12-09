@@ -1,53 +1,30 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useMemo, type ChangeEvent } from "react";
 import styles from "../../../../styles/components/dashboard/groupSettings/settings.module.css";
-import { platformApi } from "../../../../utils/platformApi";
 import TextInput from "../../../ui/textInput";
 import type { FilterRule } from "../../../../types";
+import { useGroupSettings } from "../../../../hooks/useGroupSettings";
 import { t } from "../../../../utils/i18n";
 
-interface FiltersProps {
-  groupId?: string | string[];
-  guildId?: string | string[];
-}
+const parseFilterRules = (raw: unknown): FilterRule[] => {
+  if (!raw) return [];
+  try {
+    const rules = JSON.parse(String(raw));
+    return Array.isArray(rules) ? rules : [];
+  } catch (error) {
+    console.error("Error parsing filter rules:", error);
+    return [];
+  }
+};
 
-const Filters = ({ groupId, guildId }: FiltersProps) => {
-  const [filterRules, setFilterRules] = useState<FilterRule[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+const Filters = () => {
+  const { settings, saveSetting } = useGroupSettings();
+  const filterRules = useMemo(
+    () => parseFilterRules(settings.filterRules),
+    [settings.filterRules],
+  );
 
-  useEffect(() => {
-    if (!groupId || !guildId) return;
-
-    // Fetch initial filter rules
-    platformApi<{ filterRules?: string }>("get_group_settings_field", {
-      groupId,
-      guildId,
-      fieldName: "filterRules",
-    })
-      .then((data) => {
-        try {
-          const rules = data.filterRules ? JSON.parse(data.filterRules) : [];
-          setFilterRules(Array.isArray(rules) ? rules : []);
-        } catch (error) {
-          console.error("Error parsing filter rules:", error);
-          setFilterRules([]);
-        }
-        setIsLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error fetching filter rules:", error);
-        setFilterRules([]);
-        setIsLoading(false);
-      });
-  }, [groupId, guildId]);
-
-  const saveFilterRules = (rules: FilterRule[]) => {
-    platformApi("set_group_settings_field", {
-      groupId,
-      guildId,
-      fieldName: "filterRules",
-      fieldValue: JSON.stringify(rules),
-    });
-  };
+  const saveFilterRules = (rules: FilterRule[]) =>
+    saveSetting("filterRules", JSON.stringify(rules));
 
   const addRule = () => {
     const newRule: FilterRule = {
@@ -56,37 +33,20 @@ const Filters = ({ groupId, guildId }: FiltersProps) => {
       condition: "exclude",
       value: "",
     };
-    const updatedRules = [...filterRules, newRule];
-    setFilterRules(updatedRules);
-    saveFilterRules(updatedRules);
+    saveFilterRules([...filterRules, newRule]);
   };
 
   const removeRule = (ruleId: string) => {
-    const updatedRules = filterRules.filter((rule) => rule.id !== ruleId);
-    setFilterRules(updatedRules);
-    saveFilterRules(updatedRules);
+    saveFilterRules(filterRules.filter((rule) => rule.id !== ruleId));
   };
 
   const updateRule = (ruleId: string, patch: Partial<FilterRule>) => {
-    setFilterRules((prevRules) => {
-      const updatedRules = prevRules.map((rule) =>
+    saveFilterRules(
+      filterRules.map((rule) =>
         rule.id === ruleId ? { ...rule, ...patch } : rule,
-      );
-      saveFilterRules(updatedRules);
-      return updatedRules;
-    });
+      ),
+    );
   };
-
-  if (isLoading) {
-return (
-        <>
-          <label>
-            <strong>{t("filters.title")}</strong>
-          </label>
-          <label>{t("filters.loading")}</label>
-        </>
-      );
-    }
 
   return (
     <>

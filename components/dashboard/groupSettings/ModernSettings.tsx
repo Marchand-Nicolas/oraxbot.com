@@ -63,15 +63,13 @@ const ModernSettings = ({
           <h3 className={styles.sectionTitle}>{t("groupSettings.basicConfig")}</h3>
 
           <div className={styles.settingItem}>
-            <CustomUsernames groupId={groupId} guildId={guildId} />
+            <CustomUsernames />
           </div>
 
           <div className={styles.settingItem}>
             <OptionsField
               label={t("groupSettings.repliesStyle")}
               fieldName="replyStyle"
-              groupId={groupId}
-              guildId={guildId}
               options={[
                 { name: t("groupSettings.repliesModern"), value: "modern" },
                 { name: t("groupSettings.repliesEmbed"), value: "embed" },
@@ -87,8 +85,6 @@ const ModernSettings = ({
               label={t("groupSettings.allowEveryone")}
               description={t("groupSettings.allowEveryoneDesc")}
               fieldName="allowEveryone"
-              groupId={groupId}
-              guildId={guildId}
             />
           </div>
 
@@ -97,8 +93,6 @@ const ModernSettings = ({
               label={t("groupSettings.syncMentions")}
               description={t("groupSettings.syncMentionsDesc")}
               fieldName="syncMentions"
-              groupId={groupId}
-              guildId={guildId}
             />
           </div>
 
@@ -119,8 +113,6 @@ const ModernSettings = ({
                 </>
               }
               fieldName="acceptCalls"
-              groupId={groupId}
-              guildId={guildId}
             />
           </div>
 
@@ -129,8 +121,6 @@ const ModernSettings = ({
               label={t("groupSettings.translation")}
               description={t("groupSettings.translationDesc")}
               fieldName="translation"
-              groupId={groupId}
-              guildId={guildId}
               forceUnchecked={shouldBlockTranslation}
               onBeforeEnable={requireOraxPlus}
               labelAdornment={
@@ -162,8 +152,6 @@ const ModernSettings = ({
               label={t("groupSettings.blacklist")}
               description={t("groupSettings.blacklistDesc")}
               fieldName="wordBlacklist"
-              groupId={groupId}
-              guildId={guildId}
               placeholder={t("groupSettings.blacklistPlaceholder")}
               parser={(value) => value.replace(/\s*,\s*/g, ",")}
             />
@@ -174,15 +162,13 @@ const ModernSettings = ({
               label={t("groupSettings.interservRules")}
               description={t("groupSettings.interservRulesDesc")}
               fieldName="rules"
-              groupId={groupId}
-              guildId={guildId}
               placeholder={t("groupSettings.interservRulesPlaceholder")}
               rows={8}
             />
           </div>
 
           <div className={styles.settingItem}>
-            <LogMessages groupId={groupId} guildId={guildId} />
+            <LogMessages guildId={guildId} />
           </div>
         </div>
       </div>

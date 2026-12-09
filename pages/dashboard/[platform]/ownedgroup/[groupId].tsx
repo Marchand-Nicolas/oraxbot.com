@@ -28,6 +28,7 @@ import {
   t,
 } from "../../../../utils/i18n";
 import { LanguageProvider } from "../../../../hooks/useLanguage";
+import { GroupSettingsProvider } from "../../../../hooks/useGroupSettings";
 import { useOraxPlusVotePolling } from "../../../../hooks/useOraxPlusVotePolling";
 import {
   getOraxPlusPricing,
@@ -166,6 +167,18 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
     guildIcon && guildIcon !== "null" && platform
       ? platform.getGuildBackgroundUrl({ id: guildId ?? "", icon: guildIcon })
       : null;
+
+  // Shown while either the group data or the shared settings request is in
+  // flight.
+  const settingsSkeleton = (
+    <div className={styles.settingsContainer}>
+      <Skeleton height="500px" width="calc(50% - 10px)" marginRight="20px" />
+      <Skeleton height="500px" width="calc(50% - 10px)" />
+      <br />
+      <br />
+      <Skeleton height="200px" width="100%" />
+    </div>
+  );
 
   return (
     <LanguageProvider lang={lang}>
@@ -331,31 +344,27 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
           </div>
         )}
 
-        {/* Settings Sections */}
-        {loading ? (
-          <div className={styles.settingsContainer}>
-            <Skeleton
-              height="500px"
-              width="calc(50% - 10px)"
-              marginRight="20px"
-            />
-            <Skeleton height="500px" width="calc(50% - 10px)" />
-            <br />
-            <br />
-            <Skeleton height="200px" width="100%" />
-          </div>
-        ) : (
-          <>
-            <ModernSettings
-              oraxPlus={oraxPlus}
-              onRefreshOraxPlus={refreshOraxPlusStatus}
-              onStartOraxPlusVote={startOraxPlusVote}
-              onStartOraxPlusCheckout={startOraxPlusCheckout}
-              pricing={pricing}
-            />
-            <ModernAdvancedSettings />
-          </>
-        )}
+        {/* Settings Sections: one shared request feeds every settings field. */}
+        <GroupSettingsProvider
+          groupId={groupId}
+          guildId={guildId}
+          fallback={settingsSkeleton}
+        >
+          {loading ? (
+            settingsSkeleton
+          ) : (
+            <>
+              <ModernSettings
+                oraxPlus={oraxPlus}
+                onRefreshOraxPlus={refreshOraxPlusStatus}
+                onStartOraxPlusVote={startOraxPlusVote}
+                onStartOraxPlusCheckout={startOraxPlusCheckout}
+                pricing={pricing}
+              />
+              <ModernAdvancedSettings />
+            </>
+          )}
+        </GroupSettingsProvider>
 
         {/* Activity Graph */}
         <div className={styles.settingsContainer}>

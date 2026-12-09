@@ -2,59 +2,60 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import config from "../../../../utils/config.json";
 import styles from "../../../../styles/components/dashboard/groupSettings/settings.module.css";
 import { platformApi } from "../../../../utils/platformApi";
+import {
+  getSettingString,
+  useOptionalGroupSettings,
+} from "../../../../hooks/useGroupSettings";
 import { t } from "../../../../utils/i18n";
+
+interface Option {
+  id?: string;
+  name?: string;
+  value?: string;
+  label?: string;
+}
 
 interface OptionsFieldProps {
   label: string;
   fieldName: string;
   description?: string;
-  groupId?: string | string[];
   guildId?: string | string[];
+  // Channel scope: reads/writes the channel's own settings instead of the
+  // group settings shared through the context.
   channelId?: string | string[];
-  apiEndpoint?: string;
-  saveEndpoint?: string;
-  options?: { id?: string; name?: string; value?: string; label?: string }[];
+  options?: Option[];
 }
 
 const OptionsField = ({
   label,
   fieldName,
   description = "",
-  groupId,
   guildId,
   channelId,
-  apiEndpoint = `${config.apiV2}get_group_settings_field`,
-  saveEndpoint = `${config.apiV2}set_group_settings_field`,
   options = [],
 }: OptionsFieldProps) => {
-  const [fieldValue, setFieldValue] = useState("");
-  const [availableOptions, setAvailableOptions] = useState<
-    { id?: string; name?: string; value?: string; label?: string }[]
-  >(options);
-  const effectiveGetEndpoint = channelId
-    ? `${config.apiV2}get_channel_settings_field`
-    : apiEndpoint;
-  const effectiveSetEndpoint = channelId
-    ? `${config.apiV2}set_channel_settings_field`
-    : saveEndpoint;
+  const groupSettings = useOptionalGroupSettings();
+  const [channelValue, setChannelValue] = useState("");
+  const [availableOptions, setAvailableOptions] = useState<Option[]>(options);
+  const fieldValue = channelId
+    ? channelValue
+    : getSettingString(groupSettings?.settings ?? {}, fieldName);
 
   useEffect(() => {
     if (!guildId || !fieldName) return;
 
-    // Fetch initial field value
-    platformApi<Record<string, unknown>>(effectiveGetEndpoint, {
-      groupId,
-      guildId,
-      channelId,
-      fieldName,
-    })
-      .then((data) => {
-        setFieldValue(
+    if (channelId) {
+      platformApi<Record<string, unknown>>(
+        `${config.apiV2}get_channel_settings_field`,
+        { channelId, fieldName },
+      ).then((data) => {
+        setChannelValue(
           typeof data[fieldName] != "undefined"
             ? String(data[fieldName])
             : "",
         );
       });
+    }
 
     // Fetch dynamic options if not provided
     if (options.length === 0) {
@@ -71,25 +72,19 @@ const OptionsField = ({
         });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    groupId,
-    guildId,
-    channelId,
-    fieldName,
-    options,
-    apiEndpoint,
-    effectiveGetEndpoint,
-  ]);
+  }, [guildId, channelId, fieldName, options]);
 
   const handleChange = (value: string) => {
-    setFieldValue(value);
-    platformApi(effectiveSetEndpoint, {
-      groupId,
-      guildId,
-      channelId,
-      fieldName,
-      fieldValue: value,
-    });
+    if (channelId) {
+      setChannelValue(value);
+      platformApi(`${config.apiV2}set_channel_settings_field`, {
+        channelId,
+        fieldName,
+        fieldValue: value,
+      });
+      return;
+    }
+    groupSettings?.saveSetting(fieldName, value);
   };
 
   return (

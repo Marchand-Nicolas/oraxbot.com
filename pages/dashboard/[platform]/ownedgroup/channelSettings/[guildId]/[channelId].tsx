@@ -158,7 +158,6 @@ export default function ChannelSettings() {
                     label={t("channelSettings.translationLanguage")}
                     description={t("channelSettings.translationLanguageDesc")}
                     fieldName="translationLanguage"
-                    groupId={groupId}
                     guildId={guildId}
                     channelId={channelId}
                     options={translationLanguageOptions}
