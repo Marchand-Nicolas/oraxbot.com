@@ -13,6 +13,7 @@ const LOCALIZED_PATHS = new Set([
   "",
   "/pricing",
   "/login",
+  "/leaderboard",
   "/blog/discord-auto-translation-free",
 ]);
 
@@ -26,6 +27,7 @@ const STATIC_PAGES: PageEntry[] = [
   { path: "", priority: "1.0", changefreq: "weekly" },
   { path: "/pricing", priority: "0.8", changefreq: "monthly" },
   { path: "/explore", priority: "0.8", changefreq: "daily" },
+  { path: "/leaderboard", priority: "0.7", changefreq: "daily" },
   { path: "/privacy", priority: "0.3", changefreq: "yearly" },
   { path: "/tos", priority: "0.3", changefreq: "yearly" },
 ];

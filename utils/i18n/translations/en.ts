@@ -52,6 +52,8 @@ const en = {
       "Subscribe monthly or buy lifetime to unlock higher limits, auto-translate, /resync, and priority message delivery.",
     voteExpiresIn:
       "Expires in {time}, vote again to extend your plan.",
+    battleRewardExpiresIn:
+      "🏆 Won in the Group Battle, expires in {time}.",
     ownedGroups: "owned groups",
     channelsPerGroup: "channels per group",
     subscribe: "Subscribe {price}/mo",
@@ -255,8 +257,9 @@ const en = {
     usersLoading: "Searching users…",
     blacklist: "Blacklist",
     blacklistDesc:
-      "Prevent messages containing certain words from being sent in the interserver. Comma separated.",
-    blacklistPlaceholder: "Enter words separated by commas…",
+      "Prevent messages containing certain words from being sent in the interserver. Comma separated. Use * as a wildcard (e.g. *word, word*, *word*).",
+    blacklistPlaceholder:
+      "Enter words separated by commas (e.g. word, word*, *word*)…",
     interservRules: "Interserv rules",
     interservRulesDesc: 'These rules are displayed to users with the "/rules" command.',
     interservRulesPlaceholder: "Write the interserv rules here…",
@@ -319,7 +322,8 @@ const en = {
     includeDesc:
       "Only messages matching these rules will be forwarded (if no include rules, all messages pass)",
     excludeDesc: "Messages matching these rules will never be forwarded",
-    keywordsDesc: "Comma-separated words to match in message content",
+    keywordsDesc:
+      "Comma-separated words to match in message content. Supports * wildcards (e.g. *word, word*, *word*).",
     mediaDesc: "Filter based on message attachments and content type",
     authorDesc:
       "Filter based on the message author type (human, webhook, or bot)",
@@ -445,6 +449,7 @@ const en = {
     addToFluxer: "Add to Fluxer",
     docs: "Docs",
     explore: "Explore groups",
+    leaderboard: "Group Battle leaderboard",
     autoTranslateGuide: "Auto-translation guide",
     supportServer: "Support server",
     github: "GitHub",
@@ -646,6 +651,44 @@ const en = {
     selectServerChannelFirst: "Please select a server and a channel first.",
     closePublishMenu: "Close publish menu",
     closeJoinMenu: "Close join menu",
+  },
+
+  leaderboard: {
+    metaTitle: "Group Battle leaderboard — Orax",
+    metaDescription:
+      "Every month, interserver groups compete to be the most active community on Orax. See the live leaderboard.",
+    metaKeywords:
+      "Orax leaderboard, group battle, most active Discord groups, interserver ranking",
+    ogImageAlt: "Orax logo",
+    pageTitle: "Group Battle",
+    pageSubtitle:
+      "Every month, interserver groups compete to be the most active community on Orax.",
+    endsIn: "season ends in",
+    seasonEnded: "season ended",
+    countdown: {
+      days: "Days",
+      hours: "Hours",
+      minutes: "Minutes",
+      seconds: "Seconds",
+      aria: "Time left in the season",
+    },
+    loading: "Loading leaderboard…",
+    loadError: "An error occurred while loading the leaderboard. Please try again.",
+    empty: "No group has scored yet this season. Be the first!",
+    points: "{points} pts",
+    authors: "{count} authors",
+    bonus: "+{bonus} bonus",
+    boostTooltip: "Vote boost active: +{bonus} points",
+    moreServers: "{count} more server(s)",
+    movedUp: "Moved up",
+    movedDown: "Moved down",
+    howToTitle: "How it works",
+    howToChat: "Every message of at least 4 words earns points for your group (max 4 messages per person per minute, so spam doesn't help).",
+    howToDiversity: "The more different people take part, the bigger your group's bonus.",
+    howToVote: "Each vote for Orax (Top.gg, Botillon) boosts your group by +10% for 12h. Votes stack!",
+    howToSeason: "Scores reset on the 1st of every month (UTC).",
+    useCommand: "Use /battle in a linked channel to see your group's rank and boost it.",
+    learnMore: "Learn more",
   },
 
   login: {

@@ -46,6 +46,8 @@ const es: Translation = {
     freeDescNoVote:
       "Suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, /resync y entrega prioritaria de mensajes.",
     voteExpiresIn: "Expira en {time}, vuelve a votar para extender tu plan.",
+    battleRewardExpiresIn:
+      "🏆 Ganado en la Batalla de grupos, expira en {time}.",
     ownedGroups: "grupos propios",
     channelsPerGroup: "canales por grupo",
     subscribe: "Suscribirse {price}/mes",
@@ -254,8 +256,9 @@ const es: Translation = {
     usersLoading: "Buscando usuarios…",
     blacklist: "Lista negra",
     blacklistDesc:
-      "Evitar que los mensajes que contengan ciertas palabras se envíen en el interservidor. Separados por comas.",
-    blacklistPlaceholder: "Introduce palabras separadas por comas…",
+      "Evitar que los mensajes que contengan ciertas palabras se envíen en el interservidor. Separados por comas. Usa * como comodín (p. ej. *palabra, palabra*, *palabra*).",
+    blacklistPlaceholder:
+      "Introduce palabras separadas por comas (p. ej. palabra, palabra*, *palabra*)…",
     interservRules: "Reglas del interservidor",
     interservRulesDesc:
       'Estas reglas se muestran a los usuarios con el comando "/rules".',
@@ -323,7 +326,7 @@ const es: Translation = {
     excludeDesc:
       "Los mensajes que coincidan con estas reglas nunca serán reenviados",
     keywordsDesc:
-      "Palabras separadas por comas para coincidir en el contenido del mensaje",
+      "Palabras separadas por comas para coincidir en el contenido del mensaje. Admite comodines * (p. ej. *palabra, palabra*, *palabra*).",
     mediaDesc:
       "Filtrar basándose en los archivos adjuntos del mensaje y el tipo de contenido",
     authorDesc:
@@ -453,6 +456,7 @@ const es: Translation = {
     addToFluxer: "Añadir a Fluxer",
     docs: "Documentación",
     explore: "Explorar grupos",
+    leaderboard: "Clasificación de la Batalla",
     autoTranslateGuide: "Guía de traducción automática",
     supportServer: "Servidor de soporte",
     github: "GitHub",
@@ -655,6 +659,44 @@ const es: Translation = {
     selectServerChannelFirst: "Selecciona primero un servidor y un canal.",
     closePublishMenu: "Cerrar menú de publicación",
     closeJoinMenu: "Cerrar menú para unirse",
+  },
+
+  leaderboard: {
+    metaTitle: "Clasificación de la Batalla de grupos — Orax",
+    metaDescription:
+      "Cada mes, los grupos interserver compiten por ser la comunidad más activa de Orax. Consulta la clasificación en directo.",
+    metaKeywords:
+      "clasificación Orax, batalla de grupos, grupos de Discord más activos, ranking interserver",
+    ogImageAlt: "Logo de Orax",
+    pageTitle: "Batalla de grupos",
+    pageSubtitle:
+      "Cada mes, los grupos interserver compiten por ser la comunidad más activa de Orax.",
+    endsIn: "la temporada termina en",
+    seasonEnded: "temporada terminada",
+    countdown: {
+      days: "Días",
+      hours: "Horas",
+      minutes: "Minutos",
+      seconds: "Segundos",
+      aria: "Tiempo restante de la temporada",
+    },
+    loading: "Cargando clasificación…",
+    loadError: "Se produjo un error al cargar la clasificación. Inténtalo de nuevo.",
+    empty: "Ningún grupo ha puntuado todavía esta temporada. ¡Sé el primero!",
+    points: "{points} pts",
+    authors: "{count} autores",
+    bonus: "+{bonus} de bonus",
+    boostTooltip: "Boost de voto activo: +{bonus} de puntos",
+    moreServers: "{count} servidor(es) más",
+    movedUp: "Ha subido",
+    movedDown: "Ha bajado",
+    howToTitle: "Cómo funciona",
+    howToChat: "Cada mensaje de al menos 4 palabras da puntos a tu grupo (máx. 4 mensajes por persona por minuto: hacer spam no sirve).",
+    howToDiversity: "Cuantas más personas distintas participan, mayor es el bonus de tu grupo.",
+    howToVote: "Cada voto por Orax (Top.gg, Botillon) da +10% de puntos a tu grupo durante 12h. ¡Los votos se acumulan!",
+    howToSeason: "Las puntuaciones se reinician el día 1 de cada mes (UTC).",
+    useCommand: "Usa /battle en un canal vinculado para ver la posición de tu grupo e impulsarlo.",
+    learnMore: "Más información",
   },
 
   login: {

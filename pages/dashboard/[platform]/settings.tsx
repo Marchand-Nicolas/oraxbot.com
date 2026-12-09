@@ -417,11 +417,14 @@ function SelfHostedFluxerSection({
   const showVoteButton = Boolean(
     voteLabel && (!oraxPlusActive || oraxPlusSource === voteSource),
   );
-  const showMonthlyButton = !oraxPlusActive || oraxPlusSource === voteSource;
+  const isBattleReward = oraxPlusActive && oraxPlusSource === "battle_reward";
+  const showMonthlyButton =
+    !oraxPlusActive || oraxPlusSource === voteSource || isBattleReward;
   const showLifetimeButton =
     !oraxPlusActive ||
     oraxPlusSource === voteSource ||
-    oraxPlusSource === "stripe";
+    oraxPlusSource === "stripe" ||
+    isBattleReward;
 
   useEffect(() => {
     if (!targetGuildId && guilds[0]?.id) {

@@ -241,7 +241,10 @@ function Dashboard({
         window.location.hash;
       window.history.replaceState({}, "", newUrl);
     } else if (oraxPlusResult === "cancelled") {
-      notify.error(tt("notifications.checkoutCancelledTitle"), tt("notifications.checkoutCancelledDesc"));
+      notify.error(
+        tt("notifications.checkoutCancelledTitle"),
+        tt("notifications.checkoutCancelledDesc"),
+      );
     }
   }, []);
 
@@ -296,10 +299,21 @@ function Dashboard({
       ? formatRemainingPlanTime(oraxPlus.entitlement.expiresAt)
       : null;
   const source = oraxPlus?.entitlement?.source;
-  const showVoteButton = voteProvider && (!oraxPlus?.active || source === voteSource);
-  const showMonthlyButton = !oraxPlus?.active || source === voteSource;
+  const isBattleReward = Boolean(
+    oraxPlus?.active && source === "battle_reward",
+  );
+  const battleRewardExpiresIn = isBattleReward
+    ? formatRemainingPlanTime(oraxPlus?.entitlement?.expiresAt)
+    : null;
+  const showVoteButton =
+    voteProvider && (!oraxPlus?.active || source === voteSource);
+  const showMonthlyButton =
+    !oraxPlus?.active || source === voteSource || isBattleReward;
   const showLifetimeButton =
-    !oraxPlus?.active || source === voteSource || source === "stripe";
+    !oraxPlus?.active ||
+    source === voteSource ||
+    source === "stripe" ||
+    isBattleReward;
   const isAtGroupLimit = ownedGroupsCount >= groupLimit;
 
   const startOraxPlusCheckout = (
@@ -509,7 +523,11 @@ function Dashboard({
           aria-hidden="true"
         />
       )}
-      <nav className={[styles.navbar, navOpen ? styles.navbarOpen : null].filter(Boolean).join(" ")}>
+      <nav
+        className={[styles.navbar, navOpen ? styles.navbarOpen : null]
+          .filter(Boolean)
+          .join(" ")}
+      >
         {activeGuilds.length > 0
           ? activeGuilds
               .sort((a, b) => {
@@ -560,7 +578,7 @@ function Dashboard({
             <button className={styles.button}>
               {tt("nav.support")}{" "}
               <strong>
-<svg
+                <svg
                   fill="none"
                   viewBox="0 0 24 24"
                   strokeWidth={1.5}
@@ -663,12 +681,17 @@ function Dashboard({
               onClick={() => {
                 const inviteUrl = platform.getInviteUrl(guild.id);
                 if (!inviteUrl) return;
-                popup(tt("nav.inviteBotWarningTitle"), tt("nav.inviteBotWarningBody"), "warning", {
-                  icon: meteor,
-                  action: function () {
-                    window.open(inviteUrl);
+                popup(
+                  tt("nav.inviteBotWarningTitle"),
+                  tt("nav.inviteBotWarningBody"),
+                  "warning",
+                  {
+                    icon: meteor,
+                    action: function () {
+                      window.open(inviteUrl);
+                    },
                   },
-                });
+                );
               }}
               className={styles.button}
             >
@@ -696,7 +719,9 @@ function Dashboard({
             <section className={styles.oraxPlusPanel}>
               <div>
                 <span className={styles.planBadge}>
-                  {oraxPlus?.active ? tt("oraxPlus.badgeActive") : tt("oraxPlus.badgeFree")}
+                  {oraxPlus?.active
+                    ? tt("oraxPlus.badgeActive")
+                    : tt("oraxPlus.badgeFree")}
                 </span>
                 <h2>{tt("oraxPlus.title")}</h2>
                 <p>
@@ -716,6 +741,13 @@ function Dashboard({
                 {votePlanExpiresIn && (
                   <p className={styles.planRenewalNote}>
                     {tt("oraxPlus.voteExpiresIn", { time: votePlanExpiresIn })}
+                  </p>
+                )}
+                {battleRewardExpiresIn && (
+                  <p className={styles.planRenewalNote}>
+                    {tt("oraxPlus.battleRewardExpiresIn", {
+                      time: battleRewardExpiresIn,
+                    })}
                   </p>
                 )}
               </div>
@@ -742,7 +774,9 @@ function Dashboard({
               />
               <p className={styles.planFootnote}>
                 {tt("oraxPlus.footnotePrefix")}
-                <a href="mailto:support@oraxbot.com">{tt("oraxPlus.footnoteLink")}</a>{" "}
+                <a href="mailto:support@oraxbot.com">
+                  {tt("oraxPlus.footnoteLink")}
+                </a>{" "}
                 {tt("oraxPlus.footnoteSuffix")}
               </p>
             </section>
@@ -764,8 +798,7 @@ function Dashboard({
               ) : (
                 <section className={styles.emptyGroupContainer}>
                   <h2>
-                    {tt("groups.emptyTitle")}{" "}
-                    {tt("groups.emptyDescPrefix")}
+                    {tt("groups.emptyTitle")} {tt("groups.emptyDescPrefix")}
                     <Link className="underline" href="/explore">
                       {tt("groups.emptyDescLink")}
                     </Link>
