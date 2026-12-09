@@ -129,7 +129,13 @@ export default function UserSettingsPage({
 
   if (!platform) return <Loading />;
 
-  return <UserSettings platform={platform} pricingRegion={pricingRegion} />;
+  return (
+    <UserSettings
+      key={platform.slug}
+      platform={platform}
+      pricingRegion={pricingRegion}
+    />
+  );
 }
 
 function UserSettings({

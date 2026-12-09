@@ -5,6 +5,10 @@ import styles from "../../styles/components/dashboard/UserMenu.module.css";
 import GuildIcon from "../GuildIcon";
 import { platformList, type PlatformConfig } from "../../utils/platforms";
 import {
+  setActiveTokenCookie,
+  setAuthRedirectTarget,
+} from "../../utils/apiClient";
+import {
   clearPlatformToken,
   getPlatformToken,
   setActivePlatformSession,
@@ -90,13 +94,18 @@ export default function UserMenu({
       onSwitchPlatform(other);
       return;
     }
-    const token = getPlatformToken(other);
-    if (token) {
-      setActivePlatformSession(other, token);
-    }
-    window.location.href = isSettings
+    const target = isSettings
       ? `/dashboard/${other.slug}/settings`
       : `/dashboard/${other.slug}`;
+    const token = getPlatformToken(other);
+    if (!token) {
+      window.location.href = target;
+      return;
+    }
+    setActivePlatformSession(other, token);
+    setActiveTokenCookie(other.cookieName);
+    setAuthRedirectTarget(target);
+    void router.push(target);
   }
 
   return (
