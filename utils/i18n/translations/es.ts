@@ -45,6 +45,7 @@ const es: Translation = {
       "Vota gratis en {provider}, suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, /resync y entrega prioritaria de mensajes.",
     freeDescNoVote:
       "Suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, /resync y entrega prioritaria de mensajes.",
+    learnMore: "Saber más",
     voteExpiresIn: "Expira en {time}, vuelve a votar para extender tu plan.",
     battleRewardExpiresIn:
       "🏆 Ganado en la Batalla de grupos, expira en {time}.",

@@ -274,6 +274,10 @@
   gap: 10px;
 }
 
+.oraxPlusPanel p a {
+  color: #bceeff;
+}
+
 .oraxPlusPanel .planFootnote {
   grid-column: 1 / -1;
   margin: 0;
@@ -327,6 +331,58 @@
 .groupContainer h2 {
   width: 100%;
   margin: 0 0 0.5em 0;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 0.5em 0;
+}
+
+.groupHeader h2 {
+  width: auto;
+  margin: 0;
+}
+
+.createGroupButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: linear-gradient(37deg, rgb(0, 161, 232) 0%, #8151fc 100%);
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+  box-shadow: 0 4px 16px rgba(0, 161, 232, 0.4);
+  white-space: nowrap;
+}
+
+.createGroupButton:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  box-shadow: 0 6px 22px rgba(129, 81, 252, 0.5);
+}
+
+.createGroupButton svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.emptyGroupContainer .createGroupButton {
+  margin: 1em auto 0;
+  display: flex;
+  width: fit-content;
 }
 
 .groupContainer .group {

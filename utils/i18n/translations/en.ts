@@ -50,6 +50,7 @@ const en = {
       "Vote for free on {provider}, subscribe monthly, or buy lifetime to unlock higher limits, auto-translate, /resync, and priority message delivery.",
     freeDescNoVote:
       "Subscribe monthly or buy lifetime to unlock higher limits, auto-translate, /resync, and priority message delivery.",
+    learnMore: "Learn more",
     voteExpiresIn:
       "Expires in {time}, vote again to extend your plan.",
     battleRewardExpiresIn:
