@@ -134,8 +134,8 @@ a * {
 }
 
 * {
-  scrollbar-width: auto;
-  scrollbar-color: #24a0ff #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(139, 145, 156, 0.45) transparent;
 }
 
 *::selection {
