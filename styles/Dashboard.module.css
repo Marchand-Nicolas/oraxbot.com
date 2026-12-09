@@ -1,12 +1,14 @@
 .background {
   position: fixed;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  left: -120px;
+  top: -120px;
+  right: -120px;
+  bottom: -120px;
   background: linear-gradient(37deg, rgb(0, 161, 232) 0%, #8151fc 100%);
   background-size: cover;
   transition: background-image 0.2s ease-in-out;
+  filter: blur(100px);
+  z-index: -1;
 }
 
 .background::after {
@@ -16,7 +18,6 @@
   top: 0;
   right: 0;
   bottom: 0;
-  backdrop-filter: blur(100px);
   background-color: rgba(0, 0, 0, 0.3);
 }
 
@@ -27,8 +28,6 @@
   border-radius: 12px;
   min-height: calc(100vh - 42px);
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(0, 0, 0, 0.45);
 }
@@ -50,8 +49,6 @@
   overflow-x: hidden;
   background: rgba(0, 0, 0, 0.45);
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   border: 1px solid rgba(255, 255, 255, 0.18);
   padding: 0;
 }
@@ -134,7 +131,6 @@
 .button {
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(0, 161, 232, 0.2);
-  backdrop-filter: blur(4px);
   color: white;
   padding: 10px 20px 10px 60px;
   border-radius: 5px;
@@ -337,8 +333,6 @@
   width: calc(100% - 2em);
   display: block;
   background-color: rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   color: rgb(180, 180, 180);
@@ -398,8 +392,6 @@
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     cursor: pointer;
   }
 
@@ -441,8 +433,6 @@
     overflow-x: hidden;
     background: rgba(0, 0, 0, 0.85);
     box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
     border: 1px solid rgba(255, 255, 255, 0.18);
     transform: translateX(-100%);
     transition: transform 0.25s ease;
