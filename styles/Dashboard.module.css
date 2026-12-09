@@ -4,7 +4,19 @@
   top: -120px;
   right: -120px;
   bottom: -120px;
-  background: linear-gradient(37deg, rgb(0, 161, 232) 0%, #8151fc 100%);
+  background-color: #0e1a16;
+  background-image:
+    radial-gradient(
+      circle at 18% 18%,
+      rgba(52, 211, 153, 0.36) 0%,
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 82% 80%,
+      rgba(16, 185, 129, 0.28) 0%,
+      transparent 55%
+    ),
+    linear-gradient(145deg, #132a22 0%, #0b1412 55%, #10241d 100%);
   background-size: cover;
   transition: background-image 0.2s ease-in-out;
   filter: blur(100px);
