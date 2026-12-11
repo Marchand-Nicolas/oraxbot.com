@@ -22,12 +22,11 @@ import {
 } from "../../../../utils/apiClient";
 import { getPlatform } from "../../../../utils/platforms";
 import { platformApi } from "../../../../utils/platformApi";
+import { t } from "../../../../utils/i18n";
 import {
-  getLanguageByIndex,
-  setGlobalLanguage,
-  t,
-} from "../../../../utils/i18n";
-import { LanguageProvider } from "../../../../hooks/useLanguage";
+  LanguageProvider,
+  useBrowserLanguage,
+} from "../../../../hooks/useLanguage";
 import { GroupSettingsProvider } from "../../../../hooks/useGroupSettings";
 import { useOraxPlusVotePolling } from "../../../../hooks/useOraxPlusVotePolling";
 import {
@@ -57,7 +56,7 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
   const [channels, setChannels] = useState<LinkedChannel[]>([]);
   const [oraxPlus, setOraxPlus] = useState<OraxPlusStatus | undefined>();
   const [loading, setLoading] = useState(true);
-  const [lang, setLang] = useState<"en" | "es" | "fr">("en");
+  const lang = useBrowserLanguage();
   const [copied, setCopied] = useState(false);
 
   const params = new URLSearchParams(router.asPath.split("?")[1]);
@@ -141,19 +140,6 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
         });
     }
   }, [groupId, guildId, platform]);
-
-  useEffect(() => {
-    if (!guildId) return;
-    platformApi<{ settings?: { lang?: number } }>("get_server_data", {
-      guildId,
-    })
-      .then((data) => {
-        const resolved = getLanguageByIndex(data.settings?.lang ?? 0);
-        setLang(resolved);
-        setGlobalLanguage(resolved);
-      })
-      .catch(() => undefined);
-  }, [guildId]);
 
   useEffect(() => {
     if (!guildId) return;

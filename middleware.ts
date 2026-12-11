@@ -15,7 +15,14 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
  * Public pages that exist in every supported language. Adding a path here
  * automatically gets language detection + a `/fr` and `/es` alias.
  */
-const LOCALIZED_PATHS = ["/", "/pricing", "/login"] as const;
+const LOCALIZED_PATHS = [
+  "/",
+  "/pricing",
+  "/login",
+  "/explore",
+  "/leaderboard",
+  "/blog/discord-auto-translation-free",
+] as const;
 
 /**
  * Parse the Accept-Language header and return the best matching language
@@ -108,5 +115,12 @@ export function middleware(request: NextRequest) {
  * assets, API routes and Next.js internals.
  */
 export const config = {
-  matcher: ["/", "/pricing", "/login"],
+  matcher: [
+    "/",
+    "/pricing",
+    "/login",
+    "/explore",
+    "/leaderboard",
+    "/blog/discord-auto-translation-free",
+  ],
 };

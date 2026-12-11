@@ -10,7 +10,11 @@ import GuildIcon from "../../../components/GuildIcon";
 import OraxPlusThanksModal from "../../../components/ui/OraxPlusThanksModal";
 import OraxPlusPlanActions from "../../../components/dashboard/OraxPlusPlanActions";
 import { notify } from "../../../components/ui/NotificationSystem";
-import { LanguageProvider, useLanguage } from "../../../hooks/useLanguage";
+import {
+  LanguageProvider,
+  useBrowserLanguage,
+  useLanguage,
+} from "../../../hooks/useLanguage";
 import { usePlatformAuth } from "../../../hooks/usePlatformAuth";
 import {
   setActiveTokenCookie,
@@ -146,6 +150,7 @@ function UserSettings({
   pricingRegion: PricingRegion;
 }) {
   const { user, guilds, loading } = usePlatformAuth(platform);
+  const lang = useBrowserLanguage();
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [supportEmail, setSupportEmail] = useState("support@oraxbot.com");
   const [historyLoading, setHistoryLoading] = useState(true);
@@ -203,7 +208,7 @@ function UserSettings({
   }, [platform.slug, historyRefresh]);
 
   return (
-    <LanguageProvider lang="en">
+    <LanguageProvider lang={lang}>
       {user && <UserMenu user={user} platform={platform} />}
       <UserSettingsContent
         platform={platform}

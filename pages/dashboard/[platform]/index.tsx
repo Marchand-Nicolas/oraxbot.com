@@ -37,12 +37,14 @@ import { getPlatform, type PlatformConfig } from "../../../utils/platforms";
 import { platformApi } from "../../../utils/platformApi";
 import { usePlatformAuth } from "../../../hooks/usePlatformAuth";
 import {
-  getLanguageByIndex,
   setGlobalLanguage,
   getVoteLabel,
   t as tt,
 } from "../../../utils/i18n";
-import { LanguageProvider } from "../../../hooks/useLanguage";
+import {
+  LanguageProvider,
+  useBrowserLanguage,
+} from "../../../hooks/useLanguage";
 import { useOraxPlusVotePolling } from "../../../hooks/useOraxPlusVotePolling";
 import {
   getOraxPlusPricing,
@@ -135,6 +137,7 @@ function Dashboard({
   pricingRegion: PricingRegion;
 }) {
   const { user, guilds, loading } = usePlatformAuth(platform);
+  const lang = useBrowserLanguage();
 
   const [activeUser, setActiveUser] = useState<DiscordUser | undefined>(
     undefined,
@@ -286,7 +289,6 @@ function Dashboard({
   const groupLimit = oraxPlus?.limits?.groupsPerGuild || 2;
   const channelLimit = oraxPlus?.limits?.channelsPerGroup || 5;
   const voteProvider = platform.vote;
-  const lang = getLanguageByIndex(settings.lang ?? 0);
   const pricing = getOraxPlusPricing(pricingRegion, lang);
   setGlobalLanguage(lang);
   const voteLabelText = voteProvider

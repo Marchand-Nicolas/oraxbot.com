@@ -13,12 +13,11 @@ import {
 } from "../../../../../../utils/apiClient";
 import { getPlatform } from "../../../../../../utils/platforms";
 import { platformApi } from "../../../../../../utils/platformApi";
+import { t } from "../../../../../../utils/i18n";
 import {
-  getLanguageByIndex,
-  setGlobalLanguage,
-  t,
-} from "../../../../../../utils/i18n";
-import { LanguageProvider } from "../../../../../../hooks/useLanguage";
+  LanguageProvider,
+  useBrowserLanguage,
+} from "../../../../../../hooks/useLanguage";
 
 type TranslationLanguageOption = {
   name: string;
@@ -45,7 +44,7 @@ export default function ChannelSettings() {
   const guildIcon = params.get("icon");
   const groupId = params.get("groupId") || undefined;
   const [translationEnabled, setTranslationEnabled] = useState(false);
-  const [lang, setLang] = useState<"en" | "es" | "fr">("en");
+  const lang = useBrowserLanguage();
   const [translationLanguageOptions, setTranslationLanguageOptions] = useState<
     TranslationLanguageOption[]
   >(fallbackTranslationLanguageOptions);
@@ -69,19 +68,6 @@ export default function ChannelSettings() {
         setTranslationEnabled(!!data.translation);
       });
   }, [groupId, guildId, channelId, platform]);
-
-  useEffect(() => {
-    if (!guildId) return;
-    platformApi<{ settings?: { lang?: number } }>("get_server_data", {
-      guildId,
-    })
-      .then((data) => {
-        const resolved = getLanguageByIndex(data.settings?.lang ?? 0);
-        setLang(resolved);
-        setGlobalLanguage(resolved);
-      })
-      .catch(() => undefined);
-  }, [guildId]);
 
   useEffect(() => {
     fetch(`${config.apiV2}get_translation_languages`)
