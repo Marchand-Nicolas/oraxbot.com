@@ -692,6 +692,73 @@ const en = {
     learnMore: "Learn more",
   },
 
+  join: {
+    metaTitleNamed: "Join {name} on {site}",
+    metaTitleGeneric: "Join an interserver group on {site}",
+    metaServerConnected: "{count} server connected",
+    metaServersConnected: "{count} servers connected",
+    metaMessagesSynced: "{count} messages synced",
+    metaDescriptionNamed:
+      "You have been invited to join the {name} interserver group. Connect a channel to start chatting.",
+    metaDescriptionNamedStats:
+      "You have been invited to join the {name} interserver group — {stats}. Connect a channel to start chatting.",
+    metaDescriptionGeneric:
+      "Connect a channel to chat across servers on Discord, Fluxer and Telegram.",
+    imageAltNamed: "{name} on {site}",
+    helpButton: "What is an interserver group?",
+    invitedTitle:
+      "You have been invited to join the {name} interserver group.",
+    loginWith: "Log in with {platform}",
+    changeServer: "Change server",
+    selectChannelTitle: "Select a channel",
+    channelDescriptionOnServerGroup:
+      "Pick the channel on {server} that will join the {group} group.",
+    channelDescriptionOnServerThis:
+      "Pick the channel on {server} that will join this group.",
+    channelDescriptionGroup:
+      "Pick the channel that will join the {group} group.",
+    channelDescriptionThis: "Pick the channel that will join this group.",
+    loadingChannels: "Loading channels…",
+    searchChannels: "Search channels…",
+    noChannelAvailable: "No channel available on this server.",
+    noChannelMatches: "No channel matches your search.",
+    inviteBotTitle: "Invite the bot",
+    inviteBotSubtitle: "Warning",
+    inviteBotLine1:
+      "It is necessary for Orax to access the content of the messages in order to synchronize them between channels. By inviting Orax, it will be able to read all the messages of your server.",
+    inviteBotLine2:
+      "For security and privacy reasons, we suggest you give it permission to read messages only in the channels it is used in.",
+    addBotButton: "You must add Orax to your server to continue",
+    expiredTitle: "The invitation link has expired",
+    selectServerSubtitle: "Select a server to join the group.",
+    loadingServers: "Loading your servers…",
+    channelLimitTitle: "Channel limit reached",
+    channelLimitDescription:
+      "This group already has {current}/{limit} linked channels. Choose an option below to continue.",
+    voteDescription:
+      "Vote for Orax to join this group right away, even past the limit.",
+    plusTitleOwner: "Orax Plus subscription",
+    plusTitleSponsor: "Sponsor this group",
+    plusDescriptionOwner:
+      "Subscribe to Orax Plus ({price}/mo) to raise the limit to {maxLimit} channels per group.",
+    plusDescriptionSponsor:
+      "Get Orax Plus for the server that owns this group ({monthly}/mo, or {lifetime} once). The limit goes up to {maxLimit} channels and you can join right after.",
+    checkoutMonthlyOwner: "Subscribe {price}/mo",
+    checkoutLifetimeOwner: "Lifetime {price}",
+    checkoutMonthlySponsor: "Sponsor {price}/mo",
+    checkoutLifetimeSponsor: "Sponsor lifetime {price}",
+    thankYouTitle: "Thank you!",
+    thankYouDescription:
+      "Orax Plus is being activated on the server that owns this group. Select your channel again in a few seconds to join.",
+    checkoutCancelledTitle: "Checkout cancelled",
+    checkoutCancelledDescription:
+      "No payment was made. You can try again whenever you like.",
+    errorTitle: "Error",
+    errorGeneric: "An error occurred",
+    successTitle: "Success",
+    successDescription: "You have successfully joined the group!",
+  },
+
   login: {
     metaTitle: "Orax Dashboard — Choose your platform",
     metaDescription:

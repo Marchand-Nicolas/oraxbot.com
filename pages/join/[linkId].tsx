@@ -22,7 +22,20 @@ import {
   trackOraxPlusEvent,
 } from "../../utils/oraxPlus";
 import type { Channel, DiscordGuild, DiscordUser } from "../../types";
-import { SITE_LOGO_URL, SITE_NAME, SITE_URL, voteLabel } from "../../utils/i18n";
+import {
+  SITE_LOGO_URL,
+  SITE_NAME,
+  SITE_URL,
+  createTranslator,
+  getVoteLabel,
+  setGlobalLanguage,
+  type LanguageCode,
+  type TranslateFn,
+} from "../../utils/i18n";
+import {
+  LANGUAGE_COOKIE,
+  resolveLanguage,
+} from "../../utils/i18n/detect";
 import {
   getOraxPlusPricing,
   getPricingRegion,
@@ -49,6 +62,7 @@ interface JoinGroupProps {
   pricingRegion: PricingRegion;
   preview: JoinGroupPreview;
   inviteLinkId: string | null;
+  lang: LanguageCode;
 }
 
 interface JoinGroupPreview {
@@ -111,44 +125,67 @@ async function fetchJoinPreview(
   }
 }
 
-function formatCount(count: number): string {
-  return count.toLocaleString("en-US");
+const COUNT_LOCALES: Record<LanguageCode, string> = {
+  en: "en-US",
+  fr: "fr-FR",
+  es: "es-ES",
+};
+
+function formatCount(count: number, lang: LanguageCode): string {
+  return count.toLocaleString(COUNT_LOCALES[lang]);
 }
 
-function buildJoinMeta(preview: JoinGroupPreview, linkId: string | null) {
+function buildJoinMeta(
+  preview: JoinGroupPreview,
+  linkId: string | null,
+  lang: LanguageCode,
+  t: TranslateFn,
+) {
   const url = linkId
     ? `${SITE_URL}/join/${encodeURIComponent(linkId)}`
     : `${SITE_URL}/join`;
   const name = preview.name;
 
   const title = name
-    ? `Join ${name} on ${SITE_NAME}`
-    : `Join an interserver group on ${SITE_NAME}`;
+    ? t("join.metaTitleNamed", { name, site: SITE_NAME })
+    : t("join.metaTitleGeneric", { site: SITE_NAME });
 
   const stats: string[] = [];
   if (preview.serverCount > 0) {
+    const count = formatCount(preview.serverCount, lang);
     stats.push(
-      `${formatCount(preview.serverCount)} ${
-        preview.serverCount === 1 ? "server" : "servers"
-      } connected`,
+      preview.serverCount === 1
+        ? t("join.metaServerConnected", { count })
+        : t("join.metaServersConnected", { count }),
     );
   }
   if (preview.messageCount > 0) {
-    stats.push(`${formatCount(preview.messageCount)} messages synced`);
+    stats.push(
+      t("join.metaMessagesSynced", {
+        count: formatCount(preview.messageCount, lang),
+      }),
+    );
   }
 
-  const fallbackDescription = name
-    ? `You have been invited to join the ${name} interserver group${
-        stats.length ? ` — ${stats.join(", ")}` : ""
-      }. Connect a channel to start chatting.`
-    : "Connect a channel to chat across servers on Discord, Fluxer and Telegram.";
+  const description = preview.description
+    ? preview.description
+    : name
+      ? stats.length
+        ? t("join.metaDescriptionNamedStats", {
+            name,
+            stats: stats.join(", "),
+          })
+        : t("join.metaDescriptionNamed", { name })
+      : t("join.metaDescriptionGeneric");
 
   return {
     url,
     title,
-    description: preview.description || fallbackDescription,
+    description,
     image: preview.imageUrl || SITE_LOGO_URL,
-    imageAlt: name ? `${name} on ${SITE_NAME}` : SITE_NAME,
+    imageAlt: name
+      ? t("join.imageAltNamed", { name, site: SITE_NAME })
+      : SITE_NAME,
   };
 }
 
@@ -159,12 +196,17 @@ export const getServerSideProps: GetServerSideProps<JoinGroupProps> = async ({
   const inviteLinkId =
     typeof params?.linkId === "string" ? params.linkId : null;
   const preview = await fetchJoinPreview(inviteLinkId);
+  const lang = resolveLanguage(
+    req.cookies[LANGUAGE_COOKIE],
+    req.headers["accept-language"],
+  );
 
   return {
     props: {
       pricingRegion: getPricingRegion(req.headers["x-vercel-ip-country"]),
       preview,
       inviteLinkId,
+      lang,
     },
   };
 };
@@ -178,10 +220,13 @@ export default function JoinGroup({
   pricingRegion,
   preview,
   inviteLinkId,
+  lang,
 }: JoinGroupProps) {
   const router = useRouter();
-  const pricing = getOraxPlusPricing(pricingRegion, "en");
-  const meta = buildJoinMeta(preview, inviteLinkId);
+  const t = createTranslator(lang);
+  setGlobalLanguage(lang);
+  const pricing = getOraxPlusPricing(pricingRegion, lang);
+  const meta = buildJoinMeta(preview, inviteLinkId, lang, t);
   const [platformSlug, setPlatformSlug] = useState<string | null>(null);
   const [guilds, setGuilds] = useState<DiscordGuild[]>([]);
   const [user, setUser] = useState<DiscordUser | null>(null);
@@ -206,6 +251,7 @@ export default function JoinGroup({
 
   const platform = platformSlug ? getPlatform(platformSlug) : undefined;
   const voteProvider = platform?.vote?.provider || "topgg";
+  const voteLabelText = getVoteLabel(lang, voteProvider);
 
   const selectedGuild = guilds.find((guild) => guild.id === guildId);
   let guild = selectedGuild;
@@ -271,14 +317,14 @@ export default function JoinGroup({
     if (result !== "success" && result !== "cancelled") return;
     if (result === "success") {
       popup(
-        "Thank you!",
-        "Orax Plus is being activated on the server that owns this group. Select your channel again in a few seconds to join.",
+        t("join.thankYouTitle"),
+        t("join.thankYouDescription"),
         "success",
       );
     } else {
       popup(
-        "Checkout cancelled",
-        "No payment was made. You can try again whenever you like.",
+        t("join.checkoutCancelledTitle"),
+        t("join.checkoutCancelledDescription"),
         "warning",
       );
     }
@@ -444,14 +490,14 @@ export default function JoinGroup({
           }
           if (res.success === false || res.error) {
             popup(
-              "Error",
-              res.message || res.error || "An error occurred",
+              t("join.errorTitle"),
+              res.message || res.error || t("join.errorGeneric"),
               "error",
             );
           } else {
             popup(
-              "Success",
-              "You have successfully joined the group !",
+              t("join.successTitle"),
+              t("join.successDescription"),
               "success",
               {
                 action: () =>
@@ -463,7 +509,7 @@ export default function JoinGroup({
           }
         },
       )
-      .catch(() => popup("Error", "An error occurred", "error"))
+      .catch(() => popup(t("join.errorTitle"), t("join.errorGeneric"), "error"))
       .finally(() => setJoiningChannelId(null));
   }
 
@@ -511,6 +557,24 @@ export default function JoinGroup({
     openTopggVote();
   }
 
+  const groupName = group.name ? (group.name as string) : null;
+  const channelDescription = (() => {
+    const server = selectedGuild?.name;
+    if (server && groupName) {
+      return t("join.channelDescriptionOnServerGroup", {
+        server,
+        group: groupName,
+      });
+    }
+    if (server) {
+      return t("join.channelDescriptionOnServerThis", { server });
+    }
+    if (groupName) {
+      return t("join.channelDescriptionGroup", { group: groupName });
+    }
+    return t("join.channelDescriptionThis");
+  })();
+
   return (
     <>
       <Head>
@@ -532,7 +596,7 @@ export default function JoinGroup({
       <div className={styles.page}>
         <a href="/" target="_blank" rel="noreferrer">
           <button className={styles.helpButton}>
-            What is an interserver group ?
+            {t("join.helpButton")}
           </button>
         </a>
         {platform && loggedIn && user && (
@@ -546,8 +610,9 @@ export default function JoinGroup({
         {!platform ? null : !loggedIn ? (
           <div className={styles.loginContainer}>
             <h1 className={styles.title}>
-              You have been invited to join the{" "}
-              {group.name ? (group.name as string) : "..."} interserver group.
+              {t("join.invitedTitle", {
+                name: group.name ? (group.name as string) : "...",
+              })}
             </h1>
             <div className={styles.loginButtons}>
               {platformList.map((p) => (
@@ -565,7 +630,7 @@ export default function JoinGroup({
                     width={24}
                     height={24}
                   />
-                  <span>Log in with {p.label}</span>
+                  <span>{t("join.loginWith", { platform: p.label })}</span>
                 </button>
               ))}
             </div>
@@ -575,7 +640,7 @@ export default function JoinGroup({
             <div className={styles.channelStep}>
               <div className={styles.channelContent}>
                 <BackLink
-                  label="Change server"
+                  label={t("join.changeServer")}
                   onClick={() => router.push(`/join/${linkId}`)}
                 />
                 <div className={styles.channelHeader}>
@@ -587,25 +652,8 @@ export default function JoinGroup({
                     />
                   )}
                   <div>
-                    <h2>Select a channel</h2>
-                    <p>
-                      Pick the channel
-                      {selectedGuild && (
-                        <>
-                          {" "}
-                          on <strong>{selectedGuild.name}</strong>
-                        </>
-                      )}{" "}
-                      that will join{" "}
-                      {group.name ? (
-                        <>
-                          the <strong>{group.name as string}</strong> group
-                        </>
-                      ) : (
-                        "this group"
-                      )}
-                      .
-                    </p>
+                    <h2>{t("join.selectChannelTitle")}</h2>
+                    <p>{channelDescription}</p>
                   </div>
                 </div>
                 <SearchableList
@@ -615,11 +663,11 @@ export default function JoinGroup({
                   renderIcon={(channel) => <ChannelIcon type={channel.type} />}
                   onSelect={joinChannel}
                   loading={loadingChannels}
-                  loadingText="Loading channels…"
+                  loadingText={t("join.loadingChannels")}
                   pendingKey={joiningChannelId}
-                  searchPlaceholder="Search channels…"
-                  emptyText="No channel available on this server."
-                  noResultsText="No channel matches your search."
+                  searchPlaceholder={t("join.searchChannels")}
+                  emptyText={t("join.noChannelAvailable")}
+                  noResultsText={t("join.noChannelMatches")}
                   autoFocus
                 />
               </div>
@@ -627,46 +675,48 @@ export default function JoinGroup({
           ) : (
             <button
               onClick={() =>
-                popup("Invite the bot", `Warning`, "warning", {
-                  content: (
-                    <p className="content">
-                      It is necessary for Orax to access the content of the
-                      messages in order to synchronize them between channels. By
-                      inviting Orax, it will be able to read all the messages of
-                      your server.<br></br>
-                      For security and privacy reasons, we suggest you to give
-                      it the permission to read the messages only in the
-                      channels it is used in.
-                    </p>
-                  ),
-                  icon: meteor.src
-                    ? {
-                        src: meteor.src,
-                        height: meteor.height,
-                        width: meteor.width,
-                      }
-                    : undefined,
-                  action: function () {
-                    const inviteUrl = platform.getInviteUrl(guildId);
-                    if (inviteUrl) window.open(inviteUrl);
+                popup(
+                  t("join.inviteBotTitle"),
+                  t("join.inviteBotSubtitle"),
+                  "warning",
+                  {
+                    content: (
+                      <p className="content">
+                        {t("join.inviteBotLine1")}
+                        <br></br>
+                        {t("join.inviteBotLine2")}
+                      </p>
+                    ),
+                    icon: meteor.src
+                      ? {
+                          src: meteor.src,
+                          height: meteor.height,
+                          width: meteor.width,
+                        }
+                      : undefined,
+                    action: function () {
+                      const inviteUrl = platform.getInviteUrl(guildId);
+                      if (inviteUrl) window.open(inviteUrl);
+                    },
                   },
-                })
+                )
               }
               className={styles.addOraxButton}
             >
-              You must add orax to your server to continue
+              {t("join.addBotButton")}
             </button>
           )
         ) : guilds.length && group.hasOwnProperty("error") ? (
-          <h1 className={styles.title}>The invitation link has expired</h1>
+          <h1 className={styles.title}>{t("join.expiredTitle")}</h1>
         ) : (
           <div className={styles.selectGuildContainer}>
             <h1 className={styles.title}>
-              You have been invited to join the{" "}
-              {group.name ? (group.name as string) : "..."} interserver group.
+              {t("join.invitedTitle", {
+                name: group.name ? (group.name as string) : "...",
+              })}
             </h1>
             <h2 className={styles.subtitle}>
-              Select a server to join the group.
+              {t("join.selectServerSubtitle")}
             </h2>
             <div
               style={{ maxWidth: adminGuildNumber > 9 ? "1000px" : "500px" }}
@@ -675,7 +725,9 @@ export default function JoinGroup({
               {loadingGuilds ? (
                 <div className={styles.loadingContainer}>
                   <div className="spinner" aria-hidden="true" />
-                  <p className={styles.loadingText}>Loading your servers…</p>
+                  <p className={styles.loadingText}>
+                    {t("join.loadingServers")}
+                  </p>
                 </div>
               ) : adminGuildNumber > 0 ? (
                 guilds.map((g) =>
@@ -725,38 +777,45 @@ export default function JoinGroup({
       </div>
       {showChannelLimitModal && channelLimitData && platform && (
         <OraxPlusPaywallModal
-          title="Channel limit reached"
+          title={t("join.channelLimitTitle")}
           description={
             <div>
               <p>
-                This group already has{" "}
-                <strong>
-                  {channelLimitData.current}/{channelLimitData.limit}
-                </strong>{" "}
-                linked channels. Choose an option below to continue.
+                {t("join.channelLimitDescription", {
+                  current: channelLimitData.current,
+                  limit: channelLimitData.limit,
+                })}
               </p>
 
               <div style={{ marginTop: "16px" }}>
                 <p style={{ fontWeight: 600, marginBottom: "4px" }}>
-                  {voteLabel(voteProvider)}
+                  {voteLabelText}
                 </p>
                 <p style={{ fontSize: "14px", opacity: 0.8 }}>
-                  Vote for Orax to join this group right away, even past the
-                  limit.
+                  {t("join.voteDescription")}
                 </p>
               </div>
 
               <div style={{ marginTop: "16px" }}>
                 <p style={{ fontWeight: 600, marginBottom: "4px" }}>
-                  {isGroupOwner ? "Orax Plus subscription" : "Sponsor this group"}
+                  {isGroupOwner
+                    ? t("join.plusTitleOwner")
+                    : t("join.plusTitleSponsor")}
                 </p>
                 {isGroupOwner ? (
                   <p style={{ fontSize: "14px", opacity: 0.8 }}>
-                    {`Subscribe to Orax Plus (${pricing.monthly}/mo) to raise the limit to `}{channelLimitData.maxLimit} channels per group.
+                    {t("join.plusDescriptionOwner", {
+                      price: pricing.monthly,
+                      maxLimit: channelLimitData.maxLimit,
+                    })}
                   </p>
                 ) : (
                   <p style={{ fontSize: "14px", opacity: 0.8 }}>
-                    {`Get Orax Plus for the server that owns this group (${pricing.monthly}/mo, or ${pricing.lifetime} once). The limit goes up to `}{channelLimitData.maxLimit} channels and you can join right after.
+                    {t("join.plusDescriptionSponsor", {
+                      monthly: pricing.monthly,
+                      lifetime: pricing.lifetime,
+                      maxLimit: channelLimitData.maxLimit,
+                    })}
                   </p>
                 )}
               </div>
@@ -767,18 +826,26 @@ export default function JoinGroup({
           linkId={groupLinkId}
           platform={platform}
           pricing={pricing}
-          voteLabel={voteLabel(voteProvider)}
+          voteLabel={voteLabelText}
           onVote={startChannelLimitVote}
           onCheckout={startChannelLimitCheckout}
           checkoutLabels={
             isGroupOwner
               ? {
-                  monthly: `Subscribe ${pricing.monthly}/mo`,
-                  lifetime: `Lifetime ${pricing.lifetime}`,
+                  monthly: t("join.checkoutMonthlyOwner", {
+                    price: pricing.monthly,
+                  }),
+                  lifetime: t("join.checkoutLifetimeOwner", {
+                    price: pricing.lifetime,
+                  }),
                 }
               : {
-                  monthly: `Sponsor ${pricing.monthly}/mo`,
-                  lifetime: `Sponsor lifetime ${pricing.lifetime}`,
+                  monthly: t("join.checkoutMonthlySponsor", {
+                    price: pricing.monthly,
+                  }),
+                  lifetime: t("join.checkoutLifetimeSponsor", {
+                    price: pricing.lifetime,
+                  }),
                 }
           }
           onClose={() => setShowChannelLimitModal(false)}

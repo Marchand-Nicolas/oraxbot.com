@@ -7,16 +7,17 @@ import {
   type ReactNode,
 } from "react";
 import {
-  SUPPORTED_LANGS,
   createTranslator,
   setGlobalLanguage,
   type LanguageCode,
   type TranslateFn,
 } from "../utils/i18n";
 import { getCookie } from "../utils/cookies";
-
-const LANGUAGE_COOKIE = "orax_lang";
-const DEFAULT_LANG: LanguageCode = "en";
+import {
+  DEFAULT_LANG,
+  LANGUAGE_COOKIE,
+  matchLanguage,
+} from "../utils/i18n/detect";
 
 interface LanguageContextValue {
   lang: LanguageCode;
@@ -64,15 +65,6 @@ export function LanguageProvider({ lang, children }: LanguageProviderProps) {
  */
 export function useLanguage(): LanguageContextValue {
   return useContext(LanguageContext);
-}
-
-/** Matches a BCP-47 tag (e.g. `fr-FR`) against the supported languages. */
-function matchLanguage(tag: string | null | undefined): LanguageCode | null {
-  if (!tag) return null;
-  const base = tag.split("-")[0]?.toLowerCase();
-  return (SUPPORTED_LANGS as readonly string[]).includes(base ?? "")
-    ? (base as LanguageCode)
-    : null;
 }
 
 /**

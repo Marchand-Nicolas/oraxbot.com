@@ -710,6 +710,72 @@ const fr: Translation = {
     learnMore: "En savoir plus",
   },
 
+  join: {
+    metaTitleNamed: "Rejoindre {name} sur {site}",
+    metaTitleGeneric: "Rejoindre un groupe interserveur sur {site}",
+    metaServerConnected: "{count} serveur connecté",
+    metaServersConnected: "{count} serveurs connectés",
+    metaMessagesSynced: "{count} messages synchronisés",
+    metaDescriptionNamed:
+      "Vous êtes invité à rejoindre le groupe interserveur {name}. Connectez un salon pour commencer à discuter.",
+    metaDescriptionNamedStats:
+      "Vous êtes invité à rejoindre le groupe interserveur {name} — {stats}. Connectez un salon pour commencer à discuter.",
+    metaDescriptionGeneric:
+      "Connectez un salon pour discuter entre serveurs sur Discord, Fluxer et Telegram.",
+    imageAltNamed: "{name} sur {site}",
+    helpButton: "Qu'est-ce qu'un groupe interserveur ?",
+    invitedTitle: "Vous êtes invité à rejoindre le groupe interserveur {name}.",
+    loginWith: "Se connecter avec {platform}",
+    changeServer: "Changer de serveur",
+    selectChannelTitle: "Sélectionnez un salon",
+    channelDescriptionOnServerGroup:
+      "Choisissez le salon sur {server} qui rejoindra le groupe {group}.",
+    channelDescriptionOnServerThis:
+      "Choisissez le salon sur {server} qui rejoindra ce groupe.",
+    channelDescriptionGroup:
+      "Choisissez le salon qui rejoindra le groupe {group}.",
+    channelDescriptionThis: "Choisissez le salon qui rejoindra ce groupe.",
+    loadingChannels: "Chargement des salons…",
+    searchChannels: "Rechercher des salons…",
+    noChannelAvailable: "Aucun salon disponible sur ce serveur.",
+    noChannelMatches: "Aucun salon ne correspond à votre recherche.",
+    inviteBotTitle: "Inviter le bot",
+    inviteBotSubtitle: "Attention",
+    inviteBotLine1:
+      "Orax doit accéder au contenu des messages pour les synchroniser entre les salons. En invitant Orax, il pourra lire tous les messages de votre serveur.",
+    inviteBotLine2:
+      "Pour des raisons de sécurité et de confidentialité, nous vous conseillons de lui donner la permission de lire les messages uniquement dans les salons où il est utilisé.",
+    addBotButton: "Vous devez ajouter Orax à votre serveur pour continuer",
+    expiredTitle: "Le lien d'invitation a expiré",
+    selectServerSubtitle: "Sélectionnez un serveur pour rejoindre le groupe.",
+    loadingServers: "Chargement de vos serveurs…",
+    channelLimitTitle: "Limite de salons atteinte",
+    channelLimitDescription:
+      "Ce groupe a déjà {current}/{limit} salons liés. Choisissez une option ci-dessous pour continuer.",
+    voteDescription:
+      "Votez pour Orax pour rejoindre ce groupe immédiatement, même au-delà de la limite.",
+    plusTitleOwner: "Abonnement Orax Plus",
+    plusTitleSponsor: "Sponsoriser ce groupe",
+    plusDescriptionOwner:
+      "Abonnez-vous à Orax Plus ({price}/mois) pour porter la limite à {maxLimit} salons par groupe.",
+    plusDescriptionSponsor:
+      "Offrez Orax Plus au serveur qui possède ce groupe ({monthly}/mois, ou {lifetime} une fois). La limite passe à {maxLimit} salons et vous pourrez rejoindre immédiatement.",
+    checkoutMonthlyOwner: "S'abonner {price}/mois",
+    checkoutLifetimeOwner: "À vie {price}",
+    checkoutMonthlySponsor: "Sponsoriser {price}/mois",
+    checkoutLifetimeSponsor: "Sponsoriser à vie {price}",
+    thankYouTitle: "Merci !",
+    thankYouDescription:
+      "Orax Plus est en cours d'activation sur le serveur qui possède ce groupe. Sélectionnez à nouveau votre salon dans quelques secondes pour rejoindre.",
+    checkoutCancelledTitle: "Paiement annulé",
+    checkoutCancelledDescription:
+      "Aucun paiement n'a été effectué. Vous pouvez réessayer quand vous le souhaitez.",
+    errorTitle: "Erreur",
+    errorGeneric: "Une erreur est survenue",
+    successTitle: "Succès",
+    successDescription: "Vous avez rejoint le groupe avec succès !",
+  },
+
   login: {
     metaTitle: "Tableau de bord Orax — Choisissez votre plateforme",
     metaDescription:

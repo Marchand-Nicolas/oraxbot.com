@@ -700,6 +700,73 @@ const es: Translation = {
     learnMore: "Más información",
   },
 
+  join: {
+    metaTitleNamed: "Únete a {name} en {site}",
+    metaTitleGeneric: "Únete a un grupo interservidor en {site}",
+    metaServerConnected: "{count} servidor conectado",
+    metaServersConnected: "{count} servidores conectados",
+    metaMessagesSynced: "{count} mensajes sincronizados",
+    metaDescriptionNamed:
+      "Has sido invitado a unirte al grupo interservidor {name}. Conecta un canal para empezar a chatear.",
+    metaDescriptionNamedStats:
+      "Has sido invitado a unirte al grupo interservidor {name} — {stats}. Conecta un canal para empezar a chatear.",
+    metaDescriptionGeneric:
+      "Conecta un canal para chatear entre servidores en Discord, Fluxer y Telegram.",
+    imageAltNamed: "{name} en {site}",
+    helpButton: "¿Qué es un grupo interservidor?",
+    invitedTitle:
+      "Has sido invitado a unirte al grupo interservidor {name}.",
+    loginWith: "Iniciar sesión con {platform}",
+    changeServer: "Cambiar de servidor",
+    selectChannelTitle: "Selecciona un canal",
+    channelDescriptionOnServerGroup:
+      "Elige el canal de {server} que se unirá al grupo {group}.",
+    channelDescriptionOnServerThis:
+      "Elige el canal de {server} que se unirá a este grupo.",
+    channelDescriptionGroup:
+      "Elige el canal que se unirá al grupo {group}.",
+    channelDescriptionThis: "Elige el canal que se unirá a este grupo.",
+    loadingChannels: "Cargando canales…",
+    searchChannels: "Buscar canales…",
+    noChannelAvailable: "No hay ningún canal disponible en este servidor.",
+    noChannelMatches: "Ningún canal coincide con tu búsqueda.",
+    inviteBotTitle: "Invitar al bot",
+    inviteBotSubtitle: "Advertencia",
+    inviteBotLine1:
+      "Orax necesita acceder al contenido de los mensajes para sincronizarlos entre canales. Al invitar a Orax, podrá leer todos los mensajes de tu servidor.",
+    inviteBotLine2:
+      "Por razones de seguridad y privacidad, te recomendamos darle permiso para leer los mensajes solo en los canales en los que se utiliza.",
+    addBotButton: "Debes añadir Orax a tu servidor para continuar",
+    expiredTitle: "El enlace de invitación ha caducado",
+    selectServerSubtitle: "Selecciona un servidor para unirte al grupo.",
+    loadingServers: "Cargando tus servidores…",
+    channelLimitTitle: "Límite de canales alcanzado",
+    channelLimitDescription:
+      "Este grupo ya tiene {current}/{limit} canales vinculados. Elige una opción a continuación para continuar.",
+    voteDescription:
+      "Vota por Orax para unirte a este grupo de inmediato, incluso superando el límite.",
+    plusTitleOwner: "Suscripción Orax Plus",
+    plusTitleSponsor: "Patrocinar este grupo",
+    plusDescriptionOwner:
+      "Suscríbete a Orax Plus ({price}/mes) para aumentar el límite a {maxLimit} canales por grupo.",
+    plusDescriptionSponsor:
+      "Consigue Orax Plus para el servidor que posee este grupo ({monthly}/mes, o {lifetime} una vez). El límite sube a {maxLimit} canales y podrás unirte enseguida.",
+    checkoutMonthlyOwner: "Suscribirse {price}/mes",
+    checkoutLifetimeOwner: "De por vida {price}",
+    checkoutMonthlySponsor: "Patrocinar {price}/mes",
+    checkoutLifetimeSponsor: "Patrocinar de por vida {price}",
+    thankYouTitle: "¡Gracias!",
+    thankYouDescription:
+      "Orax Plus se está activando en el servidor que posee este grupo. Vuelve a seleccionar tu canal en unos segundos para unirte.",
+    checkoutCancelledTitle: "Pago cancelado",
+    checkoutCancelledDescription:
+      "No se realizó ningún pago. Puedes intentarlo de nuevo cuando quieras.",
+    errorTitle: "Error",
+    errorGeneric: "Se ha producido un error",
+    successTitle: "Éxito",
+    successDescription: "¡Te has unido al grupo correctamente!",
+  },
+
   login: {
     metaTitle: "Panel de Orax — Elige tu plataforma",
     metaDescription:

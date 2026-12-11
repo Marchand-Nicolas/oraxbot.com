@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import {
+  DEFAULT_LANG,
+  LANGUAGE_COOKIE,
+  SUPPORTED_LANGS,
+  detectLanguageFromAcceptLanguage,
+  matchLanguage,
+} from "./utils/i18n/detect";
+import type { LanguageCode } from "./utils/i18n/types";
 
-/**
- * Language codes supported by the public site.
- * English lives at the root, others under their own subdirectory.
- */
-const SUPPORTED_LANGS = ["en", "fr", "es"] as const;
-type Lang = (typeof SUPPORTED_LANGS)[number];
-
-const DEFAULT_LANG: Lang = "en";
-const COOKIE_NAME = "orax_lang";
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
 
 /**
@@ -25,33 +24,6 @@ const LOCALIZED_PATHS = [
 ] as const;
 
 /**
- * Parse the Accept-Language header and return the best matching language
- * code from `SUPPORTED_LANGS`, or `null` if none match.
- *
- * Example: "fr-FR,fr;q=0.9,en-US;q=0.8" → "fr"
- */
-function detectLanguage(header: string | null): Lang | null {
-  if (!header) return null;
-  const parsed = header
-    .split(",")
-    .map((part) => {
-      const [tag, ...params] = part.trim().split(";");
-      const qParam = params.find((p) => p.startsWith("q="));
-      const q = qParam ? parseFloat(qParam.slice(2)) : 1;
-      return { code: tag.split("-")[0].toLowerCase(), q: isNaN(q) ? 0 : q };
-    })
-    .filter((entry) => entry.code.length > 0)
-    .sort((a, b) => b.q - a.q);
-
-  for (const { code } of parsed) {
-    if ((SUPPORTED_LANGS as readonly string[]).includes(code)) {
-      return code as Lang;
-    }
-  }
-  return null;
-}
-
-/**
  * Returns `true` if the request path already carries a language prefix
  * (e.g. `/fr/...` or `/es/...`).
  */
@@ -65,7 +37,7 @@ function hasLocalePrefix(pathname: string): boolean {
  * Builds a localized URL for a given language code.
  * English stays at the root, others are placed under their subdirectory.
  */
-function localizedUrl(lang: Lang, original: URL): URL {
+function localizedUrl(lang: LanguageCode, original: URL): URL {
   if (lang === DEFAULT_LANG) {
     return new URL(original.pathname, original);
   }
@@ -86,12 +58,10 @@ export function middleware(request: NextRequest) {
   }
 
   // Cookie preference takes precedence over the Accept-Language header.
-  const cookieLang = request.cookies.get(COOKIE_NAME)?.value;
-  const detected: Lang | null = (SUPPORTED_LANGS as readonly string[]).includes(
-    cookieLang ?? "",
-  )
-    ? (cookieLang as Lang)
-    : detectLanguage(request.headers.get("accept-language"));
+  const cookieLang = request.cookies.get(LANGUAGE_COOKIE)?.value;
+  const detected =
+    matchLanguage(cookieLang) ??
+    detectLanguageFromAcceptLanguage(request.headers.get("accept-language"));
 
   // No preference or already on the default locale — do nothing.
   if (!detected || detected === DEFAULT_LANG) {
@@ -102,7 +72,7 @@ export function middleware(request: NextRequest) {
   target.search = search;
 
   const response = NextResponse.redirect(target, 302);
-  response.cookies.set(COOKIE_NAME, detected, {
+  response.cookies.set(LANGUAGE_COOKIE, detected, {
     maxAge: COOKIE_MAX_AGE,
     path: "/",
     sameSite: "lax",
