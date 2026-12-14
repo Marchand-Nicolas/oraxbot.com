@@ -23,7 +23,7 @@ export const BLOG_ARTICLES: BlogArticleMeta[] = [
     slug: "discord-auto-translation-free",
     publishedAt: "2026-08-05T09:00:00.000Z",
     modifiedAt: "2026-08-05T09:00:00.000Z",
-    readingTimeMinutes: 7,
+    readingTimeMinutes: 3,
   },
 ];
 

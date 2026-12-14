@@ -37,20 +37,18 @@ export default function Article({ lang }: ArticleProps) {
     { year: "numeric", month: "long", day: "numeric" },
   ).format(publishedDate);
 
+  const faqItems = [
+    ["faq1Q", "faq1A"],
+    ["faq2Q", "faq2A"],
+    ["faq3Q", "faq3A"],
+    ["faq4Q", "faq4A"],
+  ] as const;
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     inLanguage: lang,
-    mainEntity: (
-      [
-        ["faq1Q", "faq1A"],
-        ["faq2Q", "faq2A"],
-        ["faq3Q", "faq3A"],
-        ["faq4Q", "faq4A"],
-        ["faq5Q", "faq5A"],
-        ["faq6Q", "faq6A"],
-      ] as const
-    ).map(([qKey, aKey]) => ({
+    mainEntity: faqItems.map(([qKey, aKey]) => ({
       "@type": "Question",
       name: t(qKey),
       acceptedAnswer: {
@@ -103,32 +101,24 @@ export default function Article({ lang }: ArticleProps) {
       <main className={styles.page}>
         <nav className={styles.breadcrumb} aria-label="Breadcrumb">
           <Link href={homePath}>{t("breadcrumbHome")}</Link>
-          <span className={styles.breadcrumbSep}>›</span>
-          <Link href={`${ARTICLE_PATH}`}>{t("breadcrumbBlog")}</Link>
-          <span className={styles.breadcrumbSep}>›</span>
+          <span className={styles.breadcrumbSep} aria-hidden="true">
+            /
+          </span>
           <span className={styles.breadcrumbCurrent}>
-            {t("heroTitle")}
+            {t("breadcrumbGuide")}
           </span>
         </nav>
 
         <header className={styles.hero}>
-          <span className={styles.heroBadge}>
-            {t("badgeGuide")}
-          </span>
-          <span className={styles.heroEyebrow}>
-            {t("heroEyebrow")}
-          </span>
-          <h1 className={styles.heroTitle}>
-            {t("heroTitle")}
-          </h1>
-          <p className={styles.heroSubtitle}>
-            {t("heroSubtitle")}
-          </p>
+          <h1 className={styles.heroTitle}>{t("heroTitle")}</h1>
+          <p className={styles.heroSubtitle}>{t("heroSubtitle")}</p>
           <div className={styles.meta}>
             <time dateTime={ARTICLE_META.publishedAt}>
               {t("publishedOn", { date: formattedPublishedDate })}
             </time>
-            <span className={styles.metaDot} aria-hidden="true" />
+            <span className={styles.metaDot} aria-hidden="true">
+              ·
+            </span>
             <span>
               {t("readingTime", {
                 minutes: ARTICLE_META.readingTimeMinutes,
@@ -139,288 +129,127 @@ export default function Article({ lang }: ArticleProps) {
 
         <article className={styles.content}>
           <p>{t("introP1")}</p>
-          <p>{t("introP2")}</p>
-          <p>{t("introP3")}</p>
-          <p>{t("introP4")}</p>
-          <p className={styles.seeAlso}>
-            {t("seeAlsoPricingPrefix")}
-            <Link href={pricingPath} className={styles.seeAlsoLink}>
+          <p>
+            {t("introP2Before")}
+            <Link href={pricingPath} className={styles.linkInline}>
               {t("pricingLinkAnchor")}
             </Link>
-            .
+            {t("introP2After")}
           </p>
 
-          <aside className={styles.toc} aria-label="Table of contents">
+          <nav className={styles.toc} aria-label={t("tocTitle")}>
             <p className={styles.tocTitle}>{t("tocTitle")}</p>
-            <ol className={styles.tocList}>
+            <ul className={styles.tocList}>
               <li>
-                <a href="#what-is-auto-translate">
-                  {t("toc1")}
-                </a>
+                <a href="#how-it-works">{t("tocHowItWorks")}</a>
               </li>
               <li>
-                <a href="#why-orax">{t("toc2")}</a>
+                <a href="#setup">{t("tocSetup")}</a>
               </li>
               <li>
-                <a href="#step-1">{t("toc3")}</a>
+                <a href="#protected">{t("tocProtected")}</a>
               </li>
               <li>
-                <a href="#step-2">{t("toc4")}</a>
+                <a href="#faq">{t("tocFaq")}</a>
               </li>
-              <li>
-                <a href="#step-3">{t("toc5")}</a>
-              </li>
-              <li>
-                <a href="#step-4">{t("toc6")}</a>
-              </li>
-              <li>
-                <a href="#step-5">{t("toc7")}</a>
-              </li>
-              <li>
-                <a href="#step-6">{t("toc8")}</a>
-              </li>
-              <li>
-                <a href="#protected">{t("toc9")}</a>
-              </li>
-              <li>
-                <a href="#tips">{t("toc10")}</a>
-              </li>
-              <li>
-                <a href="#faq">{t("toc11")}</a>
-              </li>
-            </ol>
-          </aside>
+            </ul>
+          </nav>
 
-          <section
-            id="what-is-auto-translate"
-            className={styles.section}
-          >
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>1</span>
-              <span>{t("section1Title")}</span>
-            </h2>
-            <p>{t("section1P1")}</p>
-            <p>{t("section1P2")}</p>
-            <ul className={styles.bullets}>
-              <li>{t("section1Li1")}</li>
-              <li>{t("section1Li2")}</li>
-              <li>{t("section1Li3")}</li>
-              <li>{t("section1Li4")}</li>
-              <li>{t("section1Li5")}</li>
+          <section id="how-it-works" className={styles.section}>
+            <h2 className={styles.sectionTitle}>{t("howTitle")}</h2>
+            <p>{t("howP1")}</p>
+            <ul className={styles.list}>
+              <li>{t("howLi1")}</li>
+              <li>{t("howLi2")}</li>
+              <li>{t("howLi3")}</li>
             </ul>
           </section>
 
-          <section id="why-orax" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>2</span>
-              <span>{t("section2Title")}</span>
-            </h2>
-            <p>{t("section2P1")}</p>
-            <ul className={styles.bullets}>
-              <li>{t("section2Li1")}</li>
-              <li>{t("section2Li2")}</li>
-              <li>{t("section2Li3")}</li>
-              <li>{t("section2Li4")}</li>
-              <li>{t("section2Li5")}</li>
-            </ul>
-          </section>
+          <section id="setup" className={styles.section}>
+            <h2 className={styles.sectionTitle}>{t("setupTitle")}</h2>
 
-          <section id="step-1" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>3</span>
-              <span>{t("section3Title")}</span>
-            </h2>
-            <p>{t("section3P1")}</p>
-            <p>{t("section3Step")}</p>
-            <a
-              href={config.inviteLink}
-              target="_blank"
-              rel="noreferrer"
-              className={styles.cta}
-            >
-              {t("section3Cta")}
-            </a>
-            <p>{t("section3P2")}</p>
-            <div className={styles.tipBox}>
-              <p className={styles.tipTitle}>
-                {t("section3TipTitle")}
-              </p>
-              <p className={styles.tipBody}>
-                {t("section3TipBody")}
-              </p>
+            <div className={styles.step}>
+              <h3 className={styles.stepTitle}>{t("step1Title")}</h3>
+              <p>{t("step1Body")}</p>
+              <a
+                href={config.inviteLink}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.ctaPrimary}
+              >
+                {t("step1Cta")}
+              </a>
+              <p className={styles.note}>{t("step1Note")}</p>
             </div>
-          </section>
 
-          <section id="step-2" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>4</span>
-              <span>{t("section4Title")}</span>
-            </h2>
-            <p>{t("section4P1")}</p>
-            <p>{t("section4P2")}</p>
-            <ol className={styles.steps}>
-              <li>{t("section4Li1")}</li>
-              <li>{t("section4Li2")}</li>
-              <li>{t("section4Li3")}</li>
-            </ol>
-            <p>{t("section4P3")}</p>
-          </section>
+            <div className={styles.step}>
+              <h3 className={styles.stepTitle}>{t("step2Title")}</h3>
+              <p>{t("step2Body")}</p>
+              <ul className={styles.list}>
+                <li>{t("step2Ex1")}</li>
+                <li>{t("step2Ex2")}</li>
+                <li>{t("step2Ex3")}</li>
+              </ul>
+              <p>{t("step2After")}</p>
+            </div>
 
-          <section id="step-3" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>5</span>
-              <span>{t("section5Title")}</span>
-            </h2>
-            <p>{t("section5P1")}</p>
-            <ul className={styles.bullets}>
-              <li>{t("section5Li1")}</li>
-              <li>{t("section5Li2")}</li>
-              <li>{t("section5Li3")}</li>
-            </ul>
-            <p>{t("section5P2")}</p>
-            <ol className={styles.steps}>
-              <li>{t("section5Li4")}</li>
-            </ol>
-            <p>{t("section5P3")}</p>
-          </section>
-
-          <section id="step-4" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>6</span>
-              <span>{t("section6Title")}</span>
-            </h2>
-            <p>{t("section6P1")}</p>
-            <p>{t("section6P2")}</p>
-            <ol className={styles.steps}>
-              <li>
+            <div className={styles.step}>
+              <h3 className={styles.stepTitle}>{t("step3Title")}</h3>
+              <p>
+                {t("step3BodyBefore")}
                 <a
                   href={config.topggVoteUrl}
                   target="_blank"
                   rel="noreferrer"
                   className={styles.linkInline}
                 >
-                  {t("section6Li1Link")}
+                  {t("step3TopggLink")}
                 </a>
-                . {t("section6Li1")}
-              </li>
-              <li>{t("section6Li2")}</li>
-              <li>{t("section6Li3")}</li>
-              <li>{t("section6Li4")}</li>
-            </ol>
-            <div className={styles.tipBox}>
-              <p className={styles.tipTitle}>
-                {t("section6TipTitle")}
-              </p>
-              <p className={styles.tipBody}>
-                {t("section6TipBody")}
+                {t("step3BodyAfter")}
               </p>
             </div>
-          </section>
 
-          <section id="step-5" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>7</span>
-              <span>{t("section7Title")}</span>
-            </h2>
-            <p>{t("section7P1")}</p>
-            <ol className={styles.steps}>
-              <li>{t("section7Li1")}</li>
-              <li>{t("section7Li2")}</li>
-              <li>{t("section7Li3")}</li>
-            </ol>
-            <p>{t("section7P2")}</p>
-          </section>
-
-          <section id="step-6" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>8</span>
-              <span>{t("section8Title")}</span>
-            </h2>
-            <p>{t("section8P1")}</p>
-            <p>{t("section8P2")}</p>
-            <ol className={styles.steps}>
-              <li>{t("section8Li1")}</li>
-              <li>{t("section8Li2")}</li>
-              <li>{t("section8Li3")}</li>
-              <li>{t("section8Li4")}</li>
-            </ol>
-            <p>{t("section8P3")}</p>
-            <p>{t("section8P4")}</p>
+            <div className={styles.step}>
+              <h3 className={styles.stepTitle}>{t("step4Title")}</h3>
+              <ol className={styles.orderedList}>
+                <li>{t("step4Li1")}</li>
+                <li>{t("step4Li2")}</li>
+                <li>{t("step4Li3")}</li>
+              </ol>
+            </div>
           </section>
 
           <section id="protected" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>9</span>
-              <span>{t("section9Title")}</span>
-            </h2>
-            <p>{t("section9P1")}</p>
-            <ul className={styles.bullets}>
-              <li>{t("section9Li1")}</li>
-              <li>{t("section9Li2")}</li>
-              <li>{t("section9Li3")}</li>
-              <li>{t("section9Li4")}</li>
+            <h2 className={styles.sectionTitle}>{t("protectedTitle")}</h2>
+            <p>{t("protectedP1")}</p>
+            <ul className={styles.list}>
+              <li>{t("protectedLi1")}</li>
+              <li>{t("protectedLi2")}</li>
+              <li>{t("protectedLi3")}</li>
+              <li>{t("protectedLi4")}</li>
             </ul>
-            <p>{t("section9P2")}</p>
-          </section>
-
-          <section id="tips" className={styles.section}>
-            <h2 className={styles.sectionTitle}>
-              <span className={styles.sectionNumber}>10</span>
-              <span>{t("section10Title")}</span>
-            </h2>
-            <p>{t("section10P1")}</p>
-            <ul className={styles.bullets}>
-              <li>{t("section10Li1")}</li>
-              <li>{t("section10Li2")}</li>
-              <li>{t("section10Li3")}</li>
-              <li>{t("section10Li4")}</li>
-              <li>{t("section10Li5")}</li>
-            </ul>
+            <p className={styles.note}>{t("protectedNote")}</p>
           </section>
 
           <section id="faq" className={styles.faq}>
-            <h2 className={styles.faqTitle}>
-              {t("faqTitle")}
-            </h2>
-            <div className={styles.faqItem}>
-              <h3 className={styles.faqQ}>{t("faq1Q")}</h3>
-              <p className={styles.faqA}>{t("faq1A")}</p>
-            </div>
-            <div className={styles.faqItem}>
-              <h3 className={styles.faqQ}>{t("faq2Q")}</h3>
-              <p className={styles.faqA}>{t("faq2A")}</p>
-            </div>
-            <div className={styles.faqItem}>
-              <h3 className={styles.faqQ}>{t("faq3Q")}</h3>
-              <p className={styles.faqA}>{t("faq3A")}</p>
-            </div>
-            <div className={styles.faqItem}>
-              <h3 className={styles.faqQ}>{t("faq4Q")}</h3>
-              <p className={styles.faqA}>{t("faq4A")}</p>
-            </div>
-            <div className={styles.faqItem}>
-              <h3 className={styles.faqQ}>{t("faq5Q")}</h3>
-              <p className={styles.faqA}>{t("faq5A")}</p>
-            </div>
-            <div className={styles.faqItem}>
-              <h3 className={styles.faqQ}>{t("faq6Q")}</h3>
-              <p className={styles.faqA}>{t("faq6A")}</p>
-            </div>
+            <h2 className={styles.sectionTitle}>{t("faqTitle")}</h2>
+            {faqItems.map(([qKey, aKey]) => (
+              <div key={qKey} className={styles.faqItem}>
+                <h3 className={styles.faqQ}>{t(qKey)}</h3>
+                <p className={styles.faqA}>{t(aKey)}</p>
+              </div>
+            ))}
           </section>
 
           <section className={styles.finalCta}>
-            <h2 className={styles.finalCtaTitle}>
-              {t("ctaTitle")}
-            </h2>
-            <p className={styles.finalCtaSubtitle}>
-              {t("ctaSubtitle")}
-            </p>
+            <h2 className={styles.finalCtaTitle}>{t("ctaTitle")}</h2>
+            <p className={styles.finalCtaSubtitle}>{t("ctaSubtitle")}</p>
             <div className={styles.finalCtaButtons}>
               <a
                 href={config.inviteLink}
                 target="_blank"
                 rel="noreferrer"
-                className={styles.cta}
+                className={styles.ctaPrimary}
               >
                 {t("ctaPrimary")}
               </a>
@@ -428,7 +257,7 @@ export default function Article({ lang }: ArticleProps) {
                 href={config.topggVoteUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={styles.cta}
+                className={styles.ctaSecondary}
               >
                 {t("ctaSecondary")}
               </a>
