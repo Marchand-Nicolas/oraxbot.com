@@ -42,10 +42,30 @@ const en = {
 
   oraxPlus: {
     badgeActive: "Orax Plus",
+    badgeSupporter: "Orax Supporter",
     badgeFree: "Free plan",
     title: "Orax Plus",
+    supportTitle: "Support Orax & unlock Orax Plus",
+    supporterTitle: "Thank you for supporting Orax!",
     activeDesc:
       "This server has the extended Orax Plus limits, auto-translate, the /resync command, and priority message delivery.",
+    supporterActiveDesc:
+      "Your support keeps Orax independent and running smoothly. This server has extended limits, auto-translate, /resync, and priority message delivery.",
+    freeDescSupport:
+      "I've been building Orax independently for over 5 years, with no ads or data selling. Whatever amount you choose, you unlock every Orax Plus perk.",
+    bannerFreeSubtitle:
+      "Built by an indie dev for over 5 years · Unlock 100 groups, 50 channels, auto-translate & /resync.",
+    bannerCtaLabel: "Support Orax",
+    bannerCtaLifetimeLabel: "Switch to Lifetime",
+    bannerFromPrice: "from {price}",
+    bannerCtaFromMonthly: "Support Orax — from {price}/mo",
+    bannerCtaFromLifetime: "Switch to Lifetime — from {price}",
+    compareFree: "Free",
+    comparePlus: "Orax Plus",
+    compareGroups: "Groups per server",
+    compareChannels: "Channels per group",
+    compareTranslateResync: "Auto-translate & /resync",
+    comparePriority: "Priority delivery",
     freeDescVote:
       "Vote for free on {provider}, subscribe monthly, or buy lifetime to unlock higher limits, auto-translate, /resync, and priority message delivery.",
     freeDescNoVote:
@@ -57,12 +77,43 @@ const en = {
       "🏆 Won in the Group Battle, expires in {time}.",
     ownedGroups: "owned groups",
     channelsPerGroup: "channels per group",
+    chooseContribution: "Choose your contribution",
+    minPerMonth: "from {price}/mo",
+    minOnce: "from {price} once",
+    billingCycle: "Billing cycle",
+    planMonthlyTab: "Monthly",
+    planLifetimeTab: "Lifetime",
+    upgradeToLifetime: "Switch to Lifetime",
+    minTag: "min",
+    customAmountButton: "Custom",
+    customAmountAction: "Choose another amount",
+    customAmountLabel: "Custom contribution amount",
+    perMonthShort: "/mo",
+    onceLabel: "once",
+    customAmountInvalid: "Enter a valid amount (e.g. 5 or 5.50).",
+    customAmountTooLow: "Minimum contribution is {min}.",
+    customAmountTooHigh: "Maximum contribution is {max}.",
+    impactMonthlyMin:
+      "Covers server hosting and translation costs for your community.",
+    impactMonthlyBoost:
+      "Also helps keep Orax free for smaller communities.",
+    impactMonthlySuper:
+      "Directly funds new features and keeps Orax independent. Thank you!",
+    impactLifetimeMin:
+      "Unlocks Orax Plus forever and supports the project for the long haul.",
+    impactLifetimeBoost:
+      "A big boost toward server costs and keeping Orax independent.",
+    impactLifetimeSuper:
+      "Huge support that directly funds Orax's future. Thank you so much!",
+    supportMonthlyCta: "Support Orax — {price}/mo",
+    supportLifetimeCta: "Support Orax for life — {price}",
+    freeVoteHint: "No budget right now? No worries:",
     subscribe: "Subscribe {price}/mo",
     lifetime: "Lifetime {price}",
     footnotePrefix:
-      "15-day refund guarantee. Need to move Orax Plus to another server? ",
-    footnoteLink: "Contact support",
-    footnoteSuffix: " to transfer it anytime.",
+      "15-day refund guarantee. Need to move Orax Plus to another server or have a question? ",
+    footnoteLink: "Write to me directly",
+    footnoteSuffix: " — I read and reply to every email myself.",
     only: "Orax Plus only",
     requiredTitle: "Orax Plus required",
     requiredDesc:
@@ -101,15 +152,22 @@ const en = {
     applySameTitle: "Apply Orax Plus to this server?",
     applyDifferentTitle:
       "Are you sure you want to apply Orax Plus to this server?",
-    applySubtitle: "Orax Plus was activated on {server}.",
+    applySubtitle:
+      "Thank you for supporting Orax! Orax Plus is now active on {server}.",
+    applySubtitleExtra:
+      "Thank you so much for your generous extra support! Orax Plus is now active on {server}.",
     applySubtitleTransfer: " Pick a different server below if you'd rather use it there.",
     applyTransferLabel: "Transfer to a different server",
     applyCurrent: "(current)",
     applying: "Applying…",
     applyContinue: "Continue",
     applyToServer: "Apply to this server",
-    thanksTitle: "Thank you for your purchase!",
-    thanksDesc: "Orax Plus is now active on the server.",
+    thanksTitle: "Thank you for supporting Orax!",
+    thanksDesc:
+      "Orax Plus is now active — thank you for helping an indie developer keep Orax alive and growing.",
+    thanksExtraTitle: "A huge thank you for your generous support!",
+    thanksExtraDesc:
+      "Orax Plus is now active. Giving above the minimum makes a real difference for server costs and future updates!",
   },
 
   groups: {

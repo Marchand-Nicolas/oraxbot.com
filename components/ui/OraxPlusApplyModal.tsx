@@ -16,6 +16,8 @@ interface OraxPlusApplyModalProps {
   adminGuilds: Guild[];
   /** Platform config — used to resolve guild icon URLs. */
   platform: PlatformConfig;
+  /** True when the supporter chose a contribution above the minimum price. */
+  extraSupport?: boolean;
   /** True while the transfer API request is in flight. */
   submitting: boolean;
   /** Triggered when the user clicks Continue. Receives the server id picked in the dropdown. */
@@ -28,6 +30,7 @@ export default function OraxPlusApplyModal({
   purchaseGuild = { id: "", name: "", icon: null },
   adminGuilds,
   platform,
+  extraSupport = false,
   submitting,
   onConfirm,
   onClose,
@@ -103,7 +106,9 @@ export default function OraxPlusApplyModal({
             <span className={styles.guildName}>{selectedGuild.name}</span>
           </div>
           <p className={styles.subtitle}>
-            {t("oraxPlus.applySubtitle", { server: purchaseGuild.name })}
+            {extraSupport
+              ? t("oraxPlus.applySubtitleExtra", { server: purchaseGuild.name })
+              : t("oraxPlus.applySubtitle", { server: purchaseGuild.name })}
             {canTransfer ? t("oraxPlus.applySubtitleTransfer") : ""}
           </p>
           {canTransfer && (

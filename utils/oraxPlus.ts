@@ -3,6 +3,7 @@ import { notify } from "../components/ui/NotificationSystem";
 import type { OraxPlusStatus } from "../types";
 import { platformApi } from "./platformApi";
 import type { PlatformConfig } from "./platforms";
+import type { PricingCurrency } from "./pricing";
 import { getGlobalLanguage, t } from "./i18n";
 
 interface OraxPlusVoteResult {
@@ -309,6 +310,12 @@ function hideCheckoutOverlay() {
   checkoutOverlay = null;
 }
 
+export interface OraxPlusCustomAmount {
+  amountCents: number;
+  currency: PricingCurrency;
+  aboveMinimum: boolean;
+}
+
 interface OraxPlusCheckoutOptions {
   origin?: OraxPlusOrigin;
   /**
@@ -318,6 +325,10 @@ interface OraxPlusCheckoutOptions {
   sponsorLinkId?: string;
   /** `guild` query param after checkout, when it differs from `guildId`. */
   returnGuildId?: string;
+  /** Optional supporter-chosen amount in minor currency units (cents). */
+  amountCents?: number;
+  currency?: PricingCurrency;
+  aboveMinimum?: boolean;
 }
 
 export async function startOraxPlusCheckout(
@@ -325,12 +336,20 @@ export async function startOraxPlusCheckout(
   redirectBase = "/dashboard",
   plan: "monthly" | "lifetime" = "monthly",
   platform?: PlatformConfig,
-  { origin = "dashboard", sponsorLinkId, returnGuildId }: OraxPlusCheckoutOptions = {},
+  {
+    origin = "dashboard",
+    sponsorLinkId,
+    returnGuildId,
+    amountCents,
+    currency,
+    aboveMinimum,
+  }: OraxPlusCheckoutOptions = {},
 ) {
   showCheckoutOverlay();
   const returnGuild = returnGuildId ?? guildId;
   const queryPrefix =
     returnGuild && returnGuild !== "0" ? `guild=${returnGuild}&` : "";
+  const extraSupportParam = aboveMinimum ? "&supporter=extra" : "";
   try {
     const data = await platformApi<{
       result?: boolean;
@@ -343,7 +362,8 @@ export async function startOraxPlusCheckout(
         plan,
         origin,
         sponsorLinkId,
-        successUrl: `${window.location.origin}${redirectBase}?${queryPrefix}orax_plus=success`,
+        ...(amountCents !== undefined ? { amountCents, currency } : {}),
+        successUrl: `${window.location.origin}${redirectBase}?${queryPrefix}orax_plus=success${extraSupportParam}`,
         cancelUrl: `${window.location.origin}${redirectBase}?${queryPrefix}orax_plus=cancelled`,
       },
       { platform },

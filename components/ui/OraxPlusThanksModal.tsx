@@ -7,10 +7,12 @@ import { t } from "../../utils/i18n";
 import { fireCelebration } from "../../utils/confettiCelebration";
 
 interface OraxPlusThanksModalProps {
+  extraSupport?: boolean;
   onClose: () => void;
 }
 
 export default function OraxPlusThanksModal({
+  extraSupport = false,
   onClose,
 }: OraxPlusThanksModalProps) {
   const [mounted, setMounted] = useState(false);
@@ -58,8 +60,16 @@ export default function OraxPlusThanksModal({
           <div className={styles.iconWrapper}>
             <StarIcon className={styles.icon} />
           </div>
-          <h2 id="orax-thanks-title">{t("oraxPlus.thanksTitle")}</h2>
-          <p className={styles.subtitle}>{t("oraxPlus.thanksDesc")}</p>
+          <h2 id="orax-thanks-title">
+            {extraSupport
+              ? t("oraxPlus.thanksExtraTitle")
+              : t("oraxPlus.thanksTitle")}
+          </h2>
+          <p className={styles.subtitle}>
+            {extraSupport
+              ? t("oraxPlus.thanksExtraDesc")
+              : t("oraxPlus.thanksDesc")}
+          </p>
           <button
             type="button"
             className={styles.continueButton}

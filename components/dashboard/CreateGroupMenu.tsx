@@ -15,6 +15,7 @@ interface CreateGroupMenuProps {
   oraxPlus?: OraxPlusStatus;
   /** Closes this menu so the dashboard can show its Orax Plus paywall. */
   onGroupLimitReached?: () => void;
+  onGroupCreated?: (groupId: number | string, groupName: string) => void;
   platform?: PlatformConfig;
 }
 
@@ -139,13 +140,19 @@ export default function CreateGroupMenu(props: CreateGroupMenuProps) {
                   );
                   return;
                 }
-                platformApi<{ error?: number; customError?: string }>(
+                platformApi<{
+                  result?: string | boolean;
+                  id?: number | string;
+                  error?: number;
+                  customError?: string;
+                }>(
                   "create_group",
                   {
                     guildId: props.guildId,
                     channelId: selectedChannelId,
                     groupName: groupName,
                   },
+                  { platform: props.platform },
                 )
                   .then((data) => {
                     // The server enforces the group limit too (e.g. a stale
@@ -188,7 +195,15 @@ export default function CreateGroupMenu(props: CreateGroupMenuProps) {
                         t("createGroup.successDesc"),
                       );
                       unmountRoot(document.getElementById("menu"));
-                      props.setRefreshGuildDatas(true);
+                      if (
+                        data.id !== undefined &&
+                        data.id !== null &&
+                        props.onGroupCreated
+                      ) {
+                        props.onGroupCreated(data.id, groupName);
+                      } else {
+                        props.setRefreshGuildDatas(true);
+                      }
                     }
                   })
                   .catch(() => {

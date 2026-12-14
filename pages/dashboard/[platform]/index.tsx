@@ -15,17 +15,19 @@ import meteor from "../../../public/icons/meteor.svg";
 import CreateGroupMenu from "../../../components/dashboard/CreateGroupMenu";
 import Settings from "../../../components/dashboard/Settings";
 import UserMenu from "../../../components/dashboard/UserMenu";
-import OraxPlusPlanActions from "../../../components/dashboard/OraxPlusPlanActions";
 import Loading from "../../../components/Loading";
 import GuildIcon from "../../../components/GuildIcon";
 import HiddenMenu from "../../../components/ui/hiddenMenu";
 import { notify } from "../../../components/ui/NotificationSystem";
 import OraxPlusPaywallModal from "../../../components/ui/OraxPlusPaywallModal";
 import OraxPlusApplyModal from "../../../components/ui/OraxPlusApplyModal";
+import OraxPlusSupportModal from "../../../components/ui/OraxPlusSupportModal";
+import StarIcon from "../../../components/ui/icons/StarIcon";
 import ErrorBoundary from "../../../components/ui/ErrorBoundary";
 import {
   startOraxPlusCheckout as startCheckout,
   startOraxPlusVote as startVote,
+  type OraxPlusCustomAmount,
   type OraxPlusOrigin,
   changeOraxPlusServer,
 } from "../../../utils/oraxPlus";
@@ -136,6 +138,7 @@ function Dashboard({
   platform: PlatformConfig;
   pricingRegion: PricingRegion;
 }) {
+  const router = useRouter();
   const { user, guilds, loading } = usePlatformAuth(platform);
   const lang = useBrowserLanguage();
 
@@ -156,8 +159,10 @@ function Dashboard({
   const [paymentProgress, setPaymentProgress] = useState(0);
   const [refreshGuildDatas, setRefreshGuildDatas] = useState(false);
   const [showGroupLimitModal, setShowGroupLimitModal] = useState(false);
+  const [showSupportModal, setShowSupportModal] = useState(false);
   const [showOraxPlusApply, setShowOraxPlusApply] = useState(false);
   const [purchaseGuildId, setPurchaseGuildId] = useState<string>("");
+  const [purchaseExtraSupport, setPurchaseExtraSupport] = useState(false);
   const [isWaitingForActivation, setIsWaitingForActivation] = useState(false);
   const [applySubmitting, setApplySubmitting] = useState(false);
   const [lastLoadedGuildId, setLastLoadedGuildId] = useState("");
@@ -223,20 +228,23 @@ function Dashboard({
     const params = new URLSearchParams(window.location.search);
     const oraxPlusResult = params.get("orax_plus");
     const stripeSessionId = params.get("session_id");
+    const extraSupport = params.get("supporter") === "extra";
     if (oraxPlusResult === "success" || stripeSessionId) {
       const guildFromUrl = params.get("guild");
       if (oraxPlusResult === "success" && guildFromUrl) {
         setPurchaseGuildId(guildFromUrl);
+        setPurchaseExtraSupport(extraSupport);
         setIsWaitingForActivation(true);
       } else if (!guildFromUrl) {
         window.location.replace(
-          `/dashboard/${platform.slug}/settings?orax_plus=success`,
+          `/dashboard/${platform.slug}/settings?orax_plus=success${extraSupport ? "&supporter=extra" : ""}`,
         );
         return;
       }
       const cleaned = new URLSearchParams(window.location.search);
       cleaned.delete("orax_plus");
       cleaned.delete("session_id");
+      cleaned.delete("supporter");
       const search = cleaned.toString();
       const newUrl =
         window.location.pathname +
@@ -301,6 +309,9 @@ function Dashboard({
       ? formatRemainingPlanTime(oraxPlus.entitlement.expiresAt)
       : null;
   const source = oraxPlus?.entitlement?.source;
+  const isPaidSupporter = Boolean(
+    oraxPlus?.active && (source === "stripe" || source === "stripe_lifetime"),
+  );
   const isBattleReward = Boolean(
     oraxPlus?.active && source === "battle_reward",
   );
@@ -321,7 +332,14 @@ function Dashboard({
   const startOraxPlusCheckout = (
     plan?: "monthly" | "lifetime",
     origin: OraxPlusOrigin = "dashboard",
-  ) => startCheckout(guildId as string, undefined, plan, undefined, { origin });
+    customAmount?: OraxPlusCustomAmount,
+  ) =>
+    startCheckout(guildId as string, undefined, plan, undefined, {
+      origin,
+      amountCents: customAmount?.amountCents,
+      currency: customAmount?.currency,
+      aboveMinimum: customAmount?.aboveMinimum,
+    });
 
   const { startPolling: startVotePolling } = useOraxPlusVotePolling({
     guildId,
@@ -503,6 +521,8 @@ function Dashboard({
           setShowGroupLimitModal(true);
           return;
         }
+        const currentGuildId = guild?.id || guildId;
+        const currentGuildIcon = guild?.icon ?? "";
         renderWithRoot(
           <CreateGroupMenu
             guildId={guildId}
@@ -511,6 +531,16 @@ function Dashboard({
             platform={platform}
             onGroupLimitReached={() => setShowGroupLimitModal(true)}
             setRefreshGuildDatas={setRefreshGuildDatas}
+            onGroupCreated={(groupId, groupName) => {
+              const params = new URLSearchParams({
+                guild: currentGuildId,
+                icon: currentGuildIcon,
+                groupName,
+              });
+              router.push(
+                `/dashboard/${platform.slug}/ownedgroup/${groupId}?${params.toString()}`,
+              );
+            }}
           />,
           document.getElementById("menu"),
         );
@@ -532,6 +562,135 @@ function Dashboard({
       </svg>
     </button>
   ) : null;
+
+  const hasOwnedGroups = Boolean(
+    guildDatas.ownedGroups && guildDatas.ownedGroups.length > 0,
+  );
+
+  const hasPaidAction = Boolean(showMonthlyButton || showLifetimeButton);
+
+  const oraxPlusPanel = (
+    <section className={styles.oraxPlusBanner}>
+      <div className={styles.oraxPlusBannerText}>
+        <div className={styles.oraxPlusBannerHeader}>
+          {oraxPlus?.active && (
+            <span className={styles.planBadge}>
+              {isPaidSupporter
+                ? tt("oraxPlus.badgeSupporter")
+                : tt("oraxPlus.badgeActive")}
+            </span>
+          )}
+          <h2>
+            {isPaidSupporter
+              ? tt("oraxPlus.supporterTitle")
+              : tt("oraxPlus.supportTitle")}
+          </h2>
+        </div>
+        <p className={styles.oraxPlusBannerSubtitle}>
+          {isPaidSupporter
+            ? tt("oraxPlus.supporterActiveDesc")
+            : oraxPlus?.active
+              ? tt("oraxPlus.activeDesc")
+              : tt("oraxPlus.bannerFreeSubtitle")}
+        </p>
+        {votePlanExpiresIn && (
+          <p className={styles.planRenewalNote}>
+            {tt("oraxPlus.voteExpiresIn", { time: votePlanExpiresIn })}
+          </p>
+        )}
+        {battleRewardExpiresIn && (
+          <p className={styles.planRenewalNote}>
+            {tt("oraxPlus.battleRewardExpiresIn", {
+              time: battleRewardExpiresIn,
+            })}
+          </p>
+        )}
+      </div>
+
+      <div className={styles.oraxPlusBannerActions}>
+        {hasPaidAction ? (
+          <>
+            <button
+              type="button"
+              className={styles.supportTriggerButton}
+              onClick={() => setShowSupportModal(true)}
+            >
+              <StarIcon className={styles.supportTriggerIcon} />
+              <span className={styles.supportTriggerLabel}>
+                {showMonthlyButton
+                  ? tt("oraxPlus.bannerCtaLabel")
+                  : tt("oraxPlus.bannerCtaLifetimeLabel")}
+              </span>
+              <span className={styles.supportTriggerDivider} aria-hidden="true" />
+              <span className={styles.supportTriggerPrice}>
+                {tt("oraxPlus.bannerFromPrice", {
+                  price: showMonthlyButton ? pricing.monthly : pricing.lifetime,
+                })}
+              </span>
+              <span className={styles.supportTriggerArrow} aria-hidden="true">
+                →
+              </span>
+            </button>
+            {votePlanExpiresIn && showVoteButton && voteLabelText && (
+              <button
+                type="button"
+                className={styles.bannerVoteLink}
+                onClick={() => startOraxPlusVote()}
+              >
+                {voteLabelText}
+              </button>
+            )}
+          </>
+        ) : (
+          <div className={styles.planStatsInline}>
+            <span>
+              <strong>
+                {ownedGroupsCount}/{groupLimit}
+              </strong>{" "}
+              {tt("oraxPlus.ownedGroups")}
+            </span>
+            <span>
+              <strong>{channelLimit}</strong> {tt("oraxPlus.channelsPerGroup")}
+            </span>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+
+  const groupsSection = (
+    <ErrorBoundary>
+      {hasOwnedGroups ? (
+        <section className={styles.groupContainer}>
+          <div className={styles.groupHeader}>
+            <h2>📺 {tt("groups.ownedTitle")}</h2>
+            {createGroupButton}
+          </div>
+          <div className="line wrap gap-1">
+            {guildDatas.ownedGroups?.map((group) => (
+              <Link
+                key={"ownedGroup_" + group.id}
+                href={`/dashboard/${platform.slug}/ownedgroup/${group.id}?guild=${guild.id}&icon=${guild.icon}&groupName=${group.name}`}
+              >
+                <div className={styles.group}>{group.name}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : (
+        <section className={styles.emptyGroupContainer}>
+          <h2>
+            {tt("groups.emptyTitle")} {tt("groups.emptyDescPrefix")}
+            <Link className="underline" href="/explore">
+              {tt("groups.emptyDescLink")}
+            </Link>
+            {tt("groups.emptyDescSuffix")}
+          </h2>
+          {createGroupButton}
+        </section>
+      )}
+    </ErrorBoundary>
+  );
 
   return (
     <LanguageProvider lang={lang}>
@@ -696,109 +855,17 @@ function Dashboard({
         {guildDatas.bot ? (
           <>
             <br></br>
-            <section className={styles.oraxPlusPanel}>
-              <div>
-                <span className={styles.planBadge}>
-                  {oraxPlus?.active
-                    ? tt("oraxPlus.badgeActive")
-                    : tt("oraxPlus.badgeFree")}
-                </span>
-                <h2>{tt("oraxPlus.title")}</h2>
-                <p>
-                  {oraxPlus?.active
-                    ? tt("oraxPlus.activeDesc")
-                    : voteProvider
-                      ? tt("oraxPlus.freeDescVote", {
-                          provider:
-                            voteProvider.provider === "fluxerlist"
-                              ? "Fluxerlist"
-                              : lang === "fr"
-                                ? "Botillon"
-                                : "Top.gg",
-                        })
-                      : tt("oraxPlus.freeDescNoVote")}{" "}
-                  <a
-                    className="underline"
-                    href="https://docs.oraxbot.com/premium"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {tt("oraxPlus.learnMore")}
-                  </a>
-                </p>
-                {votePlanExpiresIn && (
-                  <p className={styles.planRenewalNote}>
-                    {tt("oraxPlus.voteExpiresIn", { time: votePlanExpiresIn })}
-                  </p>
-                )}
-                {battleRewardExpiresIn && (
-                  <p className={styles.planRenewalNote}>
-                    {tt("oraxPlus.battleRewardExpiresIn", {
-                      time: battleRewardExpiresIn,
-                    })}
-                  </p>
-                )}
-              </div>
-              <div className={styles.planStats}>
-                <div>
-                  <strong>
-                    {ownedGroupsCount}/{groupLimit}
-                  </strong>
-                  <span>{tt("oraxPlus.ownedGroups")}</span>
-                </div>
-                <div>
-                  <strong>{channelLimit}</strong>
-                  <span>{tt("oraxPlus.channelsPerGroup")}</span>
-                </div>
-              </div>
-              <OraxPlusPlanActions
-                pricing={pricing}
-                voteLabel={voteLabelText}
-                showVoteButton={showVoteButton}
-                showMonthlyButton={showMonthlyButton}
-                showLifetimeButton={showLifetimeButton}
-                onVote={() => startOraxPlusVote()}
-                onCheckout={(plan) => startOraxPlusCheckout(plan)}
-              />
-              <p className={styles.planFootnote}>
-                {tt("oraxPlus.footnotePrefix")}
-                <a href="mailto:support@oraxbot.com">
-                  {tt("oraxPlus.footnoteLink")}
-                </a>{" "}
-                {tt("oraxPlus.footnoteSuffix")}
-              </p>
-            </section>
-            <ErrorBoundary>
-              {guildDatas.ownedGroups && guildDatas.ownedGroups.length ? (
-                <section className={styles.groupContainer}>
-                  <div className={styles.groupHeader}>
-                    <h2>📺 {tt("groups.ownedTitle")}</h2>
-                    {createGroupButton}
-                  </div>
-                  <div className="line wrap gap-1">
-                    {guildDatas.ownedGroups?.map((group) => (
-                      <Link
-                        key={"ownedGroup_" + group.id}
-                        href={`/dashboard/${platform.slug}/ownedgroup/${group.id}?guild=${guild.id}&icon=${guild.icon}&groupName=${group.name}`}
-                      >
-                        <div className={styles.group}>{group.name}</div>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              ) : (
-                <section className={styles.emptyGroupContainer}>
-                  <h2>
-                    {tt("groups.emptyTitle")} {tt("groups.emptyDescPrefix")}
-                    <Link className="underline" href="/explore">
-                      {tt("groups.emptyDescLink")}
-                    </Link>
-                    {tt("groups.emptyDescSuffix")}
-                  </h2>
-                  {createGroupButton}
-                </section>
-              )}
-            </ErrorBoundary>
+            {hasOwnedGroups ? (
+              <>
+                {oraxPlusPanel}
+                {groupsSection}
+              </>
+            ) : (
+              <>
+                {groupsSection}
+                {oraxPlusPanel}
+              </>
+            )}
             <ErrorBoundary>
               <Settings
                 key={"settingsGuild_" + guildId}
@@ -860,6 +927,24 @@ function Dashboard({
         <div id="container" key={guild.id + "_" + paymentProgress}></div>
         <br></br>
       </div>
+      {showSupportModal && (
+        <OraxPlusSupportModal
+          pricing={pricing}
+          ownedGroupsCount={ownedGroupsCount}
+          groupLimit={groupLimit}
+          channelLimit={channelLimit}
+          isActive={Boolean(oraxPlus?.active)}
+          voteLabel={voteLabelText}
+          showVoteButton={Boolean(showVoteButton)}
+          showMonthlyButton={showMonthlyButton}
+          showLifetimeButton={showLifetimeButton}
+          onVote={showVoteButton ? () => startOraxPlusVote() : undefined}
+          onCheckout={(plan, customAmount) =>
+            startOraxPlusCheckout(plan, "dashboard", customAmount)
+          }
+          onClose={() => setShowSupportModal(false)}
+        />
+      )}
       {showGroupLimitModal && (
         <OraxPlusPaywallModal
           title={tt("oraxPlus.groupLimitTitle")}
@@ -885,6 +970,7 @@ function Dashboard({
           purchaseGuild={purchaseGuild}
           adminGuilds={activeGuilds}
           platform={platform}
+          extraSupport={purchaseExtraSupport}
           submitting={applySubmitting}
           onConfirm={handleApplyConfirm}
           onClose={handleApplyClose}

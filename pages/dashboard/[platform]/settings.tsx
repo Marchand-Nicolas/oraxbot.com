@@ -30,6 +30,7 @@ import {
 import {
   getOraxPlusPricing,
   getPricingRegion,
+  type OraxPlusPricing,
   type PricingRegion,
 } from "../../../utils/pricing";
 import {
@@ -156,6 +157,7 @@ function UserSettings({
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState(false);
   const [showThanks, setShowThanks] = useState(false);
+  const [thanksExtraSupport, setThanksExtraSupport] = useState(false);
   const [historyRefresh, setHistoryRefresh] = useState(0);
 
   useEffect(() => {
@@ -168,11 +170,14 @@ function UserSettings({
     const params = new URLSearchParams(window.location.search);
     const oraxPlusResult = params.get("orax_plus");
     const stripeSessionId = params.get("session_id");
+    const extraSupport = params.get("supporter") === "extra";
     if (oraxPlusResult === "success" || stripeSessionId) {
+      setThanksExtraSupport(extraSupport);
       setShowThanks(true);
       const cleaned = new URLSearchParams(window.location.search);
       cleaned.delete("orax_plus");
       cleaned.delete("session_id");
+      cleaned.delete("supporter");
       const search = cleaned.toString();
       window.history.replaceState(
         {},
@@ -221,6 +226,7 @@ function UserSettings({
         historyError={historyError}
         pageLoading={loading && !user}
         showThanks={showThanks}
+        thanksExtraSupport={thanksExtraSupport}
         onCloseThanks={() => setShowThanks(false)}
       />
     </LanguageProvider>
@@ -252,6 +258,7 @@ function UserSettingsContent({
   historyError,
   pageLoading,
   showThanks,
+  thanksExtraSupport,
   onCloseThanks,
 }: {
   platform: PlatformConfig;
@@ -264,6 +271,7 @@ function UserSettingsContent({
   historyError: boolean;
   pageLoading: boolean;
   showThanks: boolean;
+  thanksExtraSupport: boolean;
   onCloseThanks: () => void;
 }) {
   const { t, lang } = useLanguage();
@@ -380,7 +388,12 @@ function UserSettingsContent({
         />
       )}
 
-      {showThanks && <OraxPlusThanksModal onClose={onCloseThanks} />}
+      {showThanks && (
+        <OraxPlusThanksModal
+          extraSupport={thanksExtraSupport}
+          onClose={onCloseThanks}
+        />
+      )}
       {pageLoading && <Loading />}
     </div>
   );
@@ -403,7 +416,7 @@ function SelfHostedFluxerSection({
   onServerApplied,
 }: {
   platform: PlatformConfig;
-  pricing: { monthly: string; lifetime: string };
+  pricing: OraxPlusPricing;
   guilds: Guild[];
   hasUnassignedActivePurchase: boolean;
   onServerApplied: () => void;
@@ -626,12 +639,17 @@ function SelfHostedFluxerSection({
               showMonthlyButton={showMonthlyButton}
               showLifetimeButton={showLifetimeButton}
               onVote={voteLabel ? handleVoteUnlock : undefined}
-              onCheckout={(plan) =>
+              onCheckout={(plan, customAmount) =>
                 startOraxPlusCheckout(
                   "0",
                   `/dashboard/${platform.slug}/settings`,
                   plan,
                   platform,
+                  {
+                    amountCents: customAmount?.amountCents,
+                    currency: customAmount?.currency,
+                    aboveMinimum: customAmount?.aboveMinimum,
+                  },
                 )
               }
             />
