@@ -572,20 +572,11 @@ function Dashboard({
   const oraxPlusPanel = (
     <section className={styles.oraxPlusBanner}>
       <div className={styles.oraxPlusBannerText}>
-        <div className={styles.oraxPlusBannerHeader}>
-          {oraxPlus?.active && (
-            <span className={styles.planBadge}>
-              {isPaidSupporter
-                ? tt("oraxPlus.badgeSupporter")
-                : tt("oraxPlus.badgeActive")}
-            </span>
-          )}
-          <h2>
-            {isPaidSupporter
-              ? tt("oraxPlus.supporterTitle")
-              : tt("oraxPlus.supportTitle")}
-          </h2>
-        </div>
+        <h2>
+          {isPaidSupporter
+            ? tt("oraxPlus.supporterTitle")
+            : tt("oraxPlus.supportTitle")}
+        </h2>
         <p className={styles.oraxPlusBannerSubtitle}>
           {isPaidSupporter
             ? tt("oraxPlus.supporterActiveDesc")
