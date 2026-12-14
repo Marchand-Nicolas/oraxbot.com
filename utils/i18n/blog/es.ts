@@ -13,11 +13,11 @@ const es: BlogArticle = {
   readingTime: "{minutes} min de lectura",
   heroTitle: "Cómo activar la traducción automática gratis en Discord",
   heroSubtitle:
-    "Sincroniza canales en varios idiomas en tiempo real con Orax, desbloqueado gratis con un voto semanal en Top.gg.",
+    "Sincroniza canales en varios idiomas en tiempo real con Orax, desbloqueado gratis durante 7 días con un voto en Top.gg.",
   introP1:
-    "Llevar un servidor de Discord multilingüe suele obligar a dividir la comunidad o a pagar un bot de traducción. Con Orax, cada mensaje enviado en un canal se traduce automáticamente y se publica en todos los canales enlazados en menos de un segundo.",
+    "Llevar un servidor de Discord multilingüe suele obligar a dividir la comunidad o a pagar un bot de traducción. Con Orax, cada mensaje (y embed) enviado en un canal se traduce automáticamente y se publica en todos los canales enlazados.",
   introP2Before:
-    "Auto Translate forma parte de Orax Plus, que puedes desbloquear gratis votando por Orax en Top.gg una vez por semana. Si prefieres no votar, puedes ver los planes en la ",
+    "Auto Translate forma parte de Orax Plus, que puedes desbloquear gratis durante 7 días votando en Top.gg desde el panel de Orax. Si prefieres no votar, puedes ver los planes en la ",
   pricingLinkAnchor: "página de precios",
   introP2After: ".",
   tocTitle: "En esta página",
@@ -37,57 +37,57 @@ const es: BlogArticle = {
   setupTitle: "Configuración paso a paso",
   step1Title: "1. Invita a Orax a tu servidor",
   step1Body:
-    "Necesitas el permiso Gestionar servidor. Abre el enlace de abajo, elige tu servidor y asegúrate de que Orax pueda leer y enviar mensajes en los canales que quieras traducir.",
+    "Necesitas el permiso Gestionar servidor para añadir el bot. Invita a Orax a tu servidor y asegúrate de que tenga Ver canal, Enviar mensajes y Gestionar webhooks en los canales que quieras traducir.",
   step1Cta: "Añadir Orax a Discord",
   step1Note:
-    "Consejo: no hace falta dar permiso de Administrador. Basta con darle acceso solo a los canales que sincroniza.",
+    "Consejo: no hace falta dar permiso de Administrador. Basta con darle esos permisos solo en los canales que sincroniza.",
   step2Title: "2. Crea un grupo y enlaza tus canales",
   step2Body:
-    "Inicia sesión en el panel de Orax con Discord, selecciona tu servidor y crea un grupo. Después añade un canal por idioma, por ejemplo:",
+    "Inicia sesión en el panel de Orax con Discord, selecciona tu servidor y crea un grupo (o usa /create-interserv-group en Discord). Después enlaza un canal por idioma, por ejemplo:",
   step2Ex1: "#general-es (español)",
   step2Ex2: "#general-en (inglés)",
   step2Ex3: "#general-fr (francés)",
   step2After:
-    "Estos canales pueden estar en el mismo servidor o repartidos en varios.",
-  step3Title: "3. Desbloquea Orax Plus gratis en Top.gg",
-  step3BodyBefore: "Abre ",
-  step3TopggLink: "la página de Orax en Top.gg",
+    "Para enlazar cada canal, abre el enlace de invitación del grupo desde el panel o ejecuta /link-channel en cada canal de Discord. Pueden estar en el mismo servidor o repartidos en varios.",
+  step3Title: "3. Desbloquea Orax Plus gratis",
+  step3BodyBefore: "Desde el ",
+  step3DashboardLink: "panel de Orax",
   step3BodyAfter:
-    ", inicia sesión con Discord y pulsa Votar. En un par de minutos, Orax Plus se activa en tu servidor durante aproximadamente una semana, sin tarjeta ni suscripción. Volver a votar lo extiende.",
+    ", abre el servidor propietario del grupo e inicia el voto en Top.gg desde ahí (en la página del servidor o al activar Traducción). Empezar desde el panel le indica a Orax en qué servidor activar los 7 días de Orax Plus, sin tarjeta ni suscripción.",
   step4Title: "4. Activa la traducción y elige el idioma de cada canal",
   step4Li1:
-    "En los ajustes del grupo desde el panel (o con /manage-group en Discord), activa Traducción.",
+    "En los ajustes del grupo desde el panel, activa Traducción.",
   step4Li2:
-    "Haz clic en cada canal enlazado, abre sus ajustes y elige su Idioma de traducción.",
+    "En la sección Canales vinculados, abre el icono de ajustes de cada canal y elige su Idioma de traducción.",
   step4Li3:
     "Guarda y envía un mensaje de prueba. Los canales sin idioma asignado reciben los mensajes sin traducir.",
   protectedTitle: "Qué se mantiene intacto",
   protectedP1:
-    "Solo se traduce el texto. Orax conserva la sintaxis de Discord para que los mensajes no se rompan:",
-  protectedLi1: "Menciones de usuarios y roles (@usuario, @rol)",
-  protectedLi2: "Emojis personalizados (<:nombre:id>)",
+    "Solo se traduce el texto (incluidos los embeds). Orax conserva la sintaxis de Discord para que los mensajes no se rompan:",
+  protectedLi1: "Menciones de usuarios, roles y canales (@usuario, @rol, #canal)",
+  protectedLi2: "Emojis personalizados (estáticos y animados)",
   protectedLi3: "URLs y enlaces",
   protectedLi4: "Código en línea y bloques de código",
   protectedNote:
-    "Fijar una nota breve en cada canal ayuda a que los nuevos miembros sepan que los mensajes se traducen automáticamente. Un lenguaje claro también se traduce mejor que la jerga o las expresiones muy locales.",
+    "Fijar una nota breve en cada canal ayuda a que los nuevos miembros sepan desde el primer momento que los mensajes se traducen automáticamente.",
   faqTitle: "Preguntas frecuentes",
   faq1Q: "¿La traducción automática es realmente gratis con Orax?",
   faq1A:
-    "Sí. Votar por Orax en Top.gg desbloquea Orax Plus en tu servidor durante alrededor de una semana, incluyendo Auto Translate. Si votas cada semana, sigue siendo gratis de forma indefinida.",
+    "Sí. Iniciar un voto en Top.gg desde el panel de Orax desbloquea Orax Plus en tu servidor durante 7 días, incluyendo Auto Translate. Si votas cada semana, sigue siendo gratis de forma indefinida.",
   faq2Q: "¿Los miembros tienen que instalar algo?",
   faq2A:
     "No. Todo ocurre en el servidor a través de Orax. Los miembros leen y escriben en su canal habitual.",
   faq3Q: "¿Funciona en un solo servidor y también entre varios?",
   faq3A:
-    "Sí. Puedes tener todos los canales de idioma en un único servidor de Discord o conectar canales de distintos servidores en el mismo grupo.",
+    "Sí. Puedes tener todos los canales de idioma en un único servidor de Discord o conectar canales de distintos servidores en el mismo grupo. Solo el servidor propietario del grupo necesita Orax Plus.",
   faq4Q: "¿Qué pasa si dejo de votar en Top.gg?",
   faq4A:
-    "Cuando expire el periodo de Orax Plus, la traducción automática se desactiva pero la sincronización normal de canales sigue funcionando. Al volver a votar se reactiva al instante.",
+    "Cuando terminen los 7 días de Orax Plus, la traducción automática se detiene al instante. Si Traducción sigue activada sin Orax Plus, Orax envía avisos y acaba pausando la sincronización hasta que vuelvas a votar o desactives Traducción en el panel. Los idiomas de tus canales se conservan, así que volver a votar la reactiva enseguida.",
   ctaTitle: "¿Listo para configurarlo?",
   ctaSubtitle:
-    "Invita a Orax a tu servidor y activa Auto Translate con un voto rápido en Top.gg.",
+    "Invita a Orax a tu servidor y abre el panel para crear tu grupo y activar Auto Translate.",
   ctaPrimary: "Añadir Orax a Discord",
-  ctaSecondary: "Votar en Top.gg",
+  ctaSecondary: "Abrir el panel",
   backToHome: "Volver al inicio",
 };
 

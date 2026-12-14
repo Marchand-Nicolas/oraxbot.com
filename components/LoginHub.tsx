@@ -150,9 +150,11 @@ export default function LoginHub({
         const guild = params.get("guild");
         const oraxPlus = params.get("orax_plus");
         const sessionId = params.get("session_id");
+        const supporter = params.get("supporter");
         if (guild) forwardParams.set("guild", guild);
         if (oraxPlus) forwardParams.set("orax_plus", oraxPlus);
         if (sessionId) forwardParams.set("session_id", sessionId);
+        if (supporter) forwardParams.set("supporter", supporter);
         const query = forwardParams.toString();
         const destination =
           !guild && (oraxPlus === "success" || sessionId)

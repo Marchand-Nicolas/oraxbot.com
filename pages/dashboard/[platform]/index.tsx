@@ -512,6 +512,7 @@ function Dashboard({
 
   useEffect(() => {
     setNavOpen(false);
+    setShowSupportModal(false);
   }, [guildId]);
 
   const createGroupButton = guildDatas.bot ? (

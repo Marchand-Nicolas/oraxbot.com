@@ -197,14 +197,9 @@ export default function Article({ lang }: ArticleProps) {
               <h3 className={styles.stepTitle}>{t("step3Title")}</h3>
               <p>
                 {t("step3BodyBefore")}
-                <a
-                  href={config.topggVoteUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.linkInline}
-                >
-                  {t("step3TopggLink")}
-                </a>
+                <Link href="/dashboard" className={styles.linkInline}>
+                  {t("step3DashboardLink")}
+                </Link>
                 {t("step3BodyAfter")}
               </p>
             </div>
@@ -253,14 +248,9 @@ export default function Article({ lang }: ArticleProps) {
               >
                 {t("ctaPrimary")}
               </a>
-              <a
-                href={config.topggVoteUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.ctaSecondary}
-              >
+              <Link href="/dashboard" className={styles.ctaSecondary}>
                 {t("ctaSecondary")}
-              </a>
+              </Link>
             </div>
           </section>
 

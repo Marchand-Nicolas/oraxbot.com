@@ -3,7 +3,7 @@ import type { BlogArticle } from "./types";
 const fr: BlogArticle = {
   metaTitle: "Traduction automatique gratuite sur Discord avec Orax",
   metaDescription:
-    "Configurez la traduction automatique des messages sur votre serveur Discord gratuitement avec Orax et un vote Top.gg par semaine.",
+    "Configurez la traduction automatique des messages sur votre serveur Discord gratuitement avec Orax et un vote hebdomadaire.",
   metaKeywords:
     "traduction automatique Discord, bot de traduction Discord gratuit, Orax auto translate, vote Top.gg, serveur Discord multilingue",
   ogImageAlt: "Traduction automatique Orax",
@@ -13,11 +13,11 @@ const fr: BlogArticle = {
   readingTime: "{minutes} min de lecture",
   heroTitle: "Comment activer la traduction automatique gratuite sur Discord",
   heroSubtitle:
-    "Synchronisez vos salons en plusieurs langues en temps réel avec Orax, débloqué gratuitement via un vote hebdomadaire sur Top.gg.",
+    "Synchronisez vos salons en plusieurs langues en temps réel avec Orax, débloqué gratuitement pendant 7 jours par simple vote.",
   introP1:
-    "Gérer un serveur Discord multilingue oblige souvent à séparer sa communauté ou à payer un bot de traduction. Avec Orax, chaque message envoyé dans un salon est traduit automatiquement et publié dans tous les salons liés en moins d'une seconde.",
+    "Gérer un serveur Discord multilingue oblige souvent à séparer sa communauté ou à payer un bot de traduction. Avec Orax, chaque message (et embed) envoyé dans un salon est traduit automatiquement et publié dans tous les salons liés.",
   introP2Before:
-    "La traduction automatique fait partie d'Orax Plus, que vous pouvez débloquer gratuitement en votant pour Orax sur Top.gg une fois par semaine. Si vous préférez ne pas voter, jetez un œil à la ",
+    "La traduction automatique fait partie d'Orax Plus, que vous pouvez débloquer gratuitement pour 7 jours en votant depuis le tableau de bord Orax. Si vous préférez ne pas voter, jetez un œil à la ",
   pricingLinkAnchor: "page des tarifs",
   introP2After: ".",
   tocTitle: "Sommaire",
@@ -37,57 +37,57 @@ const fr: BlogArticle = {
   setupTitle: "Configuration étape par étape",
   step1Title: "1. Inviter Orax sur votre serveur",
   step1Body:
-    "Vous devez avoir la permission Gérer le serveur. Ouvrez le lien ci-dessous, choisissez votre serveur et vérifiez qu'Orax peut lire et envoyer des messages dans les salons à traduire.",
+    "Vous devez avoir la permission Gérer le serveur pour ajouter le bot. Invitez Orax sur votre serveur et vérifiez qu'il dispose des permissions Voir le salon, Envoyer des messages et Gérer les webhooks dans les salons à traduire.",
   step1Cta: "Ajouter Orax à Discord",
   step1Note:
-    "Conseil : inutile de donner la permission Administrateur. Autoriser uniquement les salons synchronisés suffit.",
+    "Conseil : inutile de donner la permission Administrateur. Accorder ces permissions uniquement sur les salons synchronisés suffit.",
   step2Title: "2. Créer un groupe et lier vos salons",
   step2Body:
-    "Connectez-vous au tableau de bord Orax avec Discord, choisissez votre serveur et créez un groupe. Ajoutez ensuite un salon par langue, par exemple :",
+    "Connectez-vous au tableau de bord Orax avec Discord, choisissez votre serveur et créez un groupe (ou utilisez /create-interserv-group sur Discord). Liez ensuite un salon par langue, par exemple :",
   step2Ex1: "#general-fr (français)",
   step2Ex2: "#general-en (anglais)",
   step2Ex3: "#general-es (espagnol)",
   step2After:
-    "Ces salons peuvent être dans le même serveur ou répartis sur plusieurs serveurs.",
-  step3Title: "3. Débloquer Orax Plus gratuitement sur Top.gg",
-  step3BodyBefore: "Rendez-vous sur ",
-  step3TopggLink: "la page Top.gg d'Orax",
+    "Pour lier chaque salon, utilisez le lien d'invitation du groupe affiché sur le tableau de bord ou exécutez /link-channel dans chaque salon sur Discord. Ils peuvent être dans le même serveur ou répartis sur plusieurs serveurs.",
+  step3Title: "3. Débloquer Orax Plus gratuitement",
+  step3BodyBefore: "Depuis le ",
+  step3DashboardLink: "tableau de bord Orax",
   step3BodyAfter:
-    ", connectez-vous avec Discord et cliquez sur Voter. En une à deux minutes, Orax Plus s'active sur votre serveur pour environ une semaine, sans carte ni abonnement. Il suffit de revoter pour prolonger.",
+    ", ouvrez le serveur propriétaire du groupe et lancez le vote depuis là (sur la page du serveur ou en cliquant sur Traduction). Passer par le tableau de bord permet à Orax de savoir sur quel serveur activer les 7 jours d'Orax Plus, sans carte ni abonnement.",
   step4Title: "4. Activer la traduction et choisir la langue de chaque salon",
   step4Li1:
-    "Dans les paramètres du groupe sur le tableau de bord (ou avec /manage-group sur Discord), activez Traduction.",
+    "Dans les paramètres du groupe sur le tableau de bord, activez Traduction.",
   step4Li2:
-    "Cliquez sur chaque salon lié, ouvrez ses paramètres et sélectionnez sa Langue de traduction.",
+    "Dans la section Canaux liés, cliquez sur l'icône de paramètres de chaque salon et sélectionnez sa Langue de traduction.",
   step4Li3:
     "Enregistrez puis envoyez un message de test. Un salon sans langue définie reçoit les messages sans traduction.",
   protectedTitle: "Ce qui est préservé",
   protectedP1:
-    "Seul le texte est traduit. Orax conserve la syntaxe Discord intacte pour ne rien casser :",
-  protectedLi1: "Mentions d'utilisateurs et de rôles (@membre, @rôle)",
-  protectedLi2: "Émojis personnalisés (<:nom:id>)",
+    "Seul le texte (y compris dans les embeds) est traduit. Orax conserve la syntaxe Discord intacte pour ne rien casser :",
+  protectedLi1: "Mentions d'utilisateurs, de rôles et de salons (@membre, @rôle, #salon)",
+  protectedLi2: "Émojis personnalisés (statiques et animés)",
   protectedLi3: "URLs et liens",
   protectedLi4: "Code en ligne et blocs de code",
   protectedNote:
-    "Épingler un court message dans chaque salon aide les nouveaux membres à savoir que la discussion est traduite automatiquement. Un langage simple se traduit aussi mieux que l'argot ou les expressions trop idiomatiques.",
+    "Épingler un court message dans chaque salon aide les nouveaux membres à savoir tout de suite que la discussion est traduite automatiquement.",
   faqTitle: "Questions fréquentes",
   faq1Q: "La traduction automatique est-elle vraiment gratuite avec Orax ?",
   faq1A:
-    "Oui. Voter pour Orax sur Top.gg débloque Orax Plus sur votre serveur pendant environ une semaine, traduction automatique incluse. En votant chaque semaine, cela reste gratuit sans limite de temps.",
+    "Oui. Lancer un vote depuis le tableau de bord Orax débloque Orax Plus sur votre serveur pendant 7 jours, traduction automatique incluse. En votant chaque semaine, cela reste gratuit sans limite de temps.",
   faq2Q: "Les membres doivent-ils installer quelque chose ?",
   faq2A:
     "Non. Tout passe par Orax côté serveur. Les membres lisent et écrivent normalement dans leur salon.",
   faq3Q: "Est-ce que ça fonctionne sur un seul serveur ou sur plusieurs ?",
   faq3A:
-    "Les deux. Vous pouvez regrouper tous vos salons de langue dans un même serveur Discord ou relier plusieurs serveurs dans un seul groupe.",
-  faq4Q: "Que se passe-t-il si j'arrête de voter sur Top.gg ?",
+    "Les deux. Vous pouvez regrouper tous vos salons de langue dans un même serveur Discord ou relier plusieurs serveurs dans un seul groupe. Seul le serveur propriétaire du groupe a besoin d'Orax Plus.",
+  faq4Q: "Que se passe-t-il si j'arrête de voter ?",
   faq4A:
-    "À la fin de la période Orax Plus, la traduction automatique se met en pause mais la synchronisation des messages continue normalement. Un nouveau vote la réactive aussitôt.",
+    "À la fin des 7 jours d'Orax Plus, la traduction automatique s'arrête immédiatement. Si l'option Traduction reste activée sans Orax Plus, Orax envoie des rappels puis met la synchronisation en pause jusqu'à ce que vous votiez à nouveau ou désactiviez Traduction sur le tableau de bord. Vos réglages de langue sont conservés : un nouveau vote relance aussitôt la traduction.",
   ctaTitle: "Prêt à le mettre en place ?",
   ctaSubtitle:
-    "Invitez Orax sur votre serveur et activez la traduction automatique avec un vote Top.gg.",
+    "Invitez Orax sur votre serveur, puis ouvrez le tableau de bord pour créer votre groupe et activer la traduction automatique.",
   ctaPrimary: "Ajouter Orax à Discord",
-  ctaSecondary: "Voter sur Top.gg",
+  ctaSecondary: "Ouvrir le tableau de bord",
   backToHome: "Retour à l'accueil",
 };
 
