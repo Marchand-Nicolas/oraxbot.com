@@ -307,6 +307,9 @@ const en = {
     translation: "Translation",
     translationDesc:
       "Automatically translate synced messages. Target language can be selected in every channel's settings.",
+    imageModeration: "Image moderation (AI)",
+    imageModerationDesc:
+      "Automatically scan images before relaying and block NSFW, graphic violence, and self-harm content.",
     moderationSecurity: "Moderation & Security",
     moderators: "Moderators",
     moderatorsDesc:

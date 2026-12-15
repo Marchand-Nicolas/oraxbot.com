@@ -19,6 +19,7 @@ export type OraxPlusOrigin =
   | "channel_limit"
   | "group_limit"
   | "translation"
+  | "image_moderation"
   | "dashboard";
 
 interface OraxPlusTrackingTarget {

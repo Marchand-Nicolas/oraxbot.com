@@ -7,6 +7,7 @@ import {
   getOraxPlusStatus,
   startOraxPlusCheckout as startCheckout,
   startOraxPlusVote as startVote,
+  type OraxPlusOrigin,
 } from "../../../../utils/oraxPlus";
 
 import Link from "next/link";
@@ -61,6 +62,12 @@ function SettingsMetaSync({
       saveSetting("translation", false);
     }
   }, [shouldBlockTranslation, settings.translation, saveSetting]);
+
+  useEffect(() => {
+    if (shouldBlockTranslation && settings.imageModeration) {
+      saveSetting("imageModeration", false);
+    }
+  }, [shouldBlockTranslation, settings.imageModeration, saveSetting]);
 
   useEffect(() => {
     if (!settings.filterRules) {
@@ -167,16 +174,18 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
     return status;
   }, [guildId]);
 
-  const startOraxPlusCheckout = (plan?: "monthly" | "lifetime") => {
+  const startOraxPlusCheckout = (
+    plan?: "monthly" | "lifetime",
+    origin: OraxPlusOrigin = "translation",
+  ) => {
     if (!guildId || !platform) return;
 
-    // Translation is the only Orax Plus paywall on this page.
     startCheckout(
       guildId,
       `/dashboard/${platform.slug}/ownedgroup/${groupId}`,
       plan,
       undefined,
-      { origin: "translation" },
+      { origin },
     );
   };
 
@@ -186,13 +195,13 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
     refresh: refreshOraxPlusStatus,
   });
 
-  const startOraxPlusVote = async () => {
+  const startOraxPlusVote = async (origin: OraxPlusOrigin = "translation") => {
     if (!guildId || !platform) return;
 
     const result = await startVote(
       guildId,
       platform,
-      "translation",
+      origin,
       oraxPlus?.hasVotedFluxerlist,
     );
     if (result.activated) refreshOraxPlusStatus();
@@ -448,7 +457,19 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
                       : styles.tabPanelHidden
                   }
                 >
-                  <ModerationTab groupId={groupId} guildId={guildId} />
+                  <ModerationTab
+                    groupId={groupId}
+                    guildId={guildId}
+                    oraxPlus={oraxPlus}
+                    onRefreshOraxPlus={refreshOraxPlusStatus}
+                    onStartOraxPlusVote={() =>
+                      startOraxPlusVote("image_moderation")
+                    }
+                    onStartOraxPlusCheckout={(plan) =>
+                      startOraxPlusCheckout(plan, "image_moderation")
+                    }
+                    pricing={pricing}
+                  />
                 </div>
               )}
 

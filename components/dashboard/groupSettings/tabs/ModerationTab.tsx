@@ -1,8 +1,16 @@
+import { useState } from "react";
+import { useRouter } from "next/router";
 import styles from "../../../../styles/dashboard/OwnedGroup.module.css";
-import { t } from "../../../../utils/i18n";
+import type { OraxPlusStatus } from "../../../../types";
+import { getPlatform } from "../../../../utils/platforms";
+import type { OraxPlusPricing } from "../../../../utils/pricing";
+import { t, getVoteLabel, getGlobalLanguage } from "../../../../utils/i18n";
 import popup from "../../../../utils/popup";
+import OraxPlusPaywallModal from "../../../ui/OraxPlusPaywallModal";
+import StarIcon from "../../../ui/icons/StarIcon";
 import ModeratorsField from "../ModeratorsField";
 import MutedUsersWindow from "../MutedUsersWindow";
+import CheckboxField from "../settings/checkboxField";
 import LogMessages from "../settings/logMessages";
 import TextField from "../settings/textField";
 import TextareaField from "../settings/textareaField";
@@ -10,9 +18,45 @@ import TextareaField from "../settings/textareaField";
 interface ModerationTabProps {
   groupId?: string | string[];
   guildId?: string;
+  oraxPlus?: OraxPlusStatus;
+  onRefreshOraxPlus?: () => Promise<OraxPlusStatus | undefined>;
+  onStartOraxPlusVote?: () => void;
+  onStartOraxPlusCheckout: (plan: "monthly" | "lifetime") => void;
+  pricing: OraxPlusPricing;
 }
 
-const ModerationTab = ({ groupId, guildId }: ModerationTabProps) => {
+const ModerationTab = ({
+  groupId,
+  guildId,
+  oraxPlus,
+  onRefreshOraxPlus,
+  onStartOraxPlusVote,
+  onStartOraxPlusCheckout,
+  pricing,
+}: ModerationTabProps) => {
+  const router = useRouter();
+  const { platform: platformSlug } = router.query;
+  const platform =
+    typeof platformSlug === "string" ? getPlatform(platformSlug) : undefined;
+  const voteProvider = platform?.vote;
+  const voteLabelText = voteProvider
+    ? getVoteLabel(getGlobalLanguage(), voteProvider.provider)
+    : "";
+  const [showImageModerationModal, setShowImageModerationModal] =
+    useState(false);
+  const hasOraxPlus = !!oraxPlus?.active;
+  const shouldBlockImageModeration = !!oraxPlus && !hasOraxPlus;
+
+  const requireOraxPlus = async () => {
+    if (hasOraxPlus) return true;
+
+    const latestOraxPlus = await onRefreshOraxPlus?.();
+    if (latestOraxPlus?.active) return true;
+
+    setShowImageModerationModal(true);
+    return false;
+  };
+
   return (
     <div className={styles.settingsContainer}>
       <div className={styles.tabSettingsGrid}>
@@ -57,6 +101,28 @@ const ModerationTab = ({ groupId, guildId }: ModerationTabProps) => {
           <div className={styles.settingItem}>
             <LogMessages guildId={guildId} />
           </div>
+
+          <div className={styles.settingItem}>
+            <CheckboxField
+              label={t("groupSettings.imageModeration")}
+              description={t("groupSettings.imageModerationDesc")}
+              fieldName="imageModeration"
+              forceUnchecked={shouldBlockImageModeration}
+              onBeforeEnable={requireOraxPlus}
+              labelAdornment={
+                <span
+                  className={styles.oraxPlusTooltip}
+                  aria-label={t("oraxPlus.only")}
+                  tabIndex={0}
+                >
+                  <StarIcon className={styles.oraxPlusIcon} />
+                  <span className={styles.oraxPlusTooltipText} role="tooltip">
+                    {t("oraxPlus.only")}
+                  </span>
+                </span>
+              }
+            />
+          </div>
         </div>
 
         {/* Rules & Blacklist Column */}
@@ -86,6 +152,28 @@ const ModerationTab = ({ groupId, guildId }: ModerationTabProps) => {
           </div>
         </div>
       </div>
+
+      {showImageModerationModal && (
+        <OraxPlusPaywallModal
+          title={t("oraxPlus.requiredTitle")}
+          description={
+            <p>
+              {voteProvider
+                ? t("oraxPlus.requiredDesc", { vote: voteLabelText })
+                : t("oraxPlus.requiredDescNoVote").trim()}
+            </p>
+          }
+          origin="image_moderation"
+          guildId={guildId || ""}
+          groupId={typeof groupId === "string" ? groupId : undefined}
+          platform={platform}
+          pricing={pricing}
+          voteLabel={voteLabelText}
+          onVote={onStartOraxPlusVote}
+          onCheckout={onStartOraxPlusCheckout}
+          onClose={() => setShowImageModerationModal(false)}
+        />
+      )}
     </div>
   );
 };

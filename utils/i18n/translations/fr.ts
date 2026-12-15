@@ -312,6 +312,9 @@ const fr: Translation = {
     translation: "Traduction",
     translationDesc:
       "Traduire automatiquement les messages synchronisés. La langue cible peut être sélectionnée dans les paramètres de chaque salon.",
+    imageModeration: "Modération d'images (IA)",
+    imageModerationDesc:
+      "Analyser automatiquement les images avant relais et bloquer les contenus NSFW, violents/choquants ou d'automutilation.",
     moderationSecurity: "Modération et sécurité",
     moderators: "Modérateurs",
     moderatorsDesc:

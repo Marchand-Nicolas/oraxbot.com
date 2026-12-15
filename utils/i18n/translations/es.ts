@@ -302,6 +302,9 @@ const es: Translation = {
     translation: "Traducción",
     translationDesc:
       "Traducir automáticamente los mensajes sincronizados. El idioma de destino se puede seleccionar en los ajustes de cada canal.",
+    imageModeration: "Moderación de imágenes (IA)",
+    imageModerationDesc:
+      "Analizar automáticamente las imágenes antes de reenviarlas y bloquear contenido NSFW, violencia gráfica o autolesiones.",
     moderationSecurity: "Moderación y seguridad",
     moderators: "Moderadores",
     moderatorsDesc:
