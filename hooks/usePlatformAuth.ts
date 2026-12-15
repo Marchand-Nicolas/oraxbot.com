@@ -50,6 +50,7 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
 
   useEffect(() => {
     let cancelled = false;
+    let retryTimeoutId: number | undefined;
 
     const cachedUserRaw = getStorage(platform.cachedUserStorageKey);
     const cachedGuildsRaw = getStorage(platform.cachedGuildsStorageKey);
@@ -141,65 +142,78 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
     loadUserData(existingToken);
 
     async function loadUserData(token: string) {
-      try {
-        const user = await fetchPlatformUser(platform, token);
+      const [userResult, guildsResult] = await Promise.allSettled([
+        fetchPlatformUser(platform, token),
+        fetchPlatformGuilds(platform, token),
+      ]);
+      if (cancelled) return;
 
-        if ((user as { retry_after?: number }).retry_after) {
-          const retryAfter = (user as { retry_after?: number }).retry_after ?? 1;
-          window.setTimeout(() => loadUserData(token), retryAfter * 1000 + 50);
-          return;
+      const userPayload =
+        userResult.status === "fulfilled" ? userResult.value : undefined;
+      const guildsPayload =
+        guildsResult.status === "fulfilled" ? guildsResult.value : undefined;
+
+      const isUnauthorized = (payload: unknown): boolean =>
+        (payload as { message?: string } | undefined)?.message ===
+        "401: Unauthorized";
+
+      if (isUnauthorized(userPayload) || isUnauthorized(guildsPayload)) {
+        persistPlatformToken(platform, "", 0);
+        window.location.reload();
+        return;
+      }
+
+      const userRetryAfter = (userPayload as { retry_after?: number } | undefined)
+        ?.retry_after;
+      const guildsRetryAfter = (
+        guildsPayload as unknown as { retry_after?: number } | undefined
+      )?.retry_after;
+
+      if (userRetryAfter || guildsRetryAfter) {
+        if (userPayload && !userRetryAfter) {
+          setState((prev) => ({ ...prev, user: userPayload }));
         }
+        const retryAfter = Math.max(userRetryAfter ?? 0, guildsRetryAfter ?? 0, 1);
+        retryTimeoutId = window.setTimeout(
+          () => loadUserData(token),
+          retryAfter * 1000 + 50,
+        );
+        return;
+      }
 
-        if ((user as { message?: string }).message === "401: Unauthorized") {
-          persistPlatformToken(platform, "", 0);
-          window.location.reload();
-          return;
-        }
-
-        if (!cancelled) setState((prev) => ({ ...prev, user }));
-
-        try {
-          const allGuilds = await fetchPlatformGuilds(platform, token);
-          if (cancelled) return;
-
-          if (
-            (allGuilds as unknown as { retry_after?: number }).retry_after
-          ) {
-            const retryAfter =
-              (allGuilds as unknown as { retry_after?: number }).retry_after ??
-              1;
-            window.setTimeout(() => loadUserData(token), retryAfter * 1000 + 50);
-            return;
-          }
-
-          if (Array.isArray(allGuilds)) {
-            const adminGuilds = filterAdminGuilds(platform, allGuilds);
-            cachePlatformSession(platform, user, adminGuilds);
-            if (!cancelled) {
-              setState({ user, guilds: adminGuilds, loading: false });
-            }
-          } else if (!cancelled) {
-            setState({ user, guilds: [], loading: false });
-          }
-        } catch {
-          if (!cancelled) {
-notify.error(
-            t("notifications.dataLoadFailedTitle"),
-            t("notifications.dataLoadFailedGuilds", { platform: platform.label }),
-          );
-            setState((prev) => ({ ...prev, loading: false }));
-          }
-        }
-      } catch {
-        if (!cancelled) {
-notify.error(
+      if (userResult.status === "rejected" || !userPayload) {
+        notify.error(
           t("notifications.dataLoadFailedTitle"),
           t("notifications.dataLoadFailedProfile", { platform: platform.label }),
         );
-          setState((prev) => ({ ...prev, loading: false }));
-        }
+        setState((prev) => ({ ...prev, loading: false }));
+        return;
+      }
+
+      if (guildsResult.status === "rejected") {
+        notify.error(
+          t("notifications.dataLoadFailedTitle"),
+          t("notifications.dataLoadFailedGuilds", { platform: platform.label }),
+        );
+        setState((prev) => ({ ...prev, user: userPayload, loading: false }));
+        return;
+      }
+
+      if (Array.isArray(guildsPayload)) {
+        const adminGuilds = filterAdminGuilds(platform, guildsPayload);
+        cachePlatformSession(platform, userPayload, adminGuilds);
+        setState({ user: userPayload, guilds: adminGuilds, loading: false });
+      } else {
+        setState({ user: userPayload, guilds: [], loading: false });
       }
     }
+
+    return () => {
+      cancelled = true;
+      if (retryTimeoutId !== undefined) {
+        window.clearTimeout(retryTimeoutId);
+      }
+    };
   }, [platform, reloadCounter]);
 
   const reload = () => setReloadCounter((c) => c + 1);

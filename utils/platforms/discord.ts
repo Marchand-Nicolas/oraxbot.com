@@ -29,7 +29,10 @@ const discord: PlatformConfig = {
 
   userEndpoint: "https://discord.com/api/v10/users/@me",
   guildsEndpoint: "https://discord.com/api/v10/users/@me/guilds",
-  proxyThroughBackend: false,
+  // Route through Orax's proxy so the backend primes its in-memory + Redis
+  // OAuth caches on dashboard load, avoiding a cold Discord round-trip (and
+  // 1 req/s rate-limit collision) on the first guarded API request.
+  proxyThroughBackend: true,
 
   hasPermissionFlags: true,
   isAdmin: (guild: DiscordGuild) => checkAdminPerms(guild),

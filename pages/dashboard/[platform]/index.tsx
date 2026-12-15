@@ -150,6 +150,7 @@ function Dashboard({
   const [batchGuildDatas, setBatchGuildDatas] = useState<
     Record<string, GuildData>
   >({});
+  const [batchLoadedKey, setBatchLoadedKey] = useState<string>("");
   const [settings, setSettings] = useState<GuildSettings>({
     lang: 0,
     public: false,
@@ -196,16 +197,23 @@ function Dashboard({
     return () => document.removeEventListener("keydown", handleKeydown);
   }, [navOpen]);
 
+  const activeGuildIdsKey = activeGuilds.map((g) => g.id).join(",");
+  const isBatchPending =
+    Boolean(activeGuildIdsKey) && batchLoadedKey !== activeGuildIdsKey;
+
   useEffect(() => {
-    if (activeGuilds.length === 0) return;
+    if (!activeGuildIdsKey) return;
+    let cancelled = false;
+    const guildIds = activeGuildIdsKey.split(",");
 
     platformApi<{ result?: boolean; servers?: GuildData[] }>(
       "get_servers_data_batch",
       {
-        guildIds: activeGuilds.map((g) => g.id),
+        guildIds,
       },
     )
       .then((res) => {
+        if (cancelled) return;
         if (res.result && res.servers) {
           const serversById = res.servers.reduce<Record<string, GuildData>>(
             (acc, server) => {
@@ -219,9 +227,20 @@ function Dashboard({
         }
       })
       .catch((error) => {
-        console.error("Error fetching batch server data:", error);
+        if (!cancelled) {
+          console.error("Error fetching batch server data:", error);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setBatchLoadedKey(activeGuildIdsKey);
+        }
       });
-  }, [activeGuilds, platform]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeGuildIdsKey, platform]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -474,7 +493,8 @@ function Dashboard({
       setGuildDatas(serverData);
       if (serverData.settings) setSettings(serverData.settings);
       setLastLoadedGuildId(guild.id);
-    } else {
+    } else if (!isBatchPending) {
+      let cancelled = false;
       platformApi<{ result?: boolean; settings?: GuildSettings } & GuildData>(
         "get_server_data",
         {
@@ -482,6 +502,7 @@ function Dashboard({
         },
       )
         .then((res) => {
+          if (cancelled) return;
           if (res.result) {
             setGuildDatas(res);
             if (res.settings) setSettings(res.settings);
@@ -497,6 +518,7 @@ function Dashboard({
           }
         })
         .catch(() => {
+          if (cancelled) return;
           setGuildDatas({});
           setSettings({});
           notify.error(
@@ -505,8 +527,19 @@ function Dashboard({
             { duration: 8000 },
           );
         });
+
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [guild, paymentProgress, refreshGuildDatas, batchGuildDatas, platform]);
+  }, [
+    guild,
+    paymentProgress,
+    refreshGuildDatas,
+    batchGuildDatas,
+    isBatchPending,
+    platform,
+  ]);
 
   const backgroundImage = platform.getGuildBackgroundUrl(guild);
 
