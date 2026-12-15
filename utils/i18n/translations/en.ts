@@ -351,7 +351,7 @@ const en = {
     advancedTitle: "Advanced Settings",
     privacySync: "Privacy & Synchronization",
     disableUserWarning: "Disable user warning message",
-    dangerousTitle: "This could be dangerous",
+    dangerousTitle: "Privacy reminder",
     dangerousDesc:
       "For privacy reasons, it is necessary to warn users that their messages might be synchronised. You can add this to the server rules, for example.",
     customWarningMsg: "Custom warning message",
