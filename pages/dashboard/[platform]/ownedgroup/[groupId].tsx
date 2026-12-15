@@ -10,10 +10,15 @@ import {
 } from "../../../../utils/oraxPlus";
 
 import Link from "next/link";
-import ModernSettings from "../../../../components/dashboard/groupSettings/ModernSettings";
-import ModernAdvancedSettings from "../../../../components/dashboard/groupSettings/ModernAdvancedSettings";
-import ActivityGraph from "../../../../components/dashboard/groupSettings/activityGraph";
-import ChannelButton from "../../../../components/dashboard/groupSettings/channelButton";
+import GroupSettingsTabs, {
+  isGroupSettingsTab,
+  type GroupSettingsTab,
+} from "../../../../components/dashboard/groupSettings/GroupSettingsTabs";
+import OverviewTab from "../../../../components/dashboard/groupSettings/tabs/OverviewTab";
+import GeneralTab from "../../../../components/dashboard/groupSettings/tabs/GeneralTab";
+import ModerationTab from "../../../../components/dashboard/groupSettings/tabs/ModerationTab";
+import FiltersTab from "../../../../components/dashboard/groupSettings/tabs/FiltersTab";
+import AdvancedTab from "../../../../components/dashboard/groupSettings/tabs/AdvancedTab";
 import Skeleton from "../../../../components/ui/skeleton";
 import type { LinkedChannel, OraxPlusStatus } from "../../../../types";
 import {
@@ -27,7 +32,10 @@ import {
   LanguageProvider,
   useBrowserLanguage,
 } from "../../../../hooks/useLanguage";
-import { GroupSettingsProvider } from "../../../../hooks/useGroupSettings";
+import {
+  GroupSettingsProvider,
+  useGroupSettings,
+} from "../../../../hooks/useGroupSettings";
 import { useOraxPlusVotePolling } from "../../../../hooks/useOraxPlusVotePolling";
 import {
   getOraxPlusPricing,
@@ -37,6 +45,37 @@ import {
 
 interface OwnedGroupProps {
   pricingRegion: PricingRegion;
+}
+
+function SettingsMetaSync({
+  shouldBlockTranslation,
+  onFiltersCountChange,
+}: {
+  shouldBlockTranslation: boolean;
+  onFiltersCountChange: (count: number) => void;
+}) {
+  const { settings, saveSetting } = useGroupSettings();
+
+  useEffect(() => {
+    if (shouldBlockTranslation && settings.translation) {
+      saveSetting("translation", false);
+    }
+  }, [shouldBlockTranslation, settings.translation, saveSetting]);
+
+  useEffect(() => {
+    if (!settings.filterRules) {
+      onFiltersCountChange(0);
+      return;
+    }
+    try {
+      const parsed = JSON.parse(String(settings.filterRules));
+      onFiltersCountChange(Array.isArray(parsed) ? parsed.length : 0);
+    } catch {
+      onFiltersCountChange(0);
+    }
+  }, [settings.filterRules, onFiltersCountChange]);
+
+  return null;
 }
 
 export const getServerSideProps: GetServerSideProps<OwnedGroupProps> = async ({
@@ -58,12 +97,59 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
   const [loading, setLoading] = useState(true);
   const lang = useBrowserLanguage();
   const [copied, setCopied] = useState(false);
+  const initialTab: GroupSettingsTab = isGroupSettingsTab(router.query.tab)
+    ? router.query.tab
+    : "overview";
+  const [activeTab, setActiveTab] = useState<GroupSettingsTab>(initialTab);
+  const [visitedTabs, setVisitedTabs] = useState<Set<GroupSettingsTab>>(
+    () => new Set([initialTab]),
+  );
+  const [filtersCount, setFiltersCount] = useState<number>(0);
 
   const params = new URLSearchParams(router.asPath.split("?")[1]);
   const guildId = params.get("guild") ?? undefined;
   const guildIcon = params.get("icon");
   const groupName = params.get("groupName");
   const pricing = getOraxPlusPricing(pricingRegion, lang);
+
+  // Sync active tab with the `tab` query parameter (supports reload & browser back/forward).
+  useEffect(() => {
+    if (!router.isReady) return;
+    const tabParam = router.query.tab;
+    const resolvedTab: GroupSettingsTab = isGroupSettingsTab(tabParam)
+      ? tabParam
+      : "overview";
+    setActiveTab(resolvedTab);
+    setVisitedTabs((prev) => {
+      if (prev.has(resolvedTab)) return prev;
+      const next = new Set(prev);
+      next.add(resolvedTab);
+      return next;
+    });
+  }, [router.isReady, router.query.tab]);
+
+  const handleTabChange = useCallback(
+    (tab: GroupSettingsTab) => {
+      setActiveTab(tab);
+      setVisitedTabs((prev) => {
+        if (prev.has(tab)) return prev;
+        const next = new Set(prev);
+        next.add(tab);
+        return next;
+      });
+
+      const nextQuery = { ...router.query };
+      if (tab === "overview") {
+        delete nextQuery.tab;
+      } else {
+        nextQuery.tab = tab;
+      }
+      router.replace({ pathname: router.pathname, query: nextQuery }, undefined, {
+        shallow: true,
+      });
+    },
+    [router],
+  );
 
   // Configure the API client to use this platform's session cookie so that
   // any fetch calls made from child components resolve to the right token.
@@ -125,19 +211,18 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
       }>("get_admin_group_data", {
         groupId,
         guildId,
-      })
-        .then((datas) => {
-          if (datas.result) {
-            setLink(
-              (process.env.NEXT_PUBLIC_WEBSITE_URL || "") +
-                "/join/" +
-                datas.link,
-            );
-            setChannels(datas.channels || []);
-            setOraxPlus(datas.oraxPlus);
-            setLoading(false);
-          }
-        });
+      }).then((datas) => {
+        if (datas.result) {
+          setLink(
+            (process.env.NEXT_PUBLIC_WEBSITE_URL || "") +
+              "/join/" +
+              datas.link,
+          );
+          setChannels(datas.channels || []);
+          setOraxPlus(datas.oraxPlus);
+          setLoading(false);
+        }
+      });
     }
   }, [groupId, guildId, platform]);
 
@@ -154,15 +239,16 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
       ? platform.getGuildBackgroundUrl({ id: guildId ?? "", icon: guildIcon })
       : null;
 
+  const shouldBlockTranslation = !!oraxPlus && !oraxPlus.active;
+
   // Shown while either the group data or the shared settings request is in
-  // flight.
+  // flight on a settings tab.
   const settingsSkeleton = (
     <div className={styles.settingsContainer}>
-      <Skeleton height="500px" width="calc(50% - 10px)" marginRight="20px" />
-      <Skeleton height="500px" width="calc(50% - 10px)" />
-      <br />
-      <br />
-      <Skeleton height="200px" width="100%" />
+      <div className={styles.tabSettingsGrid}>
+        <Skeleton height="420px" width="100%" />
+        <Skeleton height="420px" width="100%" />
+      </div>
     </div>
   );
 
@@ -207,7 +293,9 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
               ) : (
                 <div className={styles.inviteLinkSection}>
                   <div className={styles.inviteLinkRow}>
-                    <p style={{ margin: 0, fontWeight: "600" }}>{t("groups.inviteLink")}</p>
+                    <p style={{ margin: 0, fontWeight: "600" }}>
+                      {t("groups.inviteLink")}
+                    </p>
                     <a
                       className={styles.inviteLink}
                       href={link ? link : "#"}
@@ -261,16 +349,15 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
                       groupId: Number(groupId),
                       guildId,
                     },
-                  )
-                    .then((datas) => {
-                      if (datas.result) {
-                        setLink(
-                          (process.env.NEXT_PUBLIC_WEBSITE_URL || "") +
-                            "/join/" +
-                            datas.link,
-                        );
-                      }
-                    })
+                  ).then((datas) => {
+                    if (datas.result) {
+                      setLink(
+                        (process.env.NEXT_PUBLIC_WEBSITE_URL || "") +
+                          "/join/" +
+                          datas.link,
+                      );
+                    }
+                  })
                 }
                 className={styles.regenerateInviteLink}
               >
@@ -280,82 +367,126 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
           </div>
         </div>
 
-        {/* Channels Section */}
-        {(channels.length || loading) && (
-          <div className={styles.channelsSection}>
-            <h2 style={{ margin: "0 0 16px 0", color: "#ffffff" }}>
-              {t("groups.linkedChannels")}
-            </h2>
-            {loading ? (
-              <div className={styles.channelsGrid}>
-                {Array.from({ length: 9 }).map((_, index) => (
-                  <Skeleton
-                    key={"skeleton_" + index}
-                    height="31px"
-                    width="200px"
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className={styles.channelsGrid}>
-                {channels.map((channel, index) => (
-                  <ChannelButton
-                    key={"channel_" + index}
-                    channel={channel}
-                    groupId={groupId}
-                    guildId={guildId}
-                    setChannels={setChannels}
-                    icon={guildIcon ?? undefined}
-                  />
-                ))}
-              </div>
-            )}
+        {/* Tab Navigation */}
+        <GroupSettingsTabs
+          activeTab={activeTab}
+          onChange={handleTabChange}
+          channelsCount={!loading ? channels.length : undefined}
+          filtersCount={filtersCount}
+        />
+
+        {/* Overview Tab (Channels + Activity) */}
+        {visitedTabs.has("overview") && (
+          <div
+            id="group-tabpanel-overview"
+            role="tabpanel"
+            aria-labelledby="group-tab-overview"
+            hidden={activeTab !== "overview"}
+            className={
+              activeTab === "overview" ? styles.tabPanel : styles.tabPanelHidden
+            }
+          >
+            <OverviewTab
+              loading={loading}
+              channels={channels}
+              setChannels={setChannels}
+              groupId={groupId}
+              guildId={guildId}
+              guildIcon={guildIcon}
+            />
           </div>
         )}
 
-        {/* Empty State for No Channels */}
-        {!channels.length && !loading && (
-          <div className={styles.channelsSection}>
-            <div
-              className={dashboardStyles.emptyGroupContainer}
-              style={{ textAlign: "center", padding: "40px" }}
-            >
-              <h2 style={{ color: "#ffffff", marginBottom: "16px" }}>
-                {t("groups.noChannelsTitle")}
-              </h2>
-              <p style={{ color: "#cccccc", margin: 0 }}>
-                {t("groups.noChannelsDesc")}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Settings Sections: one shared request feeds every settings field. */}
+        {/* Settings Tabs: one shared request feeds every settings field. */}
         <GroupSettingsProvider
           groupId={groupId}
           guildId={guildId}
-          fallback={settingsSkeleton}
+          fallback={activeTab !== "overview" ? settingsSkeleton : null}
         >
+          <SettingsMetaSync
+            shouldBlockTranslation={shouldBlockTranslation}
+            onFiltersCountChange={setFiltersCount}
+          />
+
           {loading ? (
-            settingsSkeleton
+            activeTab !== "overview" ? (
+              settingsSkeleton
+            ) : null
           ) : (
             <>
-              <ModernSettings
-                oraxPlus={oraxPlus}
-                onRefreshOraxPlus={refreshOraxPlusStatus}
-                onStartOraxPlusVote={startOraxPlusVote}
-                onStartOraxPlusCheckout={startOraxPlusCheckout}
-                pricing={pricing}
-              />
-              <ModernAdvancedSettings />
+              {visitedTabs.has("general") && (
+                <div
+                  id="group-tabpanel-general"
+                  role="tabpanel"
+                  aria-labelledby="group-tab-general"
+                  hidden={activeTab !== "general"}
+                  className={
+                    activeTab === "general"
+                      ? styles.tabPanel
+                      : styles.tabPanelHidden
+                  }
+                >
+                  <GeneralTab
+                    oraxPlus={oraxPlus}
+                    onRefreshOraxPlus={refreshOraxPlusStatus}
+                    onStartOraxPlusVote={startOraxPlusVote}
+                    onStartOraxPlusCheckout={startOraxPlusCheckout}
+                    pricing={pricing}
+                  />
+                </div>
+              )}
+
+              {visitedTabs.has("moderation") && (
+                <div
+                  id="group-tabpanel-moderation"
+                  role="tabpanel"
+                  aria-labelledby="group-tab-moderation"
+                  hidden={activeTab !== "moderation"}
+                  className={
+                    activeTab === "moderation"
+                      ? styles.tabPanel
+                      : styles.tabPanelHidden
+                  }
+                >
+                  <ModerationTab groupId={groupId} guildId={guildId} />
+                </div>
+              )}
+
+              {visitedTabs.has("filters") && (
+                <div
+                  id="group-tabpanel-filters"
+                  role="tabpanel"
+                  aria-labelledby="group-tab-filters"
+                  hidden={activeTab !== "filters"}
+                  className={
+                    activeTab === "filters"
+                      ? styles.tabPanel
+                      : styles.tabPanelHidden
+                  }
+                >
+                  <FiltersTab />
+                </div>
+              )}
+
+              {visitedTabs.has("advanced") && (
+                <div
+                  id="group-tabpanel-advanced"
+                  role="tabpanel"
+                  aria-labelledby="group-tab-advanced"
+                  hidden={activeTab !== "advanced"}
+                  className={
+                    activeTab === "advanced"
+                      ? styles.tabPanel
+                      : styles.tabPanelHidden
+                  }
+                >
+                  <AdvancedTab groupId={groupId} guildId={guildId} />
+                </div>
+              )}
             </>
           )}
         </GroupSettingsProvider>
 
-        {/* Activity Graph */}
-        <div className={styles.settingsContainer}>
-          <ActivityGraph />
-        </div>
         <footer className={styles.footer}>
           <a
             href="https://discord.gg/e3pBtbum4A"

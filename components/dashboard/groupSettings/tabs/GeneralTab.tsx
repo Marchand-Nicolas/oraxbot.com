@@ -1,21 +1,17 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
-import styles from "../../../styles/dashboard/OwnedGroup.module.css";
-import type { OraxPlusStatus } from "../../../types";
-import OraxPlusPaywallModal from "../../ui/OraxPlusPaywallModal";
-import StarIcon from "../../ui/icons/StarIcon";
-import CustomUsernames from "./settings/customUsernames";
-import LogMessages from "./settings/logMessages";
-import ModeratorsField from "./ModeratorsField";
-import OptionsField from "./settings/optionField";
-import TextField from "./settings/textField";
-import CheckboxField from "./settings/checkboxField";
-import TextareaField from "./settings/textareaField";
-import { getPlatform } from "../../../utils/platforms";
-import type { OraxPlusPricing } from "../../../utils/pricing";
-import { t, getVoteLabel, getGlobalLanguage } from "../../../utils/i18n";
+import styles from "../../../../styles/dashboard/OwnedGroup.module.css";
+import type { OraxPlusStatus } from "../../../../types";
+import { getPlatform } from "../../../../utils/platforms";
+import type { OraxPlusPricing } from "../../../../utils/pricing";
+import { t, getVoteLabel, getGlobalLanguage } from "../../../../utils/i18n";
+import OraxPlusPaywallModal from "../../../ui/OraxPlusPaywallModal";
+import StarIcon from "../../../ui/icons/StarIcon";
+import CustomUsernames from "../settings/customUsernames";
+import OptionsField from "../settings/optionField";
+import CheckboxField from "../settings/checkboxField";
 
-interface ModernSettingsProps {
+interface GeneralTabProps {
   oraxPlus?: OraxPlusStatus;
   onRefreshOraxPlus?: () => Promise<OraxPlusStatus | undefined>;
   onStartOraxPlusVote?: () => void;
@@ -23,13 +19,13 @@ interface ModernSettingsProps {
   pricing: OraxPlusPricing;
 }
 
-const ModernSettings = ({
+const GeneralTab = ({
   oraxPlus,
   onRefreshOraxPlus,
   onStartOraxPlusVote,
   onStartOraxPlusCheckout,
   pricing,
-}: ModernSettingsProps) => {
+}: GeneralTabProps) => {
   const router = useRouter();
   const params = new URLSearchParams(router.asPath.split("?")[1]);
   const guildId = params.get("guild") || "";
@@ -56,11 +52,12 @@ const ModernSettings = ({
 
   return (
     <div className={styles.settingsContainer}>
-      <h2 className={styles.sectionTitle}>{t("groupSettings.settingsTitle")}</h2>
-      <div className={styles.settingsGrid}>
-        {/* Basic Configuration Column */}
+      <div className={styles.tabSettingsGrid}>
+        {/* Appearance & Format Column */}
         <div className={styles.settingsColumn}>
-          <h3 className={styles.sectionTitle}>{t("groupSettings.basicConfig")}</h3>
+          <h3 className={styles.sectionTitle}>
+            {t("groupSettings.appearanceFormat")}
+          </h3>
 
           <div className={styles.settingItem}>
             <CustomUsernames />
@@ -74,11 +71,41 @@ const ModernSettings = ({
                 { name: t("groupSettings.repliesModern"), value: "modern" },
                 { name: t("groupSettings.repliesEmbed"), value: "embed" },
                 { name: t("groupSettings.repliesQuote"), value: "quote" },
-                { name: t("groupSettings.repliesQuoteNoButton"), value: "quoteNoButton" },
-                { name: t("groupSettings.repliesEmbedNoButton"), value: "embedNoButton" },
+                {
+                  name: t("groupSettings.repliesQuoteNoButton"),
+                  value: "quoteNoButton",
+                },
+                {
+                  name: t("groupSettings.repliesEmbedNoButton"),
+                  value: "embedNoButton",
+                },
               ]}
             />
           </div>
+
+          <div className={styles.settingItem}>
+            <OptionsField
+              label={t("groupSettings.emojiFallback")}
+              fieldName="emojiFallback"
+              options={[
+                {
+                  name: t("groupSettings.emojiFallbackSearch"),
+                  value: "search",
+                },
+                {
+                  name: t("groupSettings.emojiFallbackImage"),
+                  value: "image",
+                },
+              ]}
+            />
+          </div>
+        </div>
+
+        {/* Behavior & Features Column */}
+        <div className={styles.settingsColumn}>
+          <h3 className={styles.sectionTitle}>
+            {t("groupSettings.behaviorFeatures")}
+          </h3>
 
           <div className={styles.settingItem}>
             <CheckboxField
@@ -138,40 +165,8 @@ const ModernSettings = ({
             />
           </div>
         </div>
-
-        {/* Moderation Column */}
-        <div className={styles.settingsColumn}>
-          <h3 className={styles.sectionTitle}>{t("groupSettings.moderationSecurity")}</h3>
-
-          <div className={styles.settingItem}>
-            <ModeratorsField groupId={groupId} guildId={guildId} />
-          </div>
-
-          <div className={styles.settingItem}>
-            <TextField
-              label={t("groupSettings.blacklist")}
-              description={t("groupSettings.blacklistDesc")}
-              fieldName="wordBlacklist"
-              placeholder={t("groupSettings.blacklistPlaceholder")}
-              parser={(value) => value.replace(/\s*,\s*/g, ",")}
-            />
-          </div>
-
-          <div className={styles.settingItem}>
-            <TextareaField
-              label={t("groupSettings.interservRules")}
-              description={t("groupSettings.interservRulesDesc")}
-              fieldName="rules"
-              placeholder={t("groupSettings.interservRulesPlaceholder")}
-              rows={8}
-            />
-          </div>
-
-          <div className={styles.settingItem}>
-            <LogMessages guildId={guildId} />
-          </div>
-        </div>
       </div>
+
       {showTranslationModal && (
         <OraxPlusPaywallModal
           title={t("oraxPlus.requiredTitle")}
@@ -197,4 +192,4 @@ const ModernSettings = ({
   );
 };
 
-export default ModernSettings;
+export default GeneralTab;

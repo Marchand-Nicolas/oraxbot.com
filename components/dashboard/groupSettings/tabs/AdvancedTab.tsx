@@ -1,34 +1,34 @@
-import styles from "../../../styles/dashboard/OwnedGroup.module.css";
-import advancedStyles from "../../../styles/components/dashboard/groupSettings/advancedSettings.module.css";
-import fire from "../../../public/icons/fire.svg";
-import drop from "../../../public/icons/drop.svg";
 import Image from "next/image";
-import popup from "../../../utils/popup";
-import { platformApi } from "../../../utils/platformApi";
 import { useRouter } from "next/router";
-import Filters from "./settings/filters";
-import TextField from "./settings/textField";
-import OptionsField from "./settings/optionField";
-import MutedUsersWindow from "./MutedUsersWindow";
-import { useGroupSettings } from "../../../hooks/useGroupSettings";
-import { t } from "../../../utils/i18n";
+import styles from "../../../../styles/dashboard/OwnedGroup.module.css";
+import advancedStyles from "../../../../styles/components/dashboard/groupSettings/advancedSettings.module.css";
+import fire from "../../../../public/icons/fire.svg";
+import drop from "../../../../public/icons/drop.svg";
+import popup from "../../../../utils/popup";
+import { platformApi } from "../../../../utils/platformApi";
+import { useGroupSettings } from "../../../../hooks/useGroupSettings";
+import { t } from "../../../../utils/i18n";
+import TextField from "../settings/textField";
 
-const ModernAdvancedSettings = () => {
+interface AdvancedTabProps {
+  groupId?: string | string[];
+  guildId?: string;
+}
+
+const AdvancedTab = ({ groupId, guildId }: AdvancedTabProps) => {
   const router = useRouter();
   const { settings, saveSetting } = useGroupSettings();
   const disableUserWarningMessage = !!settings.disableUserWarningMessage;
   const disableDeleteSync = !!settings.disableDeleteSync;
-  const params = new URLSearchParams(router.asPath.split("?")[1]);
-  const guildId = params.get("guild") || "";
-  const { groupId } = router.query;
 
   return (
     <div className={styles.settingsContainer}>
-      <h2 className={styles.sectionTitle}>{t("groupSettings.advancedTitle")}</h2>
-      <div className={styles.settingsGrid}>
+      <div className={styles.tabSettingsGrid}>
         {/* Privacy & Sync Column */}
         <div className={styles.settingsColumn}>
-          <h3 className={styles.sectionTitle}>{t("groupSettings.privacySync")}</h3>
+          <h3 className={styles.sectionTitle}>
+            {t("groupSettings.privacySync")}
+          </h3>
 
           <div className={styles.settingItem}>
             <div className={advancedStyles.line}>
@@ -109,38 +109,18 @@ const ModernAdvancedSettings = () => {
               </label>
             </div>
           </div>
-
-          <div className={styles.settingItem}>
-            <OptionsField
-              label={t("groupSettings.emojiFallback")}
-              fieldName="emojiFallback"
-              options={[
-                { name: t("groupSettings.emojiFallbackSearch"), value: "search" },
-                { name: t("groupSettings.emojiFallbackImage"), value: "image" },
-              ]}
-            />
-          </div>
-        </div>
-
-        {/* Filters Column */}
-        <div className={styles.settingsColumn}>
-          <h3 className={styles.sectionTitle}>{t("groupSettings.messageFiltering")}</h3>
-
-          <div className={styles.settingItem}>
-            <Filters />
-          </div>
         </div>
 
         {/* Group Management Column */}
         <div className={styles.settingsColumn}>
-          <h3 className={styles.sectionTitle}>{t("groupSettings.groupManagement")}</h3>
+          <h3 className={styles.sectionTitle}>
+            {t("groupSettings.groupManagement")}
+          </h3>
 
           <div className={styles.settingItem}>
-            <div
-              className="line"
-              style={{ gap: "12px", display: "flex", flexWrap: "wrap" }}
-            >
+            <div className={styles.actionsRow}>
               <button
+                type="button"
                 onClick={() =>
                   popup(t("groupSettings.renameGroup"), <div></div>, "error", {
                     icon: drop.src
@@ -170,14 +150,13 @@ const ModernAdvancedSettings = () => {
                                 ) as HTMLInputElement | null
                               )?.value,
                             },
-                          )
-                            .then((datas) => {
-                              if (datas.result) {
-                                router.push(
-                                  `/dashboard/${router.query.platform}?guild=${guildId}`,
-                                );
-                              }
-                            });
+                          ).then((datas) => {
+                            if (datas.result) {
+                              router.push(
+                                `/dashboard/${router.query.platform}?guild=${guildId}`,
+                              );
+                            }
+                          });
                         },
                       },
                     ],
@@ -196,6 +175,7 @@ const ModernAdvancedSettings = () => {
               </button>
 
               <button
+                type="button"
                 onClick={() =>
                   popup(
                     t("groupSettings.deleteGroup"),
@@ -218,14 +198,13 @@ const ModernAdvancedSettings = () => {
                             groupId,
                             guildId,
                           },
-                        )
-                          .then((datas) => {
-                            if (datas.result) {
-                              router.push(
-                                `/dashboard/${router.query.platform}?guild=${guildId}`,
-                              );
-                            }
-                          });
+                        ).then((datas) => {
+                          if (datas.result) {
+                            router.push(
+                              `/dashboard/${router.query.platform}?guild=${guildId}`,
+                            );
+                          }
+                        });
                       },
                     },
                   )
@@ -233,23 +212,6 @@ const ModernAdvancedSettings = () => {
                 className="button round dangerous"
               >
                 {t("groupSettings.deleteGroup")}
-              </button>
-
-              <button
-                onClick={() =>
-                  popup(
-                    t("groupSettings.mutedUsersTitle"),
-                    <MutedUsersWindow groupId={groupId} guildId={guildId} />,
-                    "default",
-                    {
-                      close: true,
-                      customButtonName: t("common.close"),
-                    },
-                  )
-                }
-                className="button round normal"
-              >
-                {t("groupSettings.viewMutedUsers")}
               </button>
             </div>
           </div>
@@ -259,4 +221,4 @@ const ModernAdvancedSettings = () => {
   );
 };
 
-export default ModernAdvancedSettings;
+export default AdvancedTab;

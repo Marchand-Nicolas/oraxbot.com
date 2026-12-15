@@ -175,6 +175,13 @@ const es: Translation = {
     copied: "¡Copiado!",
     regenerateInvite: "Regenerar enlace de invitación",
     linkedChannels: "Canales vinculados",
+    searchChannelsPlaceholder: "Buscar un canal o servidor…",
+    clearSearch: "Borrar búsqueda",
+    noChannelsMatch: "Ningún canal vinculado coincide con tu búsqueda.",
+    channelSettingsAria: "Ajustes del canal",
+    unlinkChannel: "Desvincular",
+    unlinkChannelTitle: "Desvincular canal",
+    unlinkChannelDesc: "¿Eliminar #{channel} ({server}) de este grupo?",
     noChannelsTitle: "No hay canales vinculados a este grupo",
     noChannelsDesc:
       "Usa o comparte el enlace de invitación para empezar a añadir más canales",
@@ -259,6 +266,17 @@ const es: Translation = {
   },
 
   groupSettings: {
+    tabsAriaLabel: "Secciones de ajustes del grupo",
+    tabOverview: "Resumen",
+    tabGeneral: "General",
+    tabModeration: "Moderación",
+    tabFilters: "Filtros",
+    tabAdvanced: "Avanzado",
+    appearanceFormat: "Apariencia y formato",
+    behaviorFeatures: "Comportamiento y funciones",
+    rulesAndBlacklist: "Reglas y lista negra",
+    mutedUsersDesc:
+      "Consulta y quita el silencio a los usuarios silenciados actualmente en este grupo.",
     settingsTitle: "Ajustes",
     basicConfig: "Configuración básica",
     repliesStyle: "Estilo de respuestas",

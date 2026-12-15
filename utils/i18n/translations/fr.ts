@@ -119,11 +119,9 @@ const fr: Translation = {
     voteNotDetectedDesc:
       "Votre vote est peut-être encore en cours de traitement. Si Orax Plus n'apparaît pas d'ici une minute, rechargez la page.",
     activatedTitle: "Orax Plus activé",
-    activatedExtendedDesc:
-      "Votre vote a prolongé le plan de ce serveur.",
+    activatedExtendedDesc: "Votre vote a prolongé le plan de ce serveur.",
     activatedNewDesc: "Votre vote a été appliqué à ce serveur.",
-    activatedTopggDesc:
-      "Votre dernier vote a été appliqué à ce serveur.",
+    activatedTopggDesc: "Votre dernier vote a été appliqué à ce serveur.",
     voteOpenedTitle: "Vote ouvert",
     voteOpenedDesc:
       "Orax Plus s'activera automatiquement dès que votre vote sera détecté.",
@@ -178,13 +176,20 @@ const fr: Translation = {
     copied: "Copié !",
     regenerateInvite: "Régénérer le lien d'invitation",
     linkedChannels: "Canaux liés",
-    noChannelsTitle: "Aucun canal lié à ce groupe",
+    searchChannelsPlaceholder: "Rechercher un salon ou un serveur…",
+    clearSearch: "Effacer la recherche",
+    noChannelsMatch: "Aucun salon lié ne correspond à votre recherche.",
+    channelSettingsAria: "Paramètres du salon",
+    unlinkChannel: "Délier",
+    unlinkChannelTitle: "Délier le salon",
+    unlinkChannelDesc: "Retirer #{channel} ({server}) de ce groupe ?",
+    noChannelsTitle: "Aucun salon lié à ce groupe",
     noChannelsDesc:
       "Utilisez ou partagez le lien d'invitation pour commencer à ajouter d'autres canaux",
     suggestFeature: "Suggérer une fonctionnalité",
     docs: "Documentation",
     botMissingTooltip:
-      "Le bot n'est plus présent sur ce serveur ou ce canal n'existe plus",
+      "Le bot n'est plus présent sur ce serveur ou ce salon n'existe plus",
     limitReachedDesc:
       "Ce serveur a atteint sa limite actuelle de groupes. Activez Orax Plus depuis le tableau de bord pour créer plus de groupes.",
   },
@@ -234,12 +239,15 @@ const fr: Translation = {
     supportTitle: "Assistance",
     supportDesc: "Besoin d'aide pour un achat ? Écrivez-nous à",
     selfHostedTitle: "Instance Fluxer auto-hébergée",
-    selfHostedDesc: "Connectez Orax à votre propre instance Fluxer auto-hébergée.",
+    selfHostedDesc:
+      "Connectez Orax à votre propre instance Fluxer auto-hébergée.",
     selfHostedOriginLabel: "URL de l'instance",
     selfHostedOriginPlaceholder: "https://fluxer.votredomaine.com",
     selfHostedTokenLabel: "Token du bot",
-    selfHostedTokenPlaceholder: "Collez le token du bot créé sur votre instance",
-    selfHostedTokenKeepPlaceholder: "Laisser vide pour conserver le token actuel",
+    selfHostedTokenPlaceholder:
+      "Collez le token du bot créé sur votre instance",
+    selfHostedTokenKeepPlaceholder:
+      "Laisser vide pour conserver le token actuel",
     selfHostedConnect: "Enregistrer et connecter",
     selfHostedSaving: "Connexion…",
     selfHostedDelete: "Déconnecter l'instance",
@@ -247,11 +255,14 @@ const fr: Translation = {
     selfHostedStatusRunning: "Connecté ({bot})",
     selfHostedStatusPaused: "En veille (Orax Plus expiré)",
     selfHostedStatusError: "Erreur de connexion",
-    selfHostedPlusRequired: "Un plan Orax Plus actif sur votre compte est requis pour connecter une instance auto-hébergée.",
+    selfHostedPlusRequired:
+      "Un plan Orax Plus actif sur votre compte est requis pour connecter une instance auto-hébergée.",
     selfHostedSavedTitle: "Instance connectée",
-    selfHostedSavedDesc: "Votre instance Fluxer auto-hébergée est maintenant connectée.",
+    selfHostedSavedDesc:
+      "Votre instance Fluxer auto-hébergée est maintenant connectée.",
     selfHostedDeletedTitle: "Instance déconnectée",
-    selfHostedDeletedDesc: "Votre instance Fluxer auto-hébergée a été supprimée.",
+    selfHostedDeletedDesc:
+      "Votre instance Fluxer auto-hébergée a été supprimée.",
     selfHostedErrorTitle: "Erreur d'instance",
     unassignedCardTitle: "Appliquer Orax Plus à un serveur",
     unassignedCardDesc:
@@ -260,10 +271,22 @@ const fr: Translation = {
     unassignedApplyButton: "Appliquer au serveur",
     unassignedApplying: "Application…",
     unassignedAppliedTitle: "Serveur associé",
-    unassignedAppliedDesc: "Votre plan Orax Plus est maintenant aussi appliqué au serveur sélectionné.",
+    unassignedAppliedDesc:
+      "Votre plan Orax Plus est maintenant aussi appliqué au serveur sélectionné.",
   },
 
   groupSettings: {
+    tabsAriaLabel: "Sections des paramètres du groupe",
+    tabOverview: "Vue d'ensemble",
+    tabGeneral: "Général",
+    tabModeration: "Modération",
+    tabFilters: "Filtres",
+    tabAdvanced: "Avancé",
+    appearanceFormat: "Apparence et format",
+    behaviorFeatures: "Comportement et fonctionnalités",
+    rulesAndBlacklist: "Règles et liste noire",
+    mutedUsersDesc:
+      "Consultez et rétablissez la parole aux utilisateurs actuellement muets dans ce groupe.",
     settingsTitle: "Paramètres",
     basicConfig: "Configuration de base",
     repliesStyle: "Style des réponses",
@@ -288,7 +311,7 @@ const fr: Translation = {
     learnMore: "En savoir plus",
     translation: "Traduction",
     translationDesc:
-      "Traduire automatiquement les messages synchronisés. La langue cible peut être sélectionnée dans les paramètres de chaque canal.",
+      "Traduire automatiquement les messages synchronisés. La langue cible peut être sélectionnée dans les paramètres de chaque salon.",
     moderationSecurity: "Modération et sécurité",
     moderators: "Modérateurs",
     moderatorsDesc:
@@ -298,13 +321,13 @@ const fr: Translation = {
     moderatorsEmpty: "Aucun modérateur n'a encore été ajouté.",
     moderatorsLoading: "Chargement des modérateurs…",
     moderatorAddedTitle: "Modérateur ajouté",
-    moderatorAddedDesc: "L'utilisateur peut désormais exécuter les commandes de modération.",
+    moderatorAddedDesc:
+      "L'utilisateur peut désormais exécuter les commandes de modération.",
     moderatorAddFailedTitle: "Échec de l'ajout du modérateur",
     moderatorAddFailedDesc:
       "Impossible d'ajouter cet utilisateur comme modérateur. Veuillez réessayer.",
     moderatorAddAlreadyTitle: "Déjà modérateur",
-    moderatorAddAlreadyDesc:
-      "Cet utilisateur est déjà modérateur du groupe.",
+    moderatorAddAlreadyDesc: "Cet utilisateur est déjà modérateur du groupe.",
     moderatorRemovedTitle: "Modérateur retiré",
     moderatorRemovedDesc:
       "L'utilisateur n'a plus les permissions de modérateur dans ce groupe.",
@@ -364,7 +387,7 @@ const fr: Translation = {
       "https://exemple.com/utilisateurs/{userAvatarUrl}",
 
     logMessagesLabel:
-      "Enregistrer les messages interserveur dans le canal suivant :",
+      "Enregistrer les messages interserveur dans le salon suivant :",
     noLog: "Pas de journal (désactivé)",
   },
 
@@ -407,18 +430,18 @@ const fr: Translation = {
   },
 
   channelSettings: {
-    backButton: "Paramètres du canal",
+    backButton: "Paramètres du salon",
     selectOption: "Sélectionner une option",
-    channelConfig: "Configuration du canal",
+    channelConfig: "Configuration du salon",
     messageDirection: "Direction des messages",
     messageDirectionDesc:
-      "Entrant uniquement : recevoir les messages de l'interserveur, mais ne pas envoyer de messages depuis ce canal vers d'autres. Sortant uniquement : envoyer des messages depuis ce canal vers l'interserveur, mais ne pas recevoir de messages ici.",
+      "Entrant uniquement : recevoir les messages de l'interserveur, mais ne pas envoyer de messages depuis ce salon vers d'autres. Sortant uniquement : envoyer des messages depuis ce salon vers l'interserveur, mais ne pas recevoir de messages ici.",
     directionAll: "Tous les messages (par défaut)",
     directionIncoming: "Entrant uniquement",
     directionOutgoing: "Sortant uniquement",
     translationLanguage: "Langue de traduction",
     translationLanguageDesc:
-      "La traduction automatique est activée, donc tous les messages envoyés vers ce canal seront traduits dans la langue sélectionnée. Besoin d'une autre langue ? N'hésitez pas à contacter l'assistance et nous l'ajouterons pour vous.",
+      "La traduction automatique est activée, donc tous les messages envoyés vers ce salon seront traduits dans la langue sélectionnée. Besoin d'une autre langue ? N'hésitez pas à contacter l'assistance et nous l'ajouterons pour vous.",
     overrideGroup: "Remplacer les paramètres du groupe",
   },
 
@@ -429,13 +452,13 @@ const fr: Translation = {
     limitWarning:
       "Ce serveur a atteint sa limite actuelle de groupes. Activez Orax Plus depuis le tableau de bord pour créer plus de groupes.",
     groupNamePlaceholder: "Nom du groupe",
-    firstChannel: "Premier canal lié",
+    firstChannel: "Premier salon lié",
     channelLoadFailedTitle: "Échec du chargement des canaux",
     channelLoadFailedDesc:
       "Impossible de charger les canaux du serveur. Veuillez réessayer.",
     validationTitle: "Erreur de validation",
     enterGroupName: "Veuillez entrer un nom de groupe",
-    selectChannel: "Veuillez sélectionner un canal",
+    selectChannel: "Veuillez sélectionner un salon",
     manageWebhooksError:
       "Vous devez donner la permission « Gérer les webhooks » au bot",
     groupLimitError:
@@ -541,8 +564,7 @@ const fr: Translation = {
       "bot Discord, synchronisation de salons, chat interserveur, intégration Discord, Orax, Interserv, pont entre serveurs",
     ogImageAlt: "Logo Orax",
     brand: "Orax",
-    heroTitle:
-      "Synchronisez vos salons entre plusieurs serveurs Discord",
+    heroTitle: "Synchronisez vos salons entre plusieurs serveurs Discord",
     heroTitlePrefix: "Synchronisez vos salons entre plusieurs",
     heroTitlePlatformPrefix: "serveurs",
     heroTitleSuffix: "",
@@ -569,8 +591,7 @@ const fr: Translation = {
     cardDocsDescription:
       "Apprenez à utiliser le bot grâce à notre documentation",
     cardTipTitle: "Soutenir →",
-    cardTipDescription:
-      "Soutenez mon travail via mon Ko-fi récemment créé ✨",
+    cardTipDescription: "Soutenez mon travail via mon Ko-fi récemment créé ✨",
     cardSupportTitle: "Serveur de support →",
     cardSupportDescription:
       "Une question ? Un problème ? Une suggestion ? Contactez-nous",
@@ -672,18 +693,21 @@ const fr: Translation = {
     noPublicGroups: "Aucun groupe public trouvé pour le moment.",
     loadingMore: "Chargement de groupes supplémentaires…",
     reachedEnd: "Vous avez atteint la fin.",
-    loadGroupsError: "Une erreur est survenue lors du chargement des groupes. Réessayez.",
+    loadGroupsError:
+      "Une erreur est survenue lors du chargement des groupes. Réessayez.",
     groupLinkCopied: "Lien du groupe copié dans le presse-papiers.",
     failedToCopyLink: "Impossible de copier le lien. Réessayez.",
     voteRecorded: "Votre vote a bien été enregistré.",
     failedToSubmitVote: "Impossible d'envoyer le vote",
     failedToSubmitYourVote: "Impossible d'envoyer votre vote. Réessayez.",
-    voteAuthenticationFailed: "Échec de l'authentification. Réessayez de voter.",
+    voteAuthenticationFailed:
+      "Échec de l'authentification. Réessayez de voter.",
     failedToAuthenticate: "Échec de l'authentification",
     authenticationFailed: "Échec de l'authentification. Réessayez.",
     serversTitle: "Serveurs",
     loadingServers: "Chargement des serveurs…",
-    failedToLoadServers: "Impossible de charger les serveurs publics de ce groupe.",
+    failedToLoadServers:
+      "Impossible de charger les serveurs publics de ce groupe.",
     noServersListed: "Aucun serveur n'est encore listé dans ce groupe.",
     join: "Rejoindre",
     noInvite: "Aucune invitation",
@@ -707,7 +731,8 @@ const fr: Translation = {
       "Choisissez l'un de vos groupes sur ce serveur à configurer sur la page d'exploration.",
     noOwnedGroups: "Ce serveur ne possède encore aucun groupe.",
     selectChannel: "Sélectionner un salon",
-    selectChannelDescription: "Choisissez le salon où votre proposition sera envoyée.",
+    selectChannelDescription:
+      "Choisissez le salon où votre proposition sera envoyée.",
     noChannelsFound: "Aucun salon disponible trouvé pour ce serveur.",
     searchGroups: "Rechercher un groupe…",
     searchChannels: "Rechercher un salon…",
@@ -750,8 +775,10 @@ const fr: Translation = {
       aria: "Temps restant dans la saison",
     },
     loading: "Chargement du classement…",
-    loadError: "Une erreur est survenue lors du chargement du classement. Veuillez réessayer.",
-    empty: "Aucun groupe n'a encore marqué de points cette saison. Soyez les premiers !",
+    loadError:
+      "Une erreur est survenue lors du chargement du classement. Veuillez réessayer.",
+    empty:
+      "Aucun groupe n'a encore marqué de points cette saison. Soyez les premiers !",
     points: "{points} pts",
     authors: "{count} auteurs",
     bonus: "+{bonus} de bonus",
@@ -760,11 +787,15 @@ const fr: Translation = {
     movedUp: "A gagné des places",
     movedDown: "A perdu des places",
     howToTitle: "Comment ça marche",
-    howToChat: "Chaque message d'au moins 4 mots rapporte des points à votre groupe (max 4 messages par personne et par minute : spammer ne sert à rien).",
-    howToDiversity: "Plus il y a de personnes différentes qui participent, plus le bonus de votre groupe est grand.",
-    howToVote: "Chaque vote pour Orax (Top.gg, Botillon) donne +10 % de points à votre groupe pendant 12h. Les votes se cumulent !",
+    howToChat:
+      "Chaque message d'au moins 4 mots rapporte des points à votre groupe (max 4 messages par personne et par minute : spammer ne sert à rien).",
+    howToDiversity:
+      "Plus il y a de personnes différentes qui participent, plus le bonus de votre groupe est grand.",
+    howToVote:
+      "Chaque vote pour Orax (Top.gg, Botillon) donne +10 % de points à votre groupe pendant 12h. Les votes se cumulent !",
     howToSeason: "Les scores sont remis à zéro le 1er de chaque mois (UTC).",
-    useCommand: "Utilisez /battle dans un salon lié pour voir le rang de votre groupe et le booster.",
+    useCommand:
+      "Utilisez /battle dans un salon lié pour voir le rang de votre groupe et le booster.",
     learnMore: "En savoir plus",
   },
 
