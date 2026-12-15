@@ -135,12 +135,44 @@ function formatCount(count: number, lang: LanguageCode): string {
   return count.toLocaleString(COUNT_LOCALES[lang]);
 }
 
+const DISCORD_EMBED_ACCENT_COLOR = 0x5865f2;
+const DISCORD_COMPONENT_EMBED_MAX_BYTES = 3000;
+
+interface JoinMeta {
+  url: string;
+  title: string;
+  description: string;
+  stats: string[];
+  image: string;
+  imageAlt: string;
+}
+
+function toValidHttpUrl(value: string | null): string | null {
+  if (!value || value.length > 2048) return null;
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function serializeInlineJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
 function buildJoinMeta(
   preview: JoinGroupPreview,
   linkId: string | null,
   lang: LanguageCode,
   t: TranslateFn,
-) {
+): JoinMeta {
   const url = linkId
     ? `${SITE_URL}/join/${encodeURIComponent(linkId)}`
     : `${SITE_URL}/join`;
@@ -182,11 +214,89 @@ function buildJoinMeta(
     url,
     title,
     description,
+    stats,
     image: preview.imageUrl || SITE_LOGO_URL,
     imageAlt: name
       ? t("join.imageAltNamed", { name, site: SITE_NAME })
       : SITE_NAME,
   };
+}
+
+function buildDiscordComponentEmbed(
+  preview: JoinGroupPreview,
+  meta: JoinMeta,
+  t: TranslateFn,
+): string | null {
+  const cleanTitle = meta.title.replace(/\s+/g, " ").trim();
+  const textLines = [`-# ${SITE_NAME}`, `### ${cleanTitle}`, meta.description];
+  if (preview.description && meta.stats.length > 0) {
+    textLines.push(`-# ${meta.stats.join(" · ")}`);
+  }
+
+  const actionRow = {
+    type: 1,
+    components: [
+      {
+        type: 2,
+        style: 5,
+        label: t("join.metaAcceptInvite"),
+        url: meta.url,
+      },
+    ],
+  };
+
+  const bannerUrl = toValidHttpUrl(preview.imageUrl);
+  const components = bannerUrl
+    ? [
+        {
+          type: 10,
+          content: textLines.join("\n"),
+        },
+        {
+          type: 12,
+          items: [
+            {
+              media: { url: bannerUrl },
+              description: meta.imageAlt,
+            },
+          ],
+        },
+        actionRow,
+      ]
+    : [
+        {
+          type: 9,
+          components: [
+            {
+              type: 10,
+              content: textLines.join("\n"),
+            },
+          ],
+          accessory: {
+            type: 11,
+            media: { url: SITE_LOGO_URL },
+            description: meta.imageAlt,
+          },
+        },
+        actionRow,
+      ];
+
+  const serialized = serializeInlineJson({
+    component: {
+      type: 17,
+      accent_color: DISCORD_EMBED_ACCENT_COLOR,
+      components,
+    },
+  });
+
+  if (
+    new TextEncoder().encode(serialized).length >
+    DISCORD_COMPONENT_EMBED_MAX_BYTES
+  ) {
+    return null;
+  }
+
+  return serialized;
 }
 
 export const getServerSideProps: GetServerSideProps<JoinGroupProps> = async ({
@@ -227,6 +337,7 @@ export default function JoinGroup({
   setGlobalLanguage(lang);
   const pricing = getOraxPlusPricing(pricingRegion, lang);
   const meta = buildJoinMeta(preview, inviteLinkId, lang, t);
+  const discordComponentEmbed = buildDiscordComponentEmbed(preview, meta, t);
   const [platformSlug, setPlatformSlug] = useState<string | null>(null);
   const [guilds, setGuilds] = useState<DiscordGuild[]>([]);
   const [user, setUser] = useState<DiscordUser | null>(null);
@@ -591,6 +702,13 @@ export default function JoinGroup({
         <meta name="twitter:title" content={meta.title} />
         <meta name="twitter:description" content={meta.description} />
         <meta name="twitter:image" content={meta.image} />
+        {discordComponentEmbed && (
+          <script
+            id="discord:component-embed"
+            type="application/json"
+            dangerouslySetInnerHTML={{ __html: discordComponentEmbed }}
+          />
+        )}
       </Head>
       <div className={dashboardStyles.background} />
       <div className={styles.page}>

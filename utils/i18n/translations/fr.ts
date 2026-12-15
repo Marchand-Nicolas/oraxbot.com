@@ -820,6 +820,7 @@ const fr: Translation = {
       "Vous êtes invité à rejoindre le groupe interserveur {name} — {stats}. Connectez un salon pour commencer à discuter.",
     metaDescriptionGeneric:
       "Connectez un salon pour discuter entre serveurs sur Discord, Fluxer et Telegram.",
+    metaAcceptInvite: "Accepter l'invitation",
     imageAltNamed: "{name} sur {site}",
     helpButton: "Qu'est-ce qu'un groupe interserveur ?",
     invitedTitle: "Vous êtes invité à rejoindre le groupe interserveur {name}.",

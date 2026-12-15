@@ -797,6 +797,7 @@ const es: Translation = {
       "Has sido invitado a unirte al grupo interservidor {name} — {stats}. Conecta un canal para empezar a chatear.",
     metaDescriptionGeneric:
       "Conecta un canal para chatear entre servidores en Discord, Fluxer y Telegram.",
+    metaAcceptInvite: "Aceptar invitación",
     imageAltNamed: "{name} en {site}",
     helpButton: "¿Qué es un grupo interservidor?",
     invitedTitle:

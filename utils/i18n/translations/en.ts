@@ -788,6 +788,7 @@ const en = {
       "You have been invited to join the {name} interserver group — {stats}. Connect a channel to start chatting.",
     metaDescriptionGeneric:
       "Connect a channel to chat across servers on Discord, Fluxer and Telegram.",
+    metaAcceptInvite: "Accept Invite",
     imageAltNamed: "{name} on {site}",
     helpButton: "What is an interserver group?",
     invitedTitle:
