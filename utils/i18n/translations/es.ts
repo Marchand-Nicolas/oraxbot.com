@@ -25,9 +25,6 @@ const es: Translation = {
     createGroup: "Crear un grupo interservidor",
     exploreGroups: "Explorar grupos",
     inviteBot: "Invitar al bot",
-    inviteBotWarningTitle: "Advertencia",
-    inviteBotWarningBody:
-      "Es necesario que Orax acceda al contenido de los mensajes para sincronizarlos entre canales. Al invitar a Orax, podrá leer todos los mensajes de tu servidor.\nPor razones de seguridad y privacidad, te sugerimos darle permiso para leer los mensajes solo en los canales donde se usa.",
     switchPlatform: "Cambiar plataforma",
     logout: "Cerrar sesión",
     user: "Usuario",
@@ -816,16 +813,16 @@ const es: Translation = {
     searchChannels: "Buscar canales…",
     noChannelAvailable: "No hay ningún canal disponible en este servidor.",
     noChannelMatches: "Ningún canal coincide con tu búsqueda.",
-    inviteBotTitle: "Invitar al bot",
-    inviteBotSubtitle: "Advertencia",
-    inviteBotLine1:
-      "Orax necesita acceder al contenido de los mensajes para sincronizarlos entre canales. Al invitar a Orax, podrá leer todos los mensajes de tu servidor.",
-    inviteBotLine2:
-      "Por razones de seguridad y privacidad, te recomendamos darle permiso para leer los mensajes solo en los canales en los que se utiliza.",
     addBotButton: "Debes añadir Orax a tu servidor para continuar",
     expiredTitle: "El enlace de invitación ha caducado",
     selectServerSubtitle: "Selecciona un servidor para unirte al grupo.",
     loadingServers: "Cargando tus servidores…",
+    searchServers: "Buscar servidores…",
+    noServerAvailable:
+      "No se encontró ningún servidor en el que tengas permisos de administrador.",
+    noServerMatches: "Ningún servidor coincide con tu búsqueda.",
+    clearSearch: "Borrar búsqueda",
+    botInstalledBadge: "Orax añadido",
     channelLimitTitle: "Límite de canales alcanzado",
     channelLimitDescription:
       "Este grupo ya tiene {current}/{limit} canales vinculados. Elige una opción a continuación para continuar.",

@@ -1,14 +1,11 @@
 import type { GetServerSideProps } from "next";
 import Head from "next/head";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import styles from "../../styles/Join.module.css";
 import dashboardStyles from "../../styles/Dashboard.module.css";
-import { getCookie } from "../../utils/cookies";
-import Link from "next/link";
 import { useRouter } from "next/router";
 import config from "../../utils/config.json";
 import popup from "../../utils/popup";
-import meteor from "../../public/icons/meteor.svg";
 import OraxPlusPaywallModal from "../../components/ui/OraxPlusPaywallModal";
 import SearchableList from "../../components/ui/SearchableList";
 import BackLink from "../../components/ui/BackLink";
@@ -21,7 +18,7 @@ import {
   startOraxPlusVote,
   trackOraxPlusEvent,
 } from "../../utils/oraxPlus";
-import type { Channel, DiscordGuild, DiscordUser } from "../../types";
+import type { Channel, GuildData } from "../../types";
 import {
   SITE_LOGO_URL,
   SITE_NAME,
@@ -46,10 +43,9 @@ import {
   platformList,
   type PlatformConfig,
 } from "../../utils/platforms";
-import {
-  fetchPlatformGuilds,
-  fetchPlatformUser,
-} from "../../utils/platforms/oauth";
+import { getPlatformToken } from "../../utils/platforms/oauth";
+import { platformApi } from "../../utils/platformApi";
+import { usePlatformAuth } from "../../hooks/usePlatformAuth";
 
 interface ChannelLimitData {
   current: number;
@@ -321,11 +317,6 @@ export const getServerSideProps: GetServerSideProps<JoinGroupProps> = async ({
   };
 };
 
-function getPlatformToken(platform: PlatformConfig): string | null {
-  const token = getCookie(platform.cookieName);
-  return token && token !== "undefined" ? token : null;
-}
-
 export default function JoinGroup({
   pricingRegion,
   preview,
@@ -339,10 +330,9 @@ export default function JoinGroup({
   const meta = buildJoinMeta(preview, inviteLinkId, lang, t);
   const discordComponentEmbed = buildDiscordComponentEmbed(preview, meta, t);
   const [platformSlug, setPlatformSlug] = useState<string | null>(null);
-  const [guilds, setGuilds] = useState<DiscordGuild[]>([]);
-  const [user, setUser] = useState<DiscordUser | null>(null);
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [loadingGuilds, setLoadingGuilds] = useState(false);
+  const [botPresenceByGuild, setBotPresenceByGuild] = useState<
+    Record<string, boolean>
+  >({});
   const [loadingChannels, setLoadingChannels] = useState(false);
   const [group, setGroup] = useState<Record<string, unknown>>(() =>
     preview.found ? { result: true, name: preview.name } : {},
@@ -364,28 +354,34 @@ export default function JoinGroup({
   const voteProvider = platform?.vote?.provider || "topgg";
   const voteLabelText = getVoteLabel(lang, voteProvider);
 
-  const selectedGuild = guilds.find((guild) => guild.id === guildId);
-  let guild = selectedGuild;
+  const {
+    user,
+    guilds,
+    loading: loadingGuilds,
+    loggedIn,
+    reload: reloadAuth,
+  } = usePlatformAuth(platform, { redirectOnUnauthenticated: false });
 
-  if (!guild) {
-    if (platform && guilds.length > 0) {
-      guild = guilds.find((guild) => platform.isAdmin(guild));
-    }
-    if (!guild)
-      guild = {
-        id: "",
-        name: "",
-        icon: "",
-        owner: false,
-        permissions: 2147483647,
-        permissions_new: "4398046511103",
-      };
-  }
+  const adminGuilds = useMemo(
+    () => (platform ? guilds.filter((g) => platform.isAdmin(g)) : []),
+    [guilds, platform],
+  );
 
-  function endImgLoading(guildId: string) {
-    const guildElement = document.getElementById("guild_" + guildId);
-    guildElement?.classList.remove("loading");
-  }
+  const adminGuildIdsKey = useMemo(
+    () => adminGuilds.map((g) => g.id).join(","),
+    [adminGuilds],
+  );
+
+  const sortedAdminGuilds = useMemo(() => {
+    if (Object.keys(botPresenceByGuild).length === 0) return adminGuilds;
+    return [...adminGuilds].sort((a, b) => {
+      const aHasBot = botPresenceByGuild[a.id] ? 1 : 0;
+      const bHasBot = botPresenceByGuild[b.id] ? 1 : 0;
+      return bHasBot - aHasBot;
+    });
+  }, [adminGuilds, botPresenceByGuild]);
+
+  const selectedGuild = adminGuilds.find((guild) => guild.id === guildId);
 
   useEffect(() => {
     if (!router.isReady || !linkId) return;
@@ -448,20 +444,37 @@ export default function JoinGroup({
   }, [router.isReady, checkoutResult]);
 
   useEffect(() => {
-    if (!platform) return;
-    const token = getPlatformToken(platform);
-    if (!token) {
-      setLoggedIn(false);
-      setLoadingGuilds(false);
-      setGuilds([]);
-      setUser(null);
-      return;
-    }
-    setLoggedIn(true);
-    setLoadingGuilds(true);
-    loadPage(platform, token);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [platformSlug]);
+    setBotPresenceByGuild({});
+    if (!platform || !loggedIn || !adminGuildIdsKey) return;
+
+    const controller = new AbortController();
+    const guildIds = adminGuildIdsKey.split(",");
+
+    platformApi<{ result?: boolean; servers?: GuildData[] }>(
+      "get_servers_data_batch",
+      { guildIds },
+      { platform, signal: controller.signal },
+    )
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        if (res.result && res.servers) {
+          const presence: Record<string, boolean> = {};
+          for (const server of res.servers) {
+            if (typeof server.guildId === "string") {
+              presence[server.guildId] = Boolean(server.bot);
+            }
+          }
+          setBotPresenceByGuild(presence);
+        }
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) {
+          console.error("Error fetching batch server data:", error);
+        }
+      });
+
+    return () => controller.abort();
+  }, [adminGuildIdsKey, loggedIn, platform]);
 
   useEffect(() => {
     setChannels({});
@@ -469,6 +482,8 @@ export default function JoinGroup({
       setLoadingChannels(false);
       return;
     }
+
+    const controller = new AbortController();
     setLoadingChannels(true);
     fetch(`${config.apiV2}get_guild_channels`, {
       method: "POST",
@@ -476,62 +491,26 @@ export default function JoinGroup({
       headers: {
         "Content-Type": "application/json",
       },
+      signal: controller.signal,
     })
       .then((res) => res.json())
       .then((res: { result?: Channel[] }) => {
+        if (controller.signal.aborted) return;
         setChannels(res);
         setLoadingChannels(false);
       })
-      .catch(() => setLoadingChannels(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [platformSlug, guildId, loggedIn]);
+      .catch(() => {
+        if (!controller.signal.aborted) setLoadingChannels(false);
+      });
 
-  // Platforms send retry_after in seconds; setTimeout takes milliseconds.
-  function retryLoadPageAfter(
-    platform: PlatformConfig,
-    token: string,
-    retryAfterSeconds: number,
-  ) {
-    setTimeout(() => {
-      loadPage(platform, token);
-    }, retryAfterSeconds * 1000 + 50);
-  }
-
-  async function loadPage(platform: PlatformConfig, token: string) {
-    const userDatas = await fetchPlatformUser(platform, token);
-    const userRetryAfter = (userDatas as { retry_after?: number } | null)
-      ?.retry_after;
-    if (userRetryAfter) {
-      retryLoadPageAfter(platform, token, userRetryAfter);
-      return;
-    }
-    if (!userDatas || !userDatas.id) {
-      // Token is no longer valid — fall back to the login view.
-      setLoggedIn(false);
-      setLoadingGuilds(false);
-      setGuilds([]);
-      setUser(null);
-      return;
-    }
-    setUser(userDatas);
-    const guildsRes = (await fetchPlatformGuilds(platform, token)) as
-      | DiscordGuild[]
-      | { retry_after?: number };
-    if (!Array.isArray(guildsRes) && guildsRes.retry_after) {
-      retryLoadPageAfter(platform, token, guildsRes.retry_after);
-      return;
-    }
-    if (Array.isArray(guildsRes) && guildsRes.length > 0)
-      setGuilds(guildsRes);
-    setLoadingGuilds(false);
-  }
+    return () => controller.abort();
+  }, [platform, guildId, loggedIn]);
 
   function handlePlatformChange(slug: string) {
     if (slug === platformSlug) return;
     setPlatformSlug(slug);
     setChannels({});
-    setGuilds([]);
-    setUser(null);
+    setBotPresenceByGuild({});
     if (guildId) router.replace(`/join/${linkId}`);
   }
 
@@ -553,10 +532,9 @@ export default function JoinGroup({
 
   // UserMenu has already cleared the token, so fall back to the login view.
   function handleLogout() {
-    setLoggedIn(false);
-    setUser(null);
-    setGuilds([]);
     setChannels({});
+    setBotPresenceByGuild({});
+    reloadAuth();
     if (guildId) router.replace(`/join/${linkId}`);
   }
 
@@ -622,14 +600,6 @@ export default function JoinGroup({
       )
       .catch(() => popup(t("join.errorTitle"), t("join.errorGeneric"), "error"))
       .finally(() => setJoiningChannelId(null));
-  }
-
-  let adminGuildNumber = 0;
-  if (platform) {
-    for (let index = 0; index < guilds.length; index++) {
-      const guild = guilds[index];
-      if (platform.isAdmin(guild)) adminGuildNumber++;
-    }
   }
 
   const isGroupOwner =
@@ -711,7 +681,8 @@ export default function JoinGroup({
         )}
       </Head>
       <div className={dashboardStyles.background} />
-      <div className={styles.page}>
+      <div className={styles.viewport}>
+        <div className={styles.page}>
         <a href="/" target="_blank" rel="noreferrer">
           <button className={styles.helpButton}>
             {t("join.helpButton")}
@@ -775,6 +746,7 @@ export default function JoinGroup({
                   </div>
                 </div>
                 <SearchableList
+                  key={`channels-${guildId}`}
                   items={channels.result ?? []}
                   getKey={(channel) => channel.id}
                   getLabel={(channel) => channel.name}
@@ -786,112 +758,95 @@ export default function JoinGroup({
                   searchPlaceholder={t("join.searchChannels")}
                   emptyText={t("join.noChannelAvailable")}
                   noResultsText={t("join.noChannelMatches")}
+                  clearSearchLabel={t("join.clearSearch")}
                   autoFocus
                 />
               </div>
             </div>
           ) : (
-            <button
-              onClick={() =>
-                popup(
-                  t("join.inviteBotTitle"),
-                  t("join.inviteBotSubtitle"),
-                  "warning",
-                  {
-                    content: (
-                      <p className="content">
-                        {t("join.inviteBotLine1")}
-                        <br></br>
-                        {t("join.inviteBotLine2")}
-                      </p>
-                    ),
-                    icon: meteor.src
-                      ? {
-                          src: meteor.src,
-                          height: meteor.height,
-                          width: meteor.width,
-                        }
-                      : undefined,
-                    action: function () {
-                      const inviteUrl = platform.getInviteUrl(guildId);
-                      if (inviteUrl) window.open(inviteUrl);
-                    },
-                  },
-                )
-              }
-              className={styles.addOraxButton}
-            >
-              {t("join.addBotButton")}
-            </button>
-          )
-        ) : guilds.length && group.hasOwnProperty("error") ? (
-          <h1 className={styles.title}>{t("join.expiredTitle")}</h1>
-        ) : (
-          <div className={styles.selectGuildContainer}>
-            <h1 className={styles.title}>
-              {t("join.invitedTitle", {
-                name: group.name ? (group.name as string) : "...",
-              })}
-            </h1>
-            <h2 className={styles.subtitle}>
-              {t("join.selectServerSubtitle")}
-            </h2>
-            <div
-              style={{ maxWidth: adminGuildNumber > 9 ? "1000px" : "500px" }}
-              className={styles.guilds}
-            >
-              {loadingGuilds ? (
-                <div className={styles.loadingContainer}>
-                  <div className="spinner" aria-hidden="true" />
-                  <p className={styles.loadingText}>
-                    {t("join.loadingServers")}
-                  </p>
-                </div>
-              ) : adminGuildNumber > 0 ? (
-                guilds.map((g) =>
-                  platform.isAdmin(g) ? (
-                    <Link
-                      key={"nav_guild_" + g.id}
-                      href={`./${linkId}?guild=${g.id}`}
-                    >
-                      <div
-                        id={"guild_" + g.id}
-                        className={[
-                          styles.navGuild,
-                          !document.getElementById("guild_" + g.id) &&
-                            "loading",
-                          guild!.id === g.id ? styles.selected : null,
-                        ].join(" ")}
-                      >
-                        <GuildIcon
-                          className={styles.guildIcon}
-                          iconUrl={platform.getGuildIconUrl(g)}
-                          name={g.name}
-                          onLoad={() => endImgLoading(g.id)}
-                        />
-                        <p>
-                          {g.name.length > 10
-                            ? g.name.substring(0, 10) + "..."
-                            : g.name}
-                        </p>
-                      </div>
-                    </Link>
-                  ) : null,
-                )
-              ) : (
-                [...Array(3)].map((o, index) => (
-                  <div key={"nav_guild_" + index} className={styles.navGuild}>
-                    <div
-                      className={[styles.guildIcon, styles.placeHolder].join(
-                        " ",
-                      )}
+            <div className={styles.channelStep}>
+              <div className={styles.inviteBotCard}>
+                <BackLink
+                  label={t("join.changeServer")}
+                  onClick={() => router.push(`/join/${linkId}`)}
+                />
+                {selectedGuild && (
+                  <div className={styles.channelHeader}>
+                    <GuildIcon
+                      className={styles.channelHeaderIcon}
+                      iconUrl={platform.getGuildIconUrl(selectedGuild)}
+                      name={selectedGuild.name}
                     />
+                    <div>
+                      <h2>{selectedGuild.name}</h2>
+                      <p>{t("join.addBotButton")}</p>
+                    </div>
                   </div>
-                ))
-              )}
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const inviteUrl = platform.getInviteUrl(guildId);
+                    if (inviteUrl) {
+                      window.open(inviteUrl, "_blank", "noopener,noreferrer");
+                    }
+                  }}
+                  className={styles.addOraxButton}
+                >
+                  {t("join.addBotButton")}
+                </button>
+              </div>
+            </div>
+          )
+        ) : group.hasOwnProperty("error") ? (
+          <div className={styles.loginContainer}>
+            <h1 className={styles.title}>{t("join.expiredTitle")}</h1>
+          </div>
+        ) : (
+          <div className={styles.channelStep}>
+            <div className={styles.channelContent}>
+              <div className={styles.serverHeader}>
+                <h1 className={styles.serverTitle}>
+                  {t("join.invitedTitle", {
+                    name: group.name ? (group.name as string) : "...",
+                  })}
+                </h1>
+                <p className={styles.subtitle}>
+                  {t("join.selectServerSubtitle")}
+                </p>
+              </div>
+              <SearchableList
+                key={`servers-${platform.slug}`}
+                items={sortedAdminGuilds}
+                getKey={(g) => g.id}
+                getLabel={(g) => g.name}
+                renderIcon={(g) => (
+                  <GuildIcon
+                    className={styles.serverListIcon}
+                    iconUrl={platform.getGuildIconUrl(g)}
+                    name={g.name}
+                  />
+                )}
+                renderBadge={(g) =>
+                  botPresenceByGuild[g.id] ? (
+                    <span className={styles.botBadge}>
+                      {t("join.botInstalledBadge")}
+                    </span>
+                  ) : null
+                }
+                onSelect={(g) => router.push(`/join/${linkId}?guild=${g.id}`)}
+                loading={loadingGuilds}
+                loadingText={t("join.loadingServers")}
+                searchPlaceholder={t("join.searchServers")}
+                emptyText={t("join.noServerAvailable")}
+                noResultsText={t("join.noServerMatches")}
+                clearSearchLabel={t("join.clearSearch")}
+                autoFocus
+              />
             </div>
           </div>
         )}
+        </div>
       </div>
       {showChannelLimitModal && channelLimitData && platform && (
         <OraxPlusPaywallModal

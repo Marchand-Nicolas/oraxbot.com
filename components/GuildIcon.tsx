@@ -49,6 +49,8 @@ export default function GuildIcon({
         src={iconUrl}
         alt={alt ?? name}
         className={className}
+        loading="lazy"
+        decoding="async"
         onLoad={onLoad}
         onError={() => setFailed(true)}
       />

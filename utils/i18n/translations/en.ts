@@ -30,9 +30,6 @@ const en = {
     createGroup: "Create an interserver group",
     exploreGroups: "Explore groups",
     inviteBot: "Invite the bot",
-    inviteBotWarningTitle: "Warning",
-    inviteBotWarningBody:
-      "It is necessary for Orax to access the content of the messages in order to synchronize them between channels. By inviting Orax, it will be able to read all the messages of your server.\nFor security and privacy reasons, we suggest you to give it the permission to read the messages only in the channels it is used in.",
     switchPlatform: "Switch platform",
     logout: "Log out",
     user: "User",
@@ -807,16 +804,16 @@ const en = {
     searchChannels: "Search channels…",
     noChannelAvailable: "No channel available on this server.",
     noChannelMatches: "No channel matches your search.",
-    inviteBotTitle: "Invite the bot",
-    inviteBotSubtitle: "Warning",
-    inviteBotLine1:
-      "It is necessary for Orax to access the content of the messages in order to synchronize them between channels. By inviting Orax, it will be able to read all the messages of your server.",
-    inviteBotLine2:
-      "For security and privacy reasons, we suggest you give it permission to read messages only in the channels it is used in.",
     addBotButton: "You must add Orax to your server to continue",
     expiredTitle: "The invitation link has expired",
     selectServerSubtitle: "Select a server to join the group.",
     loadingServers: "Loading your servers…",
+    searchServers: "Search servers…",
+    noServerAvailable:
+      "No server where you have administrator permissions was found.",
+    noServerMatches: "No server matches your search.",
+    clearSearch: "Clear search",
+    botInstalledBadge: "Orax added",
     channelLimitTitle: "Channel limit reached",
     channelLimitDescription:
       "This group already has {current}/{limit} linked channels. Choose an option below to continue.",

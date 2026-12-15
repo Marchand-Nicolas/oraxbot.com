@@ -25,9 +25,6 @@ const fr: Translation = {
     createGroup: "Créer un groupe interserveur",
     exploreGroups: "Explorer les groupes",
     inviteBot: "Inviter le bot",
-    inviteBotWarningTitle: "Avertissement",
-    inviteBotWarningBody:
-      "Il est nécessaire qu'Orax accède au contenu des messages afin de les synchroniser entre les canaux. En invitant Orax, il pourra lire tous les messages de votre serveur.\nPour des raisons de sécurité et de confidentialité, nous vous suggérons de lui donner la permission de lire les messages uniquement dans les canaux où il est utilisé.",
     switchPlatform: "Changer de plateforme",
     logout: "Se déconnecter",
     user: "Utilisateur",
@@ -838,16 +835,16 @@ const fr: Translation = {
     searchChannels: "Rechercher des salons…",
     noChannelAvailable: "Aucun salon disponible sur ce serveur.",
     noChannelMatches: "Aucun salon ne correspond à votre recherche.",
-    inviteBotTitle: "Inviter le bot",
-    inviteBotSubtitle: "Attention",
-    inviteBotLine1:
-      "Orax doit accéder au contenu des messages pour les synchroniser entre les salons. En invitant Orax, il pourra lire tous les messages de votre serveur.",
-    inviteBotLine2:
-      "Pour des raisons de sécurité et de confidentialité, nous vous conseillons de lui donner la permission de lire les messages uniquement dans les salons où il est utilisé.",
     addBotButton: "Vous devez ajouter Orax à votre serveur pour continuer",
     expiredTitle: "Le lien d'invitation a expiré",
     selectServerSubtitle: "Sélectionnez un serveur pour rejoindre le groupe.",
     loadingServers: "Chargement de vos serveurs…",
+    searchServers: "Rechercher un serveur…",
+    noServerAvailable:
+      "Aucun serveur où vous avez les permissions administrateur n'a été trouvé.",
+    noServerMatches: "Aucun serveur ne correspond à votre recherche.",
+    clearSearch: "Effacer la recherche",
+    botInstalledBadge: "Orax ajouté",
     channelLimitTitle: "Limite de salons atteinte",
     channelLimitDescription:
       "Ce groupe a déjà {current}/{limit} salons liés. Choisissez une option ci-dessous pour continuer.",

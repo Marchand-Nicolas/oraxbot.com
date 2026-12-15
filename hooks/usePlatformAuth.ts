@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PlatformConfig } from "../utils/platforms/types";
 import type { DiscordUser, Guild } from "../types";
-import { getCookie } from "../utils/cookies";
 import { getStorage, removeStorage } from "../utils/storage";
 import { notify } from "../components/ui/NotificationSystem";
 import {
   cachePlatformSession,
+  clearPlatformToken,
   exchangeOauthCode,
   fetchPlatformGuilds,
   fetchPlatformUser,
   filterAdminGuilds,
+  getPlatformToken,
   persistPlatformToken,
   setActivePlatformSession,
 } from "../utils/platforms/oauth";
@@ -19,6 +20,17 @@ export interface PlatformAuthState {
   user: DiscordUser | undefined;
   guilds: Guild[];
   loading: boolean;
+  loggedIn: boolean;
+}
+
+export interface UsePlatformAuthOptions {
+  /**
+   * When true (default, dashboard behavior), missing tokens redirect to OAuth
+   * and 401 responses reload the page. When false (e.g. `/join/[linkId]`),
+   * unauthenticated sessions expose `loggedIn: false` so the page can render
+   * its own login prompt.
+   */
+  redirectOnUnauthenticated?: boolean;
 }
 
 export interface UsePlatformAuthResult extends PlatformAuthState {
@@ -30,55 +42,57 @@ export interface UsePlatformAuthResult extends PlatformAuthState {
 }
 
 /**
- * Drives the OAuth flow for a platform dashboard page:
- *  - On mount, restores cached profile data so the UI can paint instantly.
- *  - If a `?code=` param is present, exchanges it for a token via the bot
- *    API and persists it in the platform cookie.
- *  - Loads the user profile + admin guilds from the platform's REST API.
- *  - Handles the `?state=` redirect target after a successful login.
+ * Drives the OAuth flow for a platform page:
+ *  - On mount, restores cached profile + admin guilds so the UI paints instantly.
+ *  - If a `?code=` param is present (when redirecting is enabled), exchanges it
+ *    for a token via the bot API and persists it in the platform cookie.
+ *  - Loads the user profile + admin guilds in parallel from the platform's REST API.
+ *  - Handles rate-limit retries (`retry_after`) and expired tokens (`401`).
  *
  * Returning the raw platform user/guild payloads lets each caller decide
  * how to render them.
  */
-export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult {
+export function usePlatformAuth(
+  platform: PlatformConfig | undefined,
+  options: UsePlatformAuthOptions = {},
+): UsePlatformAuthResult {
+  const { redirectOnUnauthenticated = true } = options;
   const [state, setState] = useState<PlatformAuthState>({
     user: undefined,
     guilds: [],
-    loading: true,
+    loading: Boolean(platform),
+    loggedIn: false,
   });
   const [reloadCounter, setReloadCounter] = useState(0);
 
   useEffect(() => {
+    if (!platform) {
+      setState({
+        user: undefined,
+        guilds: [],
+        loading: false,
+        loggedIn: false,
+      });
+      return;
+    }
+
+    const activePlatform = platform;
     let cancelled = false;
     let retryTimeoutId: number | undefined;
 
-    const cachedUserRaw = getStorage(platform.cachedUserStorageKey);
-    const cachedGuildsRaw = getStorage(platform.cachedGuildsStorageKey);
-    if (cachedUserRaw && cachedGuildsRaw) {
-      try {
-        const cachedUser = JSON.parse(cachedUserRaw) as DiscordUser;
-        const cachedGuilds = JSON.parse(cachedGuildsRaw) as Guild[];
-        if (!cancelled) {
-          setState({
-            user: cachedUser,
-            guilds: cachedGuilds,
-            loading: false,
-          });
-        }
-      } catch (error) {
-        console.error(`Error parsing cached data for ${platform.slug}:`, error);
-        removeStorage(platform.cachedUserStorageKey);
-        removeStorage(platform.cachedGuildsStorageKey);
-      }
-    }
-
     const params = new URLSearchParams(window.location.search);
-    const code = params.get("code");
+    const code = redirectOnUnauthenticated ? params.get("code") : null;
     const stateTarget = params.get("state");
-    const existingToken = getCookie(platform.cookieName);
+    const existingToken = getPlatformToken(activePlatform);
 
     if (code) {
-      exchangeOauthCode(platform, code)
+      setState({
+        user: undefined,
+        guilds: [],
+        loading: true,
+        loggedIn: false,
+      });
+      exchangeOauthCode(activePlatform, code)
         .then((response) => {
           if (cancelled) return;
           if (!response.access_token || response.access_token === "undefined") {
@@ -87,7 +101,7 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
               t("notifications.loginFailedDesc"),
             );
             setTimeout(() => {
-              window.location.href = `/dashboard/${platform.slug}`;
+              window.location.href = `/dashboard/${activePlatform.slug}`;
             }, 2000);
             return;
           }
@@ -95,7 +109,7 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
           const expiresIn =
             typeof response.expires_in === "number" ? response.expires_in : 0;
           persistPlatformToken(
-            platform,
+            activePlatform,
             response.access_token,
             Math.max(expiresIn - 1000, 60),
           );
@@ -114,13 +128,25 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
             t("notifications.loginFailedRetry"),
           );
           setTimeout(() => {
-            window.location.href = `/dashboard/${platform.slug}`;
+            window.location.href = `/dashboard/${activePlatform.slug}`;
           }, 3000);
         });
-      return;
+      return () => {
+        cancelled = true;
+      };
     }
 
-    if (!existingToken || existingToken === "undefined") {
+    if (!existingToken) {
+      if (!redirectOnUnauthenticated) {
+        setState({
+          user: undefined,
+          guilds: [],
+          loading: false,
+          loggedIn: false,
+        });
+        return;
+      }
+
       // No session: bounce to the platform's OAuth authorize URL. We embed
       // the destination in `state` so /dashboard (the redirect_uri) knows
       // which platform to exchange the code with and where to send the
@@ -129,22 +155,57 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
       currentUrl.searchParams.delete("code");
       currentUrl.searchParams.delete("state");
       const currentTarget = `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`;
-      const target = currentTarget.startsWith(`/dashboard/${platform.slug}`)
+      const target = currentTarget.startsWith(`/dashboard/${activePlatform.slug}`)
         ? currentTarget
-        : `/dashboard/${platform.slug}`;
+        : `/dashboard/${activePlatform.slug}`;
       const stateParam = encodeURIComponent(target);
-      const sep = platform.authorizeUrl.includes("?") ? "&" : "?";
-      window.location.href = `${platform.authorizeUrl}${sep}state=${stateParam}`;
+      const sep = activePlatform.authorizeUrl.includes("?") ? "&" : "?";
+      window.location.href = `${activePlatform.authorizeUrl}${sep}state=${stateParam}`;
       return;
     }
 
-    setActivePlatformSession(platform, existingToken);
+    let restoredFromCache = false;
+    const cachedUserRaw = getStorage(activePlatform.cachedUserStorageKey);
+    const cachedGuildsRaw = getStorage(activePlatform.cachedGuildsStorageKey);
+    if (cachedUserRaw && cachedGuildsRaw) {
+      try {
+        const cachedUser = JSON.parse(cachedUserRaw) as DiscordUser;
+        const cachedGuilds = JSON.parse(cachedGuildsRaw) as Guild[];
+        if (cachedUser?.id && Array.isArray(cachedGuilds) && !cancelled) {
+          restoredFromCache = true;
+          setState({
+            user: cachedUser,
+            guilds: cachedGuilds,
+            loading: false,
+            loggedIn: true,
+          });
+        }
+      } catch (error) {
+        console.error(
+          `Error parsing cached data for ${activePlatform.slug}:`,
+          error,
+        );
+        removeStorage(activePlatform.cachedUserStorageKey);
+        removeStorage(activePlatform.cachedGuildsStorageKey);
+      }
+    }
+
+    if (!restoredFromCache) {
+      setState({
+        user: undefined,
+        guilds: [],
+        loading: true,
+        loggedIn: true,
+      });
+    }
+
+    setActivePlatformSession(activePlatform, existingToken);
     loadUserData(existingToken);
 
     async function loadUserData(token: string) {
       const [userResult, guildsResult] = await Promise.allSettled([
-        fetchPlatformUser(platform, token),
-        fetchPlatformGuilds(platform, token),
+        fetchPlatformUser(activePlatform, token),
+        fetchPlatformGuilds(activePlatform, token),
       ]);
       if (cancelled) return;
 
@@ -157,9 +218,28 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
         (payload as { message?: string } | undefined)?.message ===
         "401: Unauthorized";
 
-      if (isUnauthorized(userPayload) || isUnauthorized(guildsPayload)) {
-        persistPlatformToken(platform, "", 0);
-        window.location.reload();
+      if (
+        isUnauthorized(userPayload) ||
+        isUnauthorized(guildsPayload) ||
+        (!redirectOnUnauthenticated &&
+          userResult.status === "fulfilled" &&
+          !(userPayload as { retry_after?: number } | undefined)?.retry_after &&
+          !userPayload?.id)
+      ) {
+        removeStorage(activePlatform.cachedUserStorageKey);
+        removeStorage(activePlatform.cachedGuildsStorageKey);
+        if (redirectOnUnauthenticated) {
+          persistPlatformToken(activePlatform, "", 0);
+          window.location.reload();
+        } else {
+          clearPlatformToken(activePlatform);
+          setState({
+            user: undefined,
+            guilds: [],
+            loading: false,
+            loggedIn: false,
+          });
+        }
         return;
       }
 
@@ -171,7 +251,7 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
 
       if (userRetryAfter || guildsRetryAfter) {
         if (userPayload && !userRetryAfter) {
-          setState((prev) => ({ ...prev, user: userPayload }));
+          setState((prev) => ({ ...prev, user: userPayload, loggedIn: true }));
         }
         const retryAfter = Math.max(userRetryAfter ?? 0, guildsRetryAfter ?? 0, 1);
         retryTimeoutId = window.setTimeout(
@@ -184,7 +264,9 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
       if (userResult.status === "rejected" || !userPayload) {
         notify.error(
           t("notifications.dataLoadFailedTitle"),
-          t("notifications.dataLoadFailedProfile", { platform: platform.label }),
+          t("notifications.dataLoadFailedProfile", {
+            platform: activePlatform.label,
+          }),
         );
         setState((prev) => ({ ...prev, loading: false }));
         return;
@@ -193,18 +275,35 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
       if (guildsResult.status === "rejected") {
         notify.error(
           t("notifications.dataLoadFailedTitle"),
-          t("notifications.dataLoadFailedGuilds", { platform: platform.label }),
+          t("notifications.dataLoadFailedGuilds", {
+            platform: activePlatform.label,
+          }),
         );
-        setState((prev) => ({ ...prev, user: userPayload, loading: false }));
+        setState((prev) => ({
+          ...prev,
+          user: userPayload,
+          loading: false,
+          loggedIn: true,
+        }));
         return;
       }
 
       if (Array.isArray(guildsPayload)) {
-        const adminGuilds = filterAdminGuilds(platform, guildsPayload);
-        cachePlatformSession(platform, userPayload, adminGuilds);
-        setState({ user: userPayload, guilds: adminGuilds, loading: false });
+        const adminGuilds = filterAdminGuilds(activePlatform, guildsPayload);
+        cachePlatformSession(activePlatform, userPayload, adminGuilds);
+        setState({
+          user: userPayload,
+          guilds: adminGuilds,
+          loading: false,
+          loggedIn: true,
+        });
       } else {
-        setState({ user: userPayload, guilds: [], loading: false });
+        setState({
+          user: userPayload,
+          guilds: [],
+          loading: false,
+          loggedIn: true,
+        });
       }
     }
 
@@ -214,9 +313,9 @@ export function usePlatformAuth(platform: PlatformConfig): UsePlatformAuthResult
         window.clearTimeout(retryTimeoutId);
       }
     };
-  }, [platform, reloadCounter]);
+  }, [platform, redirectOnUnauthenticated, reloadCounter]);
 
-  const reload = () => setReloadCounter((c) => c + 1);
+  const reload = useCallback(() => setReloadCounter((c) => c + 1), []);
 
   return { ...state, reload };
 }

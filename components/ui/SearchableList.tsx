@@ -14,6 +14,7 @@ interface SearchableListProps<T> {
   getLabel: (item: T) => string;
   onSelect: (item: T) => void;
   renderIcon?: (item: T) => ReactNode;
+  renderBadge?: (item: T) => ReactNode;
   searchPlaceholder: string;
   /** Shown when `items` is empty. */
   emptyText: string;
@@ -79,6 +80,7 @@ export default function SearchableList<T>({
   getLabel,
   onSelect,
   renderIcon,
+  renderBadge,
   searchPlaceholder,
   emptyText,
   noResultsText,
@@ -233,6 +235,7 @@ export default function SearchableList<T>({
                   <span className={styles.label}>
                     {highlight(label, foldedQuery)}
                   </span>
+                  {renderBadge && renderBadge(item)}
                   {isPending ? (
                     <span className={styles.spinner} aria-hidden="true" />
                   ) : (

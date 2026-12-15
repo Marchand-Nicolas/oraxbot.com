@@ -10,8 +10,6 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { renderWithRoot } from "../../../utils/reactRoot";
-import popup from "../../../utils/popup";
-import meteor from "../../../public/icons/meteor.svg";
 import CreateGroupMenu from "../../../components/dashboard/CreateGroupMenu";
 import Settings from "../../../components/dashboard/Settings";
 import UserMenu from "../../../components/dashboard/UserMenu";
@@ -38,11 +36,7 @@ import {
 import { getPlatform, type PlatformConfig } from "../../../utils/platforms";
 import { platformApi } from "../../../utils/platformApi";
 import { usePlatformAuth } from "../../../hooks/usePlatformAuth";
-import {
-  setGlobalLanguage,
-  getVoteLabel,
-  t as tt,
-} from "../../../utils/i18n";
+import { setGlobalLanguage, getVoteLabel, t as tt } from "../../../utils/i18n";
 import {
   LanguageProvider,
   useBrowserLanguage,
@@ -646,7 +640,10 @@ function Dashboard({
                   ? tt("oraxPlus.bannerCtaLabel")
                   : tt("oraxPlus.bannerCtaLifetimeLabel")}
               </span>
-              <span className={styles.supportTriggerDivider} aria-hidden="true" />
+              <span
+                className={styles.supportTriggerDivider}
+                aria-hidden="true"
+              />
               <span className={styles.supportTriggerPrice}>
                 {tt("oraxPlus.bannerFromPrice", {
                   price: showMonthlyButton ? pricing.monthly : pricing.lifetime,
@@ -844,18 +841,9 @@ function Dashboard({
             <button
               onClick={() => {
                 const inviteUrl = platform.getInviteUrl(guild.id);
-                if (!inviteUrl) return;
-                popup(
-                  tt("nav.inviteBotWarningTitle"),
-                  tt("nav.inviteBotWarningBody"),
-                  "warning",
-                  {
-                    icon: meteor,
-                    action: function () {
-                      window.open(inviteUrl);
-                    },
-                  },
-                );
+                if (inviteUrl) {
+                  window.open(inviteUrl, "_blank", "noopener,noreferrer");
+                }
               }}
               className={styles.button}
             >
