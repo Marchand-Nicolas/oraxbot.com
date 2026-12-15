@@ -159,8 +159,10 @@ const ModerationTab = ({
           description={
             <p>
               {voteProvider
-                ? t("oraxPlus.requiredDesc", { vote: voteLabelText })
-                : t("oraxPlus.requiredDescNoVote").trim()}
+                ? t("oraxPlus.imageModerationRequiredDesc", {
+                    vote: voteLabelText,
+                  })
+                : t("oraxPlus.imageModerationRequiredDescNoVote").trim()}
             </p>
           }
           origin="image_moderation"

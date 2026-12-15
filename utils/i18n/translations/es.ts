@@ -43,13 +43,13 @@ const es: Translation = {
     supportTitle: "Apoyar a Orax y desbloquear Orax Plus",
     supporterTitle: "¡Gracias por apoyar a Orax!",
     activeDesc:
-      "Este servidor tiene los límites ampliados de Orax Plus, traducción automática, el comando /resync y entrega prioritaria de mensajes.",
+      "Este servidor tiene los límites ampliados de Orax Plus, traducción automática, moderación de imágenes, el comando /resync y entrega prioritaria de mensajes.",
     supporterActiveDesc:
-      "Tu apoyo mantiene a Orax independiente y funcionando. Este servidor cuenta con límites ampliados, traducción automática, /resync y entrega prioritaria.",
+      "Tu apoyo mantiene a Orax independiente y funcionando. Este servidor cuenta con límites ampliados, traducción automática, moderación de imágenes, /resync y entrega prioritaria.",
     freeDescSupport:
       "Desarrollo Orax de forma independiente desde hace más de 5 años, sin anuncios ni venta de datos. Elijas la cantidad que elijas, desbloqueas todas las ventajas de Orax Plus.",
     bannerFreeSubtitle:
-      "Desarrollado por un dev independiente desde hace más de 5 años · Desbloquea 100 grupos, 50 canales, traducción auto y /resync.",
+      "Desarrollado por un dev independiente desde hace más de 5 años · Desbloquea 100 grupos, 50 canales, traducción auto, moderación de imágenes y /resync.",
     bannerCtaLabel: "Apoyar a Orax",
     bannerCtaLifetimeLabel: "Pasar a de por vida",
     bannerFromPrice: "desde {price}",
@@ -60,11 +60,12 @@ const es: Translation = {
     compareGroups: "Grupos por servidor",
     compareChannels: "Canales por grupo",
     compareTranslateResync: "Traducción auto y /resync",
+    compareImageModeration: "Moderación de imágenes",
     comparePriority: "Entrega prioritaria",
     freeDescVote:
-      "Vota gratis en {provider}, suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, /resync y entrega prioritaria de mensajes.",
+      "Vota gratis en {provider}, suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, moderación de imágenes, /resync y entrega prioritaria de mensajes.",
     freeDescNoVote:
-      "Suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, /resync y entrega prioritaria de mensajes.",
+      "Suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, moderación de imágenes, /resync y entrega prioritaria de mensajes.",
     learnMore: "Saber más",
     voteExpiresIn: "Expira en {time}, vuelve a votar para extender tu plan.",
     battleRewardExpiresIn:
@@ -114,6 +115,10 @@ const es: Translation = {
       "La traducción automática es una función de Orax Plus. {vote} o suscríbete a Orax Plus para activar la traducción automática de este grupo.",
     requiredDescNoVote:
       " Suscríbete a Orax Plus para activar la traducción automática de este grupo.",
+    imageModerationRequiredDesc:
+      "La moderación de imágenes es una función de Orax Plus. {vote} o suscríbete a Orax Plus para activar la moderación de imágenes de este grupo.",
+    imageModerationRequiredDescNoVote:
+      " Suscríbete a Orax Plus para activar la moderación de imágenes de este grupo.",
     voteNotDetectedTitle: "Voto aún no detectado",
     voteNotDetectedDesc:
       "Top.gg puede seguir procesando tu voto. Si Orax Plus no aparece en un minuto, recarga la página.",
@@ -302,7 +307,7 @@ const es: Translation = {
     translation: "Traducción",
     translationDesc:
       "Traducir automáticamente los mensajes sincronizados. El idioma de destino se puede seleccionar en los ajustes de cada canal.",
-    imageModeration: "Moderación de imágenes (IA)",
+    imageModeration: "Moderación de imágenes",
     imageModerationDesc:
       "Analizar automáticamente las imágenes antes de reenviarlas y bloquear contenido NSFW, violencia gráfica o autolesiones.",
     moderationSecurity: "Moderación y seguridad",
@@ -617,6 +622,7 @@ const es: Translation = {
     tierPlusFeature4: "Comando /resync",
     tierPlusFeature5: "Entrega prioritaria de mensajes",
     tierPlusFeature6: "Soporte prioritario por correo",
+    tierPlusFeature7: "Moderación de imágenes (NSFW, violencia, autolesiones)",
     tierPlusCta: "Obtener Orax Plus",
     freeVoteNotePrefix: "u obténlo",
     freeVoteNoteStrong: "gratis",

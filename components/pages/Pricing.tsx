@@ -152,6 +152,10 @@ export default function Pricing({ lang, pricingRegion }: PricingProps) {
               </li>
               <li>
                 <span className={styles.check}>&#10003;</span>
+                {t("pricing.tierPlusFeature7")}
+              </li>
+              <li>
+                <span className={styles.check}>&#10003;</span>
                 {t("pricing.tierPlusFeature6")}
               </li>
             </ul>

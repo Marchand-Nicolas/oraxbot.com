@@ -255,6 +255,13 @@ export default function OraxPlusSupportModal({
                     </td>
                   </tr>
                   <tr>
+                    <td>{t("oraxPlus.compareImageModeration")}</td>
+                    <td>—</td>
+                    <td className={styles.plusCell}>
+                      <CheckIcon />
+                    </td>
+                  </tr>
+                  <tr>
                     <td>{t("oraxPlus.comparePriority")}</td>
                     <td>—</td>
                     <td className={styles.plusCell}>

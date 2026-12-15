@@ -48,13 +48,13 @@ const en = {
     supportTitle: "Support Orax & unlock Orax Plus",
     supporterTitle: "Thank you for supporting Orax!",
     activeDesc:
-      "This server has the extended Orax Plus limits, auto-translate, the /resync command, and priority message delivery.",
+      "This server has the extended Orax Plus limits, auto-translate, image moderation, the /resync command, and priority message delivery.",
     supporterActiveDesc:
-      "Your support keeps Orax independent and running smoothly. This server has extended limits, auto-translate, /resync, and priority message delivery.",
+      "Your support keeps Orax independent and running smoothly. This server has extended limits, auto-translate, image moderation, /resync, and priority message delivery.",
     freeDescSupport:
       "I've been building Orax independently for over 5 years, with no ads or data selling. Whatever amount you choose, you unlock every Orax Plus perk.",
     bannerFreeSubtitle:
-      "Built by an indie dev for over 5 years · Unlock 100 groups, 50 channels, auto-translate & /resync.",
+      "Built by an indie dev for over 5 years · Unlock 100 groups, 50 channels, auto-translate, image moderation & /resync.",
     bannerCtaLabel: "Support Orax",
     bannerCtaLifetimeLabel: "Switch to Lifetime",
     bannerFromPrice: "from {price}",
@@ -65,11 +65,12 @@ const en = {
     compareGroups: "Groups per server",
     compareChannels: "Channels per group",
     compareTranslateResync: "Auto-translate & /resync",
+    compareImageModeration: "Image moderation",
     comparePriority: "Priority delivery",
     freeDescVote:
-      "Vote for free on {provider}, subscribe monthly, or buy lifetime to unlock higher limits, auto-translate, /resync, and priority message delivery.",
+      "Vote for free on {provider}, subscribe monthly, or buy lifetime to unlock higher limits, auto-translate, image moderation, /resync, and priority message delivery.",
     freeDescNoVote:
-      "Subscribe monthly or buy lifetime to unlock higher limits, auto-translate, /resync, and priority message delivery.",
+      "Subscribe monthly or buy lifetime to unlock higher limits, auto-translate, image moderation, /resync, and priority message delivery.",
     learnMore: "Learn more",
     voteExpiresIn:
       "Expires in {time}, vote again to extend your plan.",
@@ -120,6 +121,10 @@ const en = {
       "Auto translation is an Orax Plus feature. {vote} or subscribe to Orax Plus to enable automatic translation for this group.",
     requiredDescNoVote:
       " Subscribe to Orax Plus to enable automatic translation for this group.",
+    imageModerationRequiredDesc:
+      "Image moderation is an Orax Plus feature. {vote} or subscribe to Orax Plus to enable automatic image moderation for this group.",
+    imageModerationRequiredDescNoVote:
+      " Subscribe to Orax Plus to enable automatic image moderation for this group.",
     voteNotDetectedTitle: "Vote not detected yet",
     voteNotDetectedDesc:
       "Top.gg may still be processing your vote. If Orax Plus does not appear within a minute, reload the page.",
@@ -307,7 +312,7 @@ const en = {
     translation: "Translation",
     translationDesc:
       "Automatically translate synced messages. Target language can be selected in every channel's settings.",
-    imageModeration: "Image moderation (AI)",
+    imageModeration: "Image moderation",
     imageModerationDesc:
       "Automatically scan images before relaying and block NSFW, graphic violence, and self-harm content.",
     moderationSecurity: "Moderation & Security",
@@ -608,6 +613,7 @@ const en = {
     tierPlusFeature4: "/resync command",
     tierPlusFeature5: "Priority message delivery",
     tierPlusFeature6: "Priority email support",
+    tierPlusFeature7: "Image moderation (NSFW, violence, self-harm)",
     tierPlusCta: "Get Orax Plus",
     freeVoteNotePrefix: "or get it",
     freeVoteNoteStrong: "free",

@@ -43,13 +43,13 @@ const fr: Translation = {
     supportTitle: "Soutenir Orax & débloquer Orax Plus",
     supporterTitle: "Merci de soutenir Orax !",
     activeDesc:
-      "Ce serveur dispose des limites étendues d'Orax Plus, de la traduction automatique, de la commande /resync et de la livraison prioritaire des messages.",
+      "Ce serveur dispose des limites étendues d'Orax Plus, de la traduction automatique, de la modération d'images, de la commande /resync et de la livraison prioritaire des messages.",
     supporterActiveDesc:
-      "Ton soutien permet à Orax de rester indépendant et actif. Ce serveur dispose des limites étendues, de la traduction automatique, de /resync et de la livraison prioritaire.",
+      "Ton soutien permet à Orax de rester indépendant et actif. Ce serveur dispose des limites étendues, de la traduction automatique, de la modération d'images, de /resync et de la livraison prioritaire.",
     freeDescSupport:
       "Je développe Orax en indépendant depuis plus de 5 ans, sans pub ni revente de données. Quel que soit le montant, tu débloques tous les avantages Orax Plus.",
     bannerFreeSubtitle:
-      "Développé par un dev indépendant depuis plus de 5 ans · Débloque 100 groupes, 50 salons, la traduction auto & /resync.",
+      "Développé par un dev indépendant depuis plus de 5 ans · Débloque 100 groupes, 50 salons, la traduction auto, la modération d'images & /resync.",
     bannerCtaLabel: "Soutenir Orax",
     bannerCtaLifetimeLabel: "Passer à vie",
     bannerFromPrice: "dès {price}",
@@ -60,11 +60,12 @@ const fr: Translation = {
     compareGroups: "Groupes par serveur",
     compareChannels: "Salons par groupe",
     compareTranslateResync: "Traduction auto & /resync",
+    compareImageModeration: "Modération d'images",
     comparePriority: "Livraison prioritaire",
     freeDescVote:
-      "Votez gratuitement sur {provider}, abonnez-vous mensuellement ou achetez à vie pour débloquer des limites plus élevées, la traduction automatique, /resync et la livraison prioritaire des messages.",
+      "Votez gratuitement sur {provider}, abonnez-vous mensuellement ou achetez à vie pour débloquer des limites plus élevées, la traduction automatique, la modération d'images, /resync et la livraison prioritaire des messages.",
     freeDescNoVote:
-      "Abonnez-vous mensuellement ou achetez à vie pour débloquer des limites plus élevées, la traduction automatique, /resync et la livraison prioritaire des messages.",
+      "Abonnez-vous mensuellement ou achetez à vie pour débloquer des limites plus élevées, la traduction automatique, la modération d'images, /resync et la livraison prioritaire des messages.",
     learnMore: "En savoir plus",
     voteExpiresIn:
       "Expire dans {time}, votez à nouveau pour prolonger votre plan.",
@@ -115,6 +116,10 @@ const fr: Translation = {
       "La traduction automatique est une fonctionnalité Orax Plus. {vote} ou abonnez-vous à Orax Plus pour activer la traduction automatique de ce groupe.",
     requiredDescNoVote:
       " Abonnez-vous à Orax Plus pour activer la traduction automatique de ce groupe.",
+    imageModerationRequiredDesc:
+      "La modération d'images est une fonctionnalité Orax Plus. {vote} ou abonnez-vous à Orax Plus pour activer la modération d'images de ce groupe.",
+    imageModerationRequiredDescNoVote:
+      " Abonnez-vous à Orax Plus pour activer la modération d'images de ce groupe.",
     voteNotDetectedTitle: "Vote non détecté pour le moment",
     voteNotDetectedDesc:
       "Votre vote est peut-être encore en cours de traitement. Si Orax Plus n'apparaît pas d'ici une minute, rechargez la page.",
@@ -312,7 +317,7 @@ const fr: Translation = {
     translation: "Traduction",
     translationDesc:
       "Traduire automatiquement les messages synchronisés. La langue cible peut être sélectionnée dans les paramètres de chaque salon.",
-    imageModeration: "Modération d'images (IA)",
+    imageModeration: "Modération d'images",
     imageModerationDesc:
       "Analyser automatiquement les images avant relais et bloquer les contenus NSFW, violents/choquants ou d'automutilation.",
     moderationSecurity: "Modération et sécurité",
@@ -630,6 +635,7 @@ const fr: Translation = {
     tierPlusFeature4: "Commande /resync",
     tierPlusFeature5: "Livraison prioritaire des messages",
     tierPlusFeature6: "Support prioritaire par e-mail",
+    tierPlusFeature7: "Modération d'images (NSFW, violence, automutilation)",
     tierPlusCta: "Obtenir Orax Plus",
     freeVoteNotePrefix: "ou obtenez-le",
     freeVoteNoteStrong: "gratuitement",
