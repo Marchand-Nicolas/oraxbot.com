@@ -45,7 +45,12 @@ export function usePlatformApi() {
       return fetch(`${config.apiV2}${endpoint}`, {
         method,
         body: method === "GET" ? undefined : JSON.stringify(payload),
-        headers: { "Content-Type": "application/json" },
+        // Use a CORS-safelisted Content-Type so cross-origin POSTs skip the
+        // OPTIONS preflight round-trip; the bot API parses raw JSON bodies.
+        headers:
+          method === "GET"
+            ? undefined
+            : { "Content-Type": "text/plain;charset=UTF-8" },
       }).then((res) => res.json() as Promise<T>);
     },
     [platformSlug],
@@ -87,7 +92,12 @@ export function platformApi<T = unknown>(
   return fetch(url, {
     method,
     body: method === "GET" ? undefined : JSON.stringify(payload),
-    headers: { "Content-Type": "application/json" },
+    // Use a CORS-safelisted Content-Type so cross-origin POSTs skip the
+    // OPTIONS preflight round-trip; the bot API parses raw JSON bodies.
+    headers:
+      method === "GET"
+        ? undefined
+        : { "Content-Type": "text/plain;charset=UTF-8" },
     signal: options.signal,
   }).then((res) => res.json() as Promise<T>);
 }

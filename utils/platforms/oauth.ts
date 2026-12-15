@@ -80,7 +80,7 @@ export async function exchangeOauthCode(
       token: code,
       redirect_uri: redirectUri,
     }),
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
   });
   return (await res.json()) as TokenExchangeResponse;
 }
@@ -164,7 +164,7 @@ async function fetchPlatformResource(
         token,
         resource,
       }),
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
     });
     return res.json();
   }
