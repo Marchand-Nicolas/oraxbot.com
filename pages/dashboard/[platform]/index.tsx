@@ -597,33 +597,60 @@ function Dashboard({
 
   const hasPaidAction = Boolean(showMonthlyButton || showLifetimeButton);
 
+  const oraxPlusBannerWordRows = [
+    "Merci Thank you Gracias Danke Grazie Obrigado Arigato Kiitos Bedankt Merci Thank you Gracias Danke Grazie Obrigado",
+    "Dziękuję Teşekkürler Spasibo Shukran Xie Xie Tack Mahalo Efcharisto Dziękuję Teşekkürler Spasibo Shukran Xie Xie Tack",
+    "Gamsahamnida Cảm ơn Terima kasih Salamat Dhanyavaad Asante Děkuji Toda Gamsahamnida Cảm ơn Terima kasih Salamat Dhanyavaad",
+    "Köszönöm Mulțumesc Takk Khob khun Hvala Paldies Ačiū Diolch Köszönöm Mulțumesc Takk Khob khun Hvala Paldies Ačiū",
+  ];
+
   const oraxPlusPanel = (
     <section className={styles.oraxPlusBanner}>
-      <div className={styles.oraxPlusBannerText}>
-        <h2>
-          {isPaidSupporter
-            ? tt("oraxPlus.supporterTitle")
-            : tt("oraxPlus.supportTitle")}
-        </h2>
-        <p className={styles.oraxPlusBannerSubtitle}>
-          {isPaidSupporter
-            ? tt("oraxPlus.supporterActiveDesc")
-            : oraxPlus?.active
-              ? tt("oraxPlus.activeDesc")
-              : tt("oraxPlus.bannerFreeSubtitle")}
-        </p>
-        {votePlanExpiresIn && (
-          <p className={styles.planRenewalNote}>
-            {tt("oraxPlus.voteExpiresIn", { time: votePlanExpiresIn })}
+      <div className={styles.oraxPlusBannerWords} aria-hidden="true">
+        {oraxPlusBannerWordRows.map((row, index) => (
+          <span key={index} className={styles.oraxPlusBannerWordRow}>
+            {row}
+          </span>
+        ))}
+      </div>
+
+      <div className={styles.oraxPlusBannerMain}>
+        <div className={styles.oraxPlusBannerLogoWrap} aria-hidden="true">
+          <img
+            src="/logoshadow.webp"
+            alt=""
+            className={styles.oraxPlusBannerLogo}
+            width={64}
+            height={64}
+          />
+        </div>
+
+        <div className={styles.oraxPlusBannerText}>
+          <h2>
+            {isPaidSupporter
+              ? tt("oraxPlus.supporterTitle")
+              : tt("oraxPlus.supportTitle")}
+          </h2>
+          <p className={styles.oraxPlusBannerSubtitle}>
+            {isPaidSupporter
+              ? tt("oraxPlus.supporterActiveDesc")
+              : oraxPlus?.active
+                ? tt("oraxPlus.activeDesc")
+                : tt("oraxPlus.bannerFreeSubtitle")}
           </p>
-        )}
-        {battleRewardExpiresIn && (
-          <p className={styles.planRenewalNote}>
-            {tt("oraxPlus.battleRewardExpiresIn", {
-              time: battleRewardExpiresIn,
-            })}
-          </p>
-        )}
+          {votePlanExpiresIn && (
+            <p className={styles.planRenewalNote}>
+              {tt("oraxPlus.voteExpiresIn", { time: votePlanExpiresIn })}
+            </p>
+          )}
+          {battleRewardExpiresIn && (
+            <p className={styles.planRenewalNote}>
+              {tt("oraxPlus.battleRewardExpiresIn", {
+                time: battleRewardExpiresIn,
+              })}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className={styles.oraxPlusBannerActions}>
