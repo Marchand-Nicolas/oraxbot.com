@@ -1027,7 +1027,7 @@
     overflow-y: overlay;
     overflow-x: hidden;
     background: rgba(0, 0, 0, 0.85);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    box-shadow: 0 8px 32px 0 rgba(2, 24, 32, 0.37);
     border: 1px solid rgba(255, 255, 255, 0.18);
     transform: translateX(-100%);
     transition: transform 0.25s ease;

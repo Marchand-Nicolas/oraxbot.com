@@ -118,7 +118,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--surface-border);
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.5);
+  box-shadow: 0 8px 32px 0 rgba(2, 24, 32, 0.37);
   color: var(--text-primary);
   animation: dropIn 0.15s ease-out;
 }
