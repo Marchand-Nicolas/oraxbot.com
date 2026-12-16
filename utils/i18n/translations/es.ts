@@ -301,6 +301,15 @@ const es: Translation = {
     acceptCalls: "Aceptar llamadas entrantes (/call)",
     acceptCallsDesc:
       "Permitir que las solicitudes de llamada aleatoria (/call) de otros servidores se unan temporalmente a este grupo.",
+    autoEvents: "Eventos automáticos de minijuegos",
+    autoEventsDesc:
+      "Iniciar automáticamente minijuegos multijugador (como el ahorcado) durante conversaciones activas.",
+    autoEventsFrequency: "Frecuencia de eventos automáticos",
+    autoEventsFrequencyDesc:
+      "Controla con qué frecuencia pueden activarse los eventos automáticos de minijuegos.",
+    autoEventsFrequencyLow: "Baja (cada 200 mensajes · 1h mín.)",
+    autoEventsFrequencyMedium: "Media (cada 80 mensajes · 25 min mín.)",
+    autoEventsFrequencyHigh: "Alta (cada 35 mensajes · 10 min mín.)",
     learnMore: "Más información",
     translation: "Traducción",
     translationDesc:

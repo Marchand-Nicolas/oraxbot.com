@@ -311,6 +311,15 @@ const fr: Translation = {
     acceptCalls: "Accepter les appels entrants (/call)",
     acceptCallsDesc:
       "Autoriser les demandes d'appel aléatoires (/call) d'autres serveurs à rejoindre temporairement ce groupe.",
+    autoEvents: "Événements mini-jeux automatiques",
+    autoEventsDesc:
+      "Lancer automatiquement des mini-jeux multijoueurs (comme le pendu) pendant les conversations actives.",
+    autoEventsFrequency: "Fréquence des événements automatiques",
+    autoEventsFrequencyDesc:
+      "Réglez à quelle fréquence les mini-jeux automatiques peuvent se déclencher.",
+    autoEventsFrequencyLow: "Faible (tous les 200 messages · 1h min.)",
+    autoEventsFrequencyMedium: "Moyenne (tous les 80 messages · 25 min min.)",
+    autoEventsFrequencyHigh: "Élevée (tous les 35 messages · 10 min min.)",
     learnMore: "En savoir plus",
     translation: "Traduction",
     translationDesc:

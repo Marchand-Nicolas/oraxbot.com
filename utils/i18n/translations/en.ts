@@ -306,6 +306,15 @@ const en = {
     acceptCalls: "Accept incoming /call requests",
     acceptCallsDesc:
       "Allow random /call requests from other servers to temporarily join this group.",
+    autoEvents: "Automatic mini-game events",
+    autoEventsDesc:
+      "Automatically start multiplayer mini-games (such as Hangman) during active conversations.",
+    autoEventsFrequency: "Automatic events frequency",
+    autoEventsFrequencyDesc:
+      "Control how often automatic mini-game events can trigger.",
+    autoEventsFrequencyLow: "Low (every 200 messages · 1h cooldown)",
+    autoEventsFrequencyMedium: "Medium (every 80 messages · 25m cooldown)",
+    autoEventsFrequencyHigh: "High (every 35 messages · 10m cooldown)",
     learnMore: "Learn more",
     translation: "Translation",
     translationDesc:

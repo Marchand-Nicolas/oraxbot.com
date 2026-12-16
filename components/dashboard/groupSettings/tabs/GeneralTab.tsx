@@ -7,6 +7,7 @@ import type { OraxPlusPricing } from "../../../../utils/pricing";
 import { t, getVoteLabel, getGlobalLanguage } from "../../../../utils/i18n";
 import OraxPlusPaywallModal from "../../../ui/OraxPlusPaywallModal";
 import StarIcon from "../../../ui/icons/StarIcon";
+import { useGroupSettings } from "../../../../hooks/useGroupSettings";
 import CustomUsernames from "../settings/customUsernames";
 import OptionsField from "../settings/optionField";
 import CheckboxField from "../settings/checkboxField";
@@ -37,6 +38,8 @@ const GeneralTab = ({
     ? getVoteLabel(getGlobalLanguage(), voteProvider.provider)
     : "";
   const [showTranslationModal, setShowTranslationModal] = useState(false);
+  const { settings } = useGroupSettings();
+  const autoEventsEnabled = !!settings.autoEvents;
   const hasOraxPlus = !!oraxPlus?.active;
   const shouldBlockTranslation = !!oraxPlus && !hasOraxPlus;
 
@@ -142,6 +145,38 @@ const GeneralTab = ({
               fieldName="acceptCalls"
             />
           </div>
+
+          <div className={styles.settingItem}>
+            <CheckboxField
+              label={t("groupSettings.autoEvents")}
+              description={t("groupSettings.autoEventsDesc")}
+              fieldName="autoEvents"
+            />
+          </div>
+
+          {autoEventsEnabled && (
+            <div className={styles.settingItem}>
+              <OptionsField
+                label={t("groupSettings.autoEventsFrequency")}
+                description={t("groupSettings.autoEventsFrequencyDesc")}
+                fieldName="autoEventsFrequency"
+                options={[
+                  {
+                    name: t("groupSettings.autoEventsFrequencyLow"),
+                    value: "low",
+                  },
+                  {
+                    name: t("groupSettings.autoEventsFrequencyMedium"),
+                    value: "medium",
+                  },
+                  {
+                    name: t("groupSettings.autoEventsFrequencyHigh"),
+                    value: "high",
+                  },
+                ]}
+              />
+            </div>
+          )}
 
           <div className={styles.settingItem}>
             <CheckboxField
