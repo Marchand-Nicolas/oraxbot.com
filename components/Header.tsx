@@ -64,6 +64,7 @@ export default function NavBar({
     undefined,
   );
   const [loginHref, setLoginHref] = useState("/login");
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const syncAuthSession = useCallback(async () => {
     if (typeof window === "undefined") return;
@@ -140,24 +141,14 @@ export default function NavBar({
   }, [syncAuthSession]);
 
   useEffect(() => {
-    const nav = document.querySelector("nav");
-
     const handleScroll = () => {
-      if (!nav) return;
-      if (theme === "dark") {
-        if (window.scrollY > 100)
-          nav.style.background = "rgba(7, 11, 20, 0.85)";
-        else nav.style.background = "rgba(7, 11, 20, 0.95)";
-      } else {
-        if (window.scrollY > 100)
-          nav.style.background = "rgba(255, 255, 255, 0.2)";
-        else nav.style.background = "white";
-      }
+      setIsScrolled(window.scrollY > 100);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [theme]);
+  }, []);
 
   const handleSwitchPlatform = useCallback((other: PlatformConfig) => {
     const otherToken = getPlatformToken(other);
@@ -175,7 +166,7 @@ export default function NavBar({
 
   return (
     <nav
-      className={`${styles.nav} ${theme === "dark" ? styles.navDark : styles.navLight}`}
+      className={`${styles.nav} ${theme === "dark" ? styles.navDark : styles.navLight} ${isScrolled ? styles.navScrolled : ""}`}
     >
       <Link href="/" className="line">
         <Image

@@ -3,8 +3,6 @@
   flex: 1;
   padding: 0.8rem;
   align-items: center;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   position: fixed;
   left: 0;
   top: 0;
@@ -14,20 +12,40 @@
   justify-content: space-between;
 }
 
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--nav-bg);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background-color 0.3s ease-in-out;
+}
+
 body:has(.navDark) {
   background-color: black;
 }
 
 .navLight {
-  background: white;
+  --nav-bg: white;
   box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
   border-bottom: 1px solid rgba(255, 255, 255, 0.18);
 }
 
+.navLight.navScrolled {
+  --nav-bg: rgba(255, 255, 255, 0.2);
+}
+
 .navDark {
-  background: rgba(7, 11, 20, 0.95);
+  --nav-bg: rgba(7, 11, 20, 0.95);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.navDark.navScrolled {
+  --nav-bg: rgba(7, 11, 20, 0.85);
 }
 
 .navDark .title {
