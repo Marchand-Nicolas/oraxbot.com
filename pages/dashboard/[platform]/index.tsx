@@ -943,7 +943,6 @@ function Dashboard({
       {showSupportModal && (
         <OraxPlusSupportModal
           pricing={pricing}
-          ownedGroupsCount={ownedGroupsCount}
           groupLimit={groupLimit}
           channelLimit={channelLimit}
           isActive={Boolean(oraxPlus?.active)}

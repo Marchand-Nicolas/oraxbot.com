@@ -7,7 +7,6 @@ import { t } from "../../utils/i18n";
 
 interface OraxPlusSupportModalProps {
   pricing: OraxPlusPricing;
-  ownedGroupsCount: number;
   groupLimit: number;
   channelLimit: number;
   isActive: boolean;
@@ -52,7 +51,6 @@ function CheckIcon() {
 
 export default function OraxPlusSupportModal({
   pricing,
-  ownedGroupsCount,
   groupLimit,
   channelLimit,
   isActive,
@@ -237,9 +235,7 @@ export default function OraxPlusSupportModal({
                 <tbody>
                   <tr>
                     <td>{t("oraxPlus.compareGroups")}</td>
-                    <td>
-                      {isActive ? "2" : `${ownedGroupsCount}/${groupLimit}`}
-                    </td>
+                    <td>{isActive ? "2" : groupLimit}</td>
                     <td className={styles.plusCell}>100</td>
                   </tr>
                   <tr>
