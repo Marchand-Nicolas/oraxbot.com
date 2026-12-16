@@ -7,6 +7,7 @@ import {
   setGlobalLanguage,
   type LanguageCode,
 } from "../utils/i18n";
+import { SUPPORTED_LANGS } from "../utils/i18n/detect";
 import UserMenu from "./dashboard/UserMenu";
 import type { DiscordUser } from "../types";
 import type { PlatformConfig } from "../utils/platforms";
@@ -69,8 +70,10 @@ export default function NavBar({
   const syncAuthSession = useCallback(async () => {
     if (typeof window === "undefined") return;
 
+    const pathname = window.location.pathname.replace(/\/+$/, "");
+    const isHome = !pathname || SUPPORTED_LANGS.some((code) => pathname === `/${code}`);
     const currentPath = buildReturnTarget();
-    if (currentPath && currentPath !== "/" && !currentPath.startsWith("/login")) {
+    if (!isHome && !currentPath.startsWith("/login")) {
       setLoginHref(`/login?redirect=${encodeURIComponent(currentPath)}`);
     } else {
       setLoginHref("/login");
