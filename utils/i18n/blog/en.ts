@@ -3,9 +3,9 @@
  * Adding a key here forces every other language file to provide it.
  */
 const en = {
-  metaTitle: "Free Auto Translation on Discord with Orax",
+  metaTitle: "Auto Translate on Discord Without an Extension | Orax",
   metaDescription:
-    "Set up automatic message translation on your Discord server for free using Orax and a weekly Top.gg vote.",
+    "Translate Discord messages automatically between channels with Orax. No browser extension needed for members; unlock Orax Plus for 7 days with a Top.gg vote.",
   metaKeywords:
     "Discord auto translation, free Discord translation bot, Orax auto translate, Top.gg vote, Discord multilingual server",
   ogImageAlt: "Orax auto translate",
@@ -36,7 +36,8 @@ const en = {
     "One language setting per channel. If the sender's channel has no language set, Orax detects the source language automatically.",
   howLi3:
     "Members don't need to install anything. Everything runs server-side.",
-  setupTitle: "Step-by-step setup",
+  setupTitle: "How to add auto translate to Discord",
+
   step1Title: "1. Invite Orax to your server",
   step1Body:
     "You need the Manage Server permission to add the bot. Invite Orax to your server and make sure it has View Channel, Send Messages, and Manage Webhooks in the channels you plan to translate.",
@@ -76,9 +77,12 @@ const en = {
   faq1Q: "Is auto translation really free with Orax?",
   faq1A:
     "Yes. Starting a Top.gg vote from the Orax dashboard unlocks Orax Plus on your server for 7 days, including Auto Translate. Vote once a week and you keep it free indefinitely.",
-  faq2Q: "Do server members need to install anything?",
+  faq2Q: "Can I translate Discord messages without a browser extension?",
   faq2A:
-    "No. Translation happens server-side through Orax. Members simply read and write in their usual channel.",
+    "Yes. An admin adds Orax to the server and sets a language for each linked channel. Members can use the regular Discord app on desktop or mobile without installing anything else.",
+  faq5Q: "Does Discord have a built-in auto translate feature for linked channels?",
+  faq5A:
+    "Changing Discord’s language changes menus, not the messages people send. For automatic translation between channels, Orax posts a translated copy in each destination. For example, “See you tomorrow” in #general-en appears as “À demain” in #general-fr.",
   faq3Q: "Does it work on a single server as well as multiple servers?",
   faq3A:
     "Yes. You can place all your language channels in one Discord server or connect channels across several servers in the same group. Only the server that owns the group needs Orax Plus.",

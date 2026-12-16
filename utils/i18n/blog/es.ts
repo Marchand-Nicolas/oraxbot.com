@@ -74,7 +74,10 @@ const es: BlogArticle = {
   faq1Q: "¿La traducción automática es realmente gratis con Orax?",
   faq1A:
     "Sí. Iniciar un voto en Top.gg desde el panel de Orax desbloquea Orax Plus en tu servidor durante 7 días, incluyendo Auto Translate. Si votas cada semana, sigue siendo gratis de forma indefinida.",
-  faq2Q: "¿Los miembros tienen que instalar algo?",
+  faq5Q: "¿Cambiar el idioma de Discord también traduce los mensajes?",
+  faq5A:
+    "No. Ese ajuste cambia el idioma de los menús. Para traducir la conversación, elige español como idioma del canal de destino en Orax. Por ejemplo, «See you tomorrow» en #general-en aparece como «Hasta mañana» en #general-es.",
+  faq2Q: "¿Se pueden traducir los mensajes de Discord sin instalar una extensión?",
   faq2A:
     "No. Todo ocurre en el servidor a través de Orax. Los miembros leen y escriben en su canal habitual.",
   faq3Q: "¿Funciona en un solo servidor y también entre varios?",

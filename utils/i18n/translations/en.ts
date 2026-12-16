@@ -574,9 +574,9 @@ const en = {
   },
 
   home: {
-    metaTitle: "Orax — Sync Discord Channels Across Multiple Servers",
+    metaTitle: "Link Discord Servers and Sync Channels with Fluxer | Orax",
     metaDescription:
-      "Orax lets you sync channels between multiple Discord servers so communities can chat, share events, and collaborate without leaving their own server.",
+      "Connect Discord servers or bridge Discord and Fluxer with Orax. Sync messages, replies and reactions so members can chat from their own server.",
     metaKeywords:
       "Discord bot, channel sync, cross-server chat, Discord integration, Orax, Interserv, server bridge",
     ogImageAlt: "Orax logo",

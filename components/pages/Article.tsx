@@ -38,6 +38,7 @@ export default function Article({ lang }: ArticleProps) {
   ).format(publishedDate);
 
   const faqItems = [
+    ["faq5Q", "faq5A"],
     ["faq1Q", "faq1A"],
     ["faq2Q", "faq2A"],
     ["faq3Q", "faq3A"],

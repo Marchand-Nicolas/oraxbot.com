@@ -246,9 +246,23 @@ export default function Footer({
           href: localizedPath(lang, "/blog/discord-auto-translation-free"),
         },
         ...(lang === "fr"
-          ? [{ label: guides.fr.label, href: localizedPath("fr", guides.fr.path) }]
+          ? [
+              { label: guides.fr.label, href: localizedPath("fr", guides.fr.path) },
+              {
+                label: "Pont Discord et Fluxer (documentation)",
+                href: "https://docs.oraxbot.com/platforms/fluxer",
+                external: true,
+              },
+            ]
           : lang === "en"
-            ? [guides.chat, guides.setup].map(({ label, path }) => ({ label, href: path }))
+            ? [
+                ...[guides.chat, guides.setup].map(({ label, path }) => ({ label, href: path })),
+                {
+                  label: "Fluxer Discord bridge",
+                  href: "https://docs.oraxbot.com/platforms/fluxer",
+                  external: true,
+                },
+              ]
             : []),
       ],
     },

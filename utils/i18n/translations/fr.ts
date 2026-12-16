@@ -598,10 +598,9 @@ const fr: Translation = {
   },
 
   home: {
-    metaTitle:
-      "Orax — Synchronisez vos salons entre plusieurs serveurs Discord",
+    metaTitle: "Bot interserveur Discord et Fluxer : reliez vos salons | Orax",
     metaDescription:
-      "Orax vous permet de synchroniser les salons entre plusieurs serveurs Discord afin que vos communautés puissent discuter, partager des événements et collaborer sans quitter leur propre serveur.",
+      "Reliez plusieurs serveurs Discord ou connectez Discord à Fluxer. Orax synchronise les messages, réponses et réactions dans les salons de votre choix.",
     metaKeywords:
       "bot Discord, synchronisation de salons, chat interserveur, intégration Discord, Orax, Interserv, pont entre serveurs",
     ogImageAlt: "Logo Orax",

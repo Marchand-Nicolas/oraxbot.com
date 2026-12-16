@@ -1,9 +1,9 @@
 import type { BlogArticle } from "./types";
 
 const fr: BlogArticle = {
-  metaTitle: "Traduction automatique gratuite sur Discord avec Orax",
+  metaTitle: "Traduction automatique sur Discord sans extension | Orax",
   metaDescription:
-    "Configurez la traduction automatique des messages sur votre serveur Discord gratuitement avec Orax et un vote hebdomadaire.",
+    "Traduisez les messages Discord entre salons sans extension. Configurez une langue par salon et débloquez Orax Plus gratuitement 7 jours avec un vote Top.gg.",
   metaKeywords:
     "traduction automatique Discord, bot de traduction Discord gratuit, Orax auto translate, vote Top.gg, serveur Discord multilingue",
   ogImageAlt: "Traduction automatique Orax",
@@ -34,7 +34,7 @@ const fr: BlogArticle = {
     "Une langue par salon. Si le salon d'origine n'a pas de langue définie, Orax la détecte automatiquement.",
   howLi3:
     "Rien à installer côté membres, tout se passe sur le serveur.",
-  setupTitle: "Configuration étape par étape",
+  setupTitle: "Comment activer la traduction automatique sur Discord",
   step1Title: "1. Inviter Orax sur votre serveur",
   step1Body:
     "Vous devez avoir la permission Gérer le serveur pour ajouter le bot. Invitez Orax sur votre serveur et vérifiez qu'il dispose des permissions Voir le salon, Envoyer des messages et Gérer les webhooks dans les salons à traduire.",
@@ -74,9 +74,12 @@ const fr: BlogArticle = {
   faq1Q: "La traduction automatique est-elle vraiment gratuite avec Orax ?",
   faq1A:
     "Oui. Lancer un vote depuis le tableau de bord Orax débloque Orax Plus sur votre serveur pendant 7 jours, traduction automatique incluse. En votant chaque semaine, cela reste gratuit sans limite de temps.",
-  faq2Q: "Les membres doivent-ils installer quelque chose ?",
+  faq2Q: "Comment traduire les messages Discord sans extension ?",
   faq2A:
-    "Non. Tout passe par Orax côté serveur. Les membres lisent et écrivent normalement dans leur salon.",
+    "Un administrateur ajoute Orax au serveur et choisit une langue pour chaque salon lié. Les membres utilisent ensuite leur application Discord habituelle, sur ordinateur ou sur mobile, sans rien installer de plus.",
+  faq5Q: "Mettre Discord en français traduit-il aussi les messages ?",
+  faq5A:
+    "Non. Ce réglage change la langue des menus. Pour traduire les conversations, choisissez le français comme langue du salon de destination dans Orax. Par exemple, « See you tomorrow » dans #general-en devient « À demain » dans #general-fr.",
   faq3Q: "Est-ce que ça fonctionne sur un seul serveur ou sur plusieurs ?",
   faq3A:
     "Les deux. Vous pouvez regrouper tous vos salons de langue dans un même serveur Discord ou relier plusieurs serveurs dans un seul groupe. Seul le serveur propriétaire du groupe a besoin d'Orax Plus.",
