@@ -36,7 +36,8 @@ const OptionsField = ({
 }: OptionsFieldProps) => {
   const groupSettings = useOptionalGroupSettings();
   const [channelValue, setChannelValue] = useState("");
-  const [availableOptions, setAvailableOptions] = useState<Option[]>(options);
+  const [fetchedOptions, setFetchedOptions] = useState<Option[]>([]);
+  const availableOptions = options.length > 0 ? options : fetchedOptions;
   const fieldValue = channelId
     ? channelValue
     : getSettingString(groupSettings?.settings ?? {}, fieldName);
@@ -66,13 +67,13 @@ const OptionsField = ({
         },
       )
         .then((res) => {
-          setAvailableOptions(
+          setFetchedOptions(
             (res.result || []).map((c) => ({ id: c.id, name: c.name })),
           );
         });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [guildId, channelId, fieldName, options]);
+  }, [guildId, channelId, fieldName, options.length === 0]);
 
   const handleChange = (value: string) => {
     if (channelId) {
