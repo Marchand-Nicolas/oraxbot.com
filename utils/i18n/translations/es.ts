@@ -349,10 +349,7 @@ const es: Translation = {
 
     advancedTitle: "Ajustes avanzados",
     privacySync: "Privacidad y sincronización",
-    disableUserWarning: "Desactivar mensaje de advertencia al usuario",
-    dangerousTitle: "Recordatorio de privacidad",
-    dangerousDesc:
-      "Por razones de privacidad, es necesario advertir a los usuarios que sus mensajes podrían ser sincronizados. Puedes añadir esto a las reglas del servidor, por ejemplo.",
+    userWarningMessage: "Mensaje de advertencia al usuario",
     customWarningMsg: "Mensaje de advertencia personalizado",
     customWarningMsgDesc:
       "Anula el texto de advertencia al usuario que se muestra en los canales sincronizados.",

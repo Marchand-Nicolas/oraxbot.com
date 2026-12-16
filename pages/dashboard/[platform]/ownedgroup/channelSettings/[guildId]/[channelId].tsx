@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import dashboardStyles from "../../../../../../styles/Dashboard.module.css";
 import groupStyles from "../../../../../../styles/dashboard/OwnedGroup.module.css";
 import BackButton from "../../../../../../components/ui/backButton";
-import ChannelDisableWarningMessage from "../../../../../../components/dashboard/groupSettings/channelSettings/channelDisableWarningMessage";
+import ChannelUserWarningMessage from "../../../../../../components/dashboard/groupSettings/channelSettings/channelUserWarningMessage";
 import HiddenMenu from "../../../../../../components/ui/hiddenMenu";
 import OptionsField from "../../../../../../components/dashboard/groupSettings/settings/optionField";
 import config from "../../../../../../utils/config.json";
@@ -154,7 +154,7 @@ export default function ChannelSettings() {
 
             <div className={groupStyles.settingsColumn}>
               <HiddenMenu title={t("channelSettings.overrideGroup")}>
-                <ChannelDisableWarningMessage
+                <ChannelUserWarningMessage
                   guildId={guildId}
                   channelId={channelId}
                 />

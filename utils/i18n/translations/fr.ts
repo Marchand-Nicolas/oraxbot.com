@@ -360,11 +360,7 @@ const fr: Translation = {
 
     advancedTitle: "Paramètres avancés",
     privacySync: "Confidentialité et synchronisation",
-    disableUserWarning:
-      "Désactiver le message d'avertissement aux utilisateurs",
-    dangerousTitle: "Rappel de confidentialité",
-    dangerousDesc:
-      "Pour des raisons de confidentialité, il est nécessaire d'avertir les utilisateurs que leurs messages pourraient être synchronisés. Vous pouvez l'ajouter aux règles du serveur, par exemple.",
+    userWarningMessage: "Message d'avertissement aux utilisateurs",
     customWarningMsg: "Message d'avertissement personnalisé",
     customWarningMsgDesc:
       "Remplace le texte d'avertissement par défaut affiché dans les canaux synchronisés.",

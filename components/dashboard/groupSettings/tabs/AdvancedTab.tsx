@@ -18,7 +18,7 @@ interface AdvancedTabProps {
 const AdvancedTab = ({ groupId, guildId }: AdvancedTabProps) => {
   const router = useRouter();
   const { settings, saveSetting } = useGroupSettings();
-  const disableUserWarningMessage = !!settings.disableUserWarningMessage;
+  const userWarningMessage = !!settings.userWarningMessage;
   const disableDeleteSync = !!settings.disableDeleteSync;
 
   return (
@@ -33,44 +33,15 @@ const AdvancedTab = ({ groupId, guildId }: AdvancedTabProps) => {
           <div className={styles.settingItem}>
             <div className={advancedStyles.line}>
               <input
-                checked={disableUserWarningMessage}
-                onChange={(e) => {
-                  if (!e.target.checked) {
-                    saveSetting("disableUserWarningMessage", false);
-                    return;
-                  }
-                  popup(
-                    t("groupSettings.dangerousTitle"),
-                    t("groupSettings.dangerousDesc"),
-                    "default",
-                    {
-                      icon: fire.src
-                        ? {
-                            src: fire.src,
-                            height: fire.height,
-                            width: fire.width,
-                          }
-                        : undefined,
-                      buttons: [
-                        {
-                          name: t("common.cancel"),
-                          className: "normal",
-                        },
-                        {
-                          name: t("common.continue"),
-                          className: "dangerous",
-                          action: () =>
-                            saveSetting("disableUserWarningMessage", true),
-                        },
-                      ],
-                    },
-                  );
-                }}
+                checked={userWarningMessage}
+                onChange={(e) =>
+                  saveSetting("userWarningMessage", e.target.checked)
+                }
                 type="checkbox"
-                id="remove-user-warning-message"
+                id="user-warning-message"
               />
-              <label htmlFor="remove-user-warning-message">
-                {t("groupSettings.disableUserWarning")}
+              <label htmlFor="user-warning-message">
+                {t("groupSettings.userWarningMessage")}
               </label>
             </div>
             <div className={advancedStyles.illustrationContainer}>
