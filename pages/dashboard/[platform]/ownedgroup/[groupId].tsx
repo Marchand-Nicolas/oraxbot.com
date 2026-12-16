@@ -19,6 +19,7 @@ import OverviewTab from "../../../../components/dashboard/groupSettings/tabs/Ove
 import GeneralTab from "../../../../components/dashboard/groupSettings/tabs/GeneralTab";
 import ModerationTab from "../../../../components/dashboard/groupSettings/tabs/ModerationTab";
 import FiltersTab from "../../../../components/dashboard/groupSettings/tabs/FiltersTab";
+import ExploreTab from "../../../../components/dashboard/groupSettings/tabs/ExploreTab";
 import AdvancedTab from "../../../../components/dashboard/groupSettings/tabs/AdvancedTab";
 import Skeleton from "../../../../components/ui/skeleton";
 import type { LinkedChannel, OraxPlusStatus } from "../../../../types";
@@ -112,11 +113,14 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
     () => new Set([initialTab]),
   );
   const [filtersCount, setFiltersCount] = useState<number>(0);
+  const [resolvedGroupName, setResolvedGroupName] = useState<string | null>(
+    null,
+  );
 
   const params = new URLSearchParams(router.asPath.split("?")[1]);
   const guildId = params.get("guild") ?? undefined;
   const guildIcon = params.get("icon");
-  const groupName = params.get("groupName");
+  const groupName = params.get("groupName") || resolvedGroupName;
   const pricing = getOraxPlusPricing(pricingRegion, lang);
 
   // Sync active tab with the `tab` query parameter (supports reload & browser back/forward).
@@ -406,11 +410,35 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
           </div>
         )}
 
+        {/* Explore Tab (Public listing settings) */}
+        {visitedTabs.has("explore") && (
+          <div
+            id="group-tabpanel-explore"
+            role="tabpanel"
+            aria-labelledby="group-tab-explore"
+            hidden={activeTab !== "explore"}
+            className={
+              activeTab === "explore" ? styles.tabPanel : styles.tabPanelHidden
+            }
+          >
+            <ExploreTab
+              groupId={groupId}
+              guildId={guildId}
+              platform={platform}
+              onGroupNameResolved={setResolvedGroupName}
+            />
+          </div>
+        )}
+
         {/* Settings Tabs: one shared request feeds every settings field. */}
         <GroupSettingsProvider
           groupId={groupId}
           guildId={guildId}
-          fallback={activeTab !== "overview" ? settingsSkeleton : null}
+          fallback={
+            activeTab !== "overview" && activeTab !== "explore"
+              ? settingsSkeleton
+              : null
+          }
         >
           <SettingsMetaSync
             shouldBlockTranslation={shouldBlockTranslation}
@@ -418,7 +446,7 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
           />
 
           {loading ? (
-            activeTab !== "overview" ? (
+            activeTab !== "overview" && activeTab !== "explore" ? (
               settingsSkeleton
             ) : null
           ) : (

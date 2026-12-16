@@ -283,6 +283,7 @@ const fr: Translation = {
     tabGeneral: "Général",
     tabModeration: "Modération",
     tabFilters: "Filtres",
+    tabExplore: "Explorer",
     tabAdvanced: "Avancé",
     appearanceFormat: "Apparence et format",
     behaviorFeatures: "Comportement et fonctionnalités",
@@ -394,6 +395,37 @@ const fr: Translation = {
     logMessagesLabel:
       "Enregistrer les messages interserveur dans le salon suivant :",
     noLog: "Pas de journal (désactivé)",
+
+    exploreListingTitle: "Fiche Explorer",
+    exploreBannerTitle: "Image de bannière",
+    explorePublishedLabel: "Publié (visible sur Explorer)",
+    explorePublishedDescPrefix: "Rendez votre groupe visible sur la ",
+    explorePublishedDescLink: "page Explorer publique",
+    explorePublishedDescSuffix:
+      " afin que d'autres communautés puissent le découvrir et demander à le rejoindre.",
+    exploreStatusPublished: "Publié",
+    exploreStatusUnpublished: "Non publié",
+    exploreViewListing: "Voir sur Explorer",
+    exploreDescriptionLabel: "Description",
+    exploreDescriptionPlaceholder: "Description du sujet de votre groupe.",
+    exploreBannerLabel: "Image de bannière (PNG, JPG, WEBP, GIF — max 5 Mo)",
+    exploreBannerSelected: "Sélectionnée : {name}",
+    exploreBannerDropzone: "Cliquez ou glissez-déposez une image à importer",
+    exploreBannerHint:
+      "Ratio recommandé 16:9 — PNG, JPG, WEBP ou GIF jusqu'à 5 Mo",
+    exploreBannerRemove: "Retirer l'image",
+    exploreBannerUnsupported:
+      "Format non pris en charge. Veuillez importer un fichier PNG, JPG, WEBP ou GIF.",
+    exploreBannerTooLarge:
+      "L'image est trop volumineuse. La taille maximale est de 5 Mo.",
+    exploreBannerReadError:
+      "Impossible de lire le fichier image. Veuillez réessayer.",
+    exploreProposalsChannelLabel: "Salon des propositions",
+    exploreSelectChannel: "Sélectionner un salon",
+    exploreProposalsChannelHint:
+      "C'est le salon {platform} dans lequel les serveurs souhaitant rejoindre votre groupe enverront leurs propositions.",
+    exploreSaveError:
+      "Impossible d'enregistrer les paramètres Explorer. Veuillez réessayer.",
   },
 
   filters: {

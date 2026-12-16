@@ -279,6 +279,7 @@ const en = {
     tabGeneral: "General",
     tabModeration: "Moderation",
     tabFilters: "Filters",
+    tabExplore: "Explore",
     tabAdvanced: "Advanced",
     appearanceFormat: "Appearance & Format",
     behaviorFeatures: "Behavior & Features",
@@ -378,6 +379,33 @@ const en = {
 
     logMessagesLabel: "Log interserv messages in the following channel:",
     noLog: "No log (disabled)",
+
+    exploreListingTitle: "Explore listing",
+    exploreBannerTitle: "Banner image",
+    explorePublishedLabel: "Published (visible on Explore)",
+    explorePublishedDescPrefix: "Make your group discoverable on the ",
+    explorePublishedDescLink: "public Explore page",
+    explorePublishedDescSuffix:
+      " so other communities can find it and request to join.",
+    exploreStatusPublished: "Published",
+    exploreStatusUnpublished: "Not published",
+    exploreViewListing: "View on Explore",
+    exploreDescriptionLabel: "Description",
+    exploreDescriptionPlaceholder: "Description of what your group is about.",
+    exploreBannerLabel: "Banner image (PNG, JPG, WEBP, GIF — max 5 MB)",
+    exploreBannerSelected: "Selected: {name}",
+    exploreBannerDropzone: "Click or drag & drop an image to upload",
+    exploreBannerHint: "Recommended ratio 16:9 — PNG, JPG, WEBP or GIF up to 5 MB",
+    exploreBannerRemove: "Remove image",
+    exploreBannerUnsupported:
+      "Unsupported format. Please upload a PNG, JPG, WEBP, or GIF.",
+    exploreBannerTooLarge: "Image is too large. Maximum size is 5 MB.",
+    exploreBannerReadError: "Failed to read image file. Please try again.",
+    exploreProposalsChannelLabel: "Proposals channel",
+    exploreSelectChannel: "Select a channel",
+    exploreProposalsChannelHint:
+      "This is the {platform} channel where servers willing to join your group will send their proposals.",
+    exploreSaveError: "Failed to save Explore settings. Please try again.",
   },
 
   filters: {

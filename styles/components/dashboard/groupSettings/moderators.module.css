@@ -29,7 +29,7 @@
 }
 
 .addButton {
-  background: linear-gradient(135deg, #5865f2 0%, #4752c4 100%);
+  background: var(--secondary);
   color: #ffffff;
   border: none;
   border-radius: 10px;

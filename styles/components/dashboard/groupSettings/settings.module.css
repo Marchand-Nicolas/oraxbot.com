@@ -60,7 +60,7 @@
 }
 
 .addRuleButton {
-  background: #007bff;
+  background: var(--secondary);
   color: white;
   border: none;
   border-radius: 0.5rem;
@@ -72,7 +72,7 @@
 }
 
 .addRuleButton:hover {
-  background: #0056b3;
+  background: var(--secondary-hover);
 }
 
 .removeRuleButton {

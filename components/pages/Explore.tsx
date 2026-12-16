@@ -226,7 +226,15 @@ export default function Explore({ lang }: ExploreProps) {
   const [voteCooldownRefresh, setVoteCooldownRefresh] = useState(0);
   const [shareMessage, setShareMessage] = useState("");
   const [editableGroups, setEditableGroups] = useState<
-    Record<string, { guildId: string; platform: string }>
+    Record<
+      string,
+      {
+        guildId: string;
+        platform: string;
+        icon?: string | null;
+        groupName?: string;
+      }
+    >
   >({});
 
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -1412,7 +1420,15 @@ export default function Explore({ lang }: ExploreProps) {
         return;
       }
 
-      const matches: Record<string, { guildId: string; platform: string }> = {};
+      const matches: Record<
+        string,
+        {
+          guildId: string;
+          platform: string;
+          icon?: string | null;
+          groupName?: string;
+        }
+      > = {};
 
       await Promise.all(
         sessions.map(async ({ platform, token }) => {
@@ -1445,6 +1461,8 @@ export default function Explore({ lang }: ExploreProps) {
                   matches[String(group.id)] = {
                     guildId: guild.id,
                     platform: platform.slug,
+                    icon: guild.icon ?? null,
+                    groupName: group.name ?? "",
                   };
                 }
               } catch (e) {
@@ -1474,24 +1492,42 @@ export default function Explore({ lang }: ExploreProps) {
     unlockScroll();
     const params = new URLSearchParams();
     params.set("guild", editable.guildId);
-    params.set("platform", editable.platform);
-    router.push(`/explore/publish/${groupId}?${params.toString()}`);
+    if (editable.icon) {
+      params.set("icon", editable.icon);
+    }
+    if (editable.groupName) {
+      params.set("groupName", editable.groupName);
+    }
+    params.set("tab", "explore");
+    router.push(
+      `/dashboard/${editable.platform}/ownedgroup/${groupId}?${params.toString()}`,
+    );
   };
 
   const handleConfirmPublishGroup = (groupId?: string) => {
     const idToUse = groupId || selectedGroupId;
     if (!idToUse) return;
+    unlockScroll();
+    const platformSlug =
+      activePlatform?.slug || detectActivePlatform()?.slug || "discord";
+    const selectedGuild = guilds.find((g) => g.id === selectedGuildId);
+    const selectedGroup = ownedGroups.find(
+      (g) => String(g.id) === String(idToUse),
+    );
     const params = new URLSearchParams();
     if (selectedGuildId && selectedGuildId !== "") {
       params.set("guild", selectedGuildId);
     }
-    const platformSlug =
-      activePlatform?.slug || detectActivePlatform()?.slug || "";
-    if (platformSlug) {
-      params.set("platform", platformSlug);
+    if (selectedGuild?.icon) {
+      params.set("icon", selectedGuild.icon);
     }
-    const query = params.toString() ? `?${params.toString()}` : "";
-    router.push(`/explore/publish/${idToUse}${query}`);
+    if (selectedGroup?.name) {
+      params.set("groupName", selectedGroup.name);
+    }
+    params.set("tab", "explore");
+    router.push(
+      `/dashboard/${platformSlug}/ownedgroup/${idToUse}?${params.toString()}`,
+    );
   };
 
   const handleSubmitJoinProposal = async () => {
@@ -1642,7 +1678,7 @@ export default function Explore({ lang }: ExploreProps) {
                   <svg
                     fill="none"
                     viewBox="0 0 24 24"
-                    strokeWidth={2}
+                    strokeWidth={5}
                     stroke="currentColor"
                     className={styles.cardVoteIcon}
                     aria-hidden="true"

@@ -1,0 +1,226 @@
+.sectionHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.sectionHeaderRow .sectionTitleInline {
+  color: #ffffff;
+  font-size: 1.2em;
+  font-weight: 600;
+  margin: 0;
+}
+
+.statusGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.viewListingLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #c4b5fd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.viewListingLink:hover {
+  color: #ffffff;
+}
+
+.inlineLink {
+  color: #c4b5fd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.inlineLink:hover {
+  color: #ffffff;
+}
+
+.fieldLabel {
+  font-weight: 600;
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.hint {
+  font-size: 0.84rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-size: 0.94rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--border-radius);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.28);
+  color: #ffffff;
+  resize: vertical;
+  min-height: 110px;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.textarea::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 3px rgba(129, 81, 252, 0.22);
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #ffffff;
+  font-size: 0.95rem;
+}
+
+.checkboxLabel input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+
+.hiddenFileInput {
+  display: none;
+}
+
+.uploadDropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.5rem 1rem;
+  border-radius: var(--border-radius);
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.uploadDropzone:hover,
+.uploadDropzoneDragging {
+  border-color: var(--primary);
+  background: rgba(129, 81, 252, 0.14);
+}
+
+.uploadDropzone:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.uploadIcon {
+  width: 28px;
+  height: 28px;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 2px;
+}
+
+.uploadDropzoneTitle {
+  margin: 0;
+  font-size: 0.93rem;
+  color: #f3f4f6;
+  font-weight: 500;
+}
+
+.imagePreviewWrap {
+  margin-top: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.imagePreview {
+  width: 100%;
+  max-height: 260px;
+  border-radius: var(--border-radius);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.imagePreviewActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.removeImageButton {
+  background: rgba(252, 81, 81, 0.12);
+  border: 1px solid rgba(252, 81, 81, 0.42);
+  color: #fca5a5;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.removeImageButton:hover:not(:disabled) {
+  background: rgba(252, 81, 81, 0.24);
+  border-color: #fc5151;
+  color: #ffffff;
+}
+
+.removeImageButton:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.errorBanner {
+  background: rgba(252, 81, 81, 0.12);
+  border: 1px solid rgba(252, 81, 81, 0.35);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  color: #fca5a5;
+  font-size: 0.9rem;
+}
+
+.error {
+  color: #fca5a5;
+  font-size: 0.9rem;
+  margin: 0;
+}

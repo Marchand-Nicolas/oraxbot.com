@@ -273,6 +273,7 @@ const es: Translation = {
     tabGeneral: "General",
     tabModeration: "Moderación",
     tabFilters: "Filtros",
+    tabExplore: "Explorar",
     tabAdvanced: "Avanzado",
     appearanceFormat: "Apariencia y formato",
     behaviorFeatures: "Comportamiento y funciones",
@@ -380,6 +381,37 @@ const es: Translation = {
     logMessagesLabel:
       "Registrar mensajes del interservidor en el siguiente canal:",
     noLog: "Sin registro (desactivado)",
+
+    exploreListingTitle: "Ficha de Explorar",
+    exploreBannerTitle: "Imagen de portada",
+    explorePublishedLabel: "Publicado (visible en Explorar)",
+    explorePublishedDescPrefix: "Haz que tu grupo aparezca en la ",
+    explorePublishedDescLink: "página pública de Explorar",
+    explorePublishedDescSuffix:
+      " para que otras comunidades puedan descubrirlo y solicitar unirse.",
+    exploreStatusPublished: "Publicado",
+    exploreStatusUnpublished: "No publicado",
+    exploreViewListing: "Ver en Explorar",
+    exploreDescriptionLabel: "Descripción",
+    exploreDescriptionPlaceholder: "Descripción sobre la temática de tu grupo.",
+    exploreBannerLabel: "Imagen de portada (PNG, JPG, WEBP, GIF — máx. 5 MB)",
+    exploreBannerSelected: "Seleccionada: {name}",
+    exploreBannerDropzone: "Haz clic o arrastra y suelta una imagen para subirla",
+    exploreBannerHint:
+      "Proporción recomendada 16:9 — PNG, JPG, WEBP o GIF de hasta 5 MB",
+    exploreBannerRemove: "Quitar imagen",
+    exploreBannerUnsupported:
+      "Formato no compatible. Sube una imagen PNG, JPG, WEBP o GIF.",
+    exploreBannerTooLarge:
+      "La imagen es demasiado grande. El tamaño máximo es de 5 MB.",
+    exploreBannerReadError:
+      "No se pudo leer el archivo de imagen. Inténtalo de nuevo.",
+    exploreProposalsChannelLabel: "Canal de propuestas",
+    exploreSelectChannel: "Seleccionar un canal",
+    exploreProposalsChannelHint:
+      "Este es el canal de {platform} donde los servidores que quieran unirse a tu grupo enviarán sus propuestas.",
+    exploreSaveError:
+      "No se pudieron guardar los ajustes de Explorar. Inténtalo de nuevo.",
   },
 
   filters: {

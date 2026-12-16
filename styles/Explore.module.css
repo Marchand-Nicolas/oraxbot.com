@@ -287,15 +287,10 @@
   gap: 0.28rem;
   padding: 0.28rem 0.62rem;
   border-radius: 999px;
-  border: 1px solid rgba(74, 222, 128, 0.5);
-  background: rgba(6, 78, 59, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   color: #ecfdf5;
   font-size: 0.76rem;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .cardVoteIcon {
@@ -411,7 +406,6 @@
   gap: 0.32rem;
   padding: 0.24rem 0.58rem;
   border-radius: 999px;
-  border: 1px solid rgba(125, 211, 252, 0.16);
   background: rgba(15, 29, 52, 0.72);
   font-size: 0.78rem;
   font-weight: 500;
