@@ -36,6 +36,19 @@ import type {
   PublicServer,
 } from "../../types";
 
+const EXPLORE_HERO_WORD_ROWS = [
+  "Hello Bonjour Hola Aloha Konnichiwa Ciao Hallo Olá Salut Annyeong Hello Bonjour Hola Aloha Konnichiwa",
+  "Namaste Privet Ni Hao Salam Hej Merhaba Shalom Cześć Yassou Sawadee Namaste Privet Ni Hao Salam Hej",
+  "Xin chào Jambo Ahoj Szia Hei Tere Sveiki Kia ora Mabuhay Hallå Xin chào Jambo Ahoj Szia Hei Tere",
+  "Bienvenue Welcome Bienvenido Willkommen Benvenuto Bem-vindo Yokoso Bienvenue Welcome Bienvenido Willkommen",
+] as const;
+
+const EXPLORE_HERO_ROWS = [
+  ...EXPLORE_HERO_WORD_ROWS,
+  ...EXPLORE_HERO_WORD_ROWS,
+  ...EXPLORE_HERO_WORD_ROWS,
+];
+
 interface ExploreGroupResponse {
   result?: boolean;
   group?: ExploreGroup;
@@ -1546,24 +1559,72 @@ export default function Explore({ lang }: ExploreProps) {
       <Header theme="dark" lang={lang} />
       <main className={styles.main}>
         <section className={styles.header}>
-          <h1 className={styles.title}>{t("explore.pageTitle")}</h1>
-          <p className={styles.subtitle}>{t("explore.pageSubtitle")}</p>
-          <button
-            type="button"
-            className={styles.publishButton}
-            onClick={() => openPublishMenu()}
-            disabled={isAuthLoading}
-          >
-            {isAuthLoading
-              ? t("explore.connecting", {
-                  platform: activePlatform ? ` ${activePlatform.label}` : "",
-                })
-              : t("explore.publishGroup")}
-          </button>
-          {globalVoteSuccess && (
-            <p className={styles.globalVoteSuccess}>{globalVoteSuccess}</p>
-          )}
+          <div className={styles.heroWords} aria-hidden="true">
+            {EXPLORE_HERO_ROWS.map((row, index) => (
+              <span key={index} className={styles.heroWordRow}>
+                {row}
+              </span>
+            ))}
+          </div>
+
+          <div className={styles.heroContent}>
+            <div className={styles.heroMain}>
+              <div className={styles.heroLogoWrap} aria-hidden="true">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/logoshadow.webp"
+                  alt=""
+                  className={styles.heroLogo}
+                  width={84}
+                  height={84}
+                />
+              </div>
+              <div className={styles.heroText}>
+                <h1 className={styles.title}>{t("explore.pageTitle")}</h1>
+                <p className={styles.subtitle}>{t("explore.pageSubtitle")}</p>
+              </div>
+            </div>
+
+            <div className={styles.heroActions}>
+              <button
+                type="button"
+                className={styles.publishButton}
+                onClick={() => openPublishMenu()}
+                disabled={isAuthLoading}
+              >
+                <svg
+                  className={styles.publishButtonIcon}
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M10 4.25v11.5M4.25 10h11.5"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                <span>
+                  {isAuthLoading
+                    ? t("explore.connecting", {
+                        platform: activePlatform
+                          ? ` ${activePlatform.label}`
+                          : "",
+                      })
+                    : t("explore.publishGroup")}
+                </span>
+                <span className={styles.publishButtonArrow} aria-hidden="true">
+                  →
+                </span>
+              </button>
+            </div>
+          </div>
         </section>
+
+        {globalVoteSuccess && (
+          <p className={styles.globalVoteSuccess}>{globalVoteSuccess}</p>
+        )}
 
         <section className={styles.grid}>
           {groups.map((group) => (
@@ -1581,7 +1642,7 @@ export default function Explore({ lang }: ExploreProps) {
                   <svg
                     fill="none"
                     viewBox="0 0 24 24"
-                    strokeWidth={1.5}
+                    strokeWidth={2}
                     stroke="currentColor"
                     className={styles.cardVoteIcon}
                     aria-hidden="true"
@@ -1595,67 +1656,97 @@ export default function Explore({ lang }: ExploreProps) {
                   <span>{Number(group.vote) || 0}</span>
                 </div>
               )}
-              {group.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={group.image_url}
-                  alt={group.name}
-                  className={styles.cardImage}
-                  loading="lazy"
-                  decoding="async"
-                  onError={() => handleGroupImageError(group.id)}
-                />
-              ) : (
-                <div
-                  className={styles.cardCover}
-                  style={{ background: getCoverGradient(group.id) }}
-                  aria-hidden="true"
-                >
-                  {buildCoverIcons(group.id, group.server_icons ?? []).map(
-                    (icon) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={icon.key}
-                        src={icon.url}
-                        alt=""
-                        className={styles.coverIcon}
-                        style={{
-                          left: `${icon.left}%`,
-                          top: `${icon.top}%`,
-                          width: icon.size,
-                          height: icon.size,
-                          transform: `rotate(${icon.rotate}deg)`,
-                        }}
-                      />
-                    ),
-                  )}
-                  {(group.server_icons ?? []).length === 0 && (
-                    <span>{getGroupInitials(group.name)}</span>
-                  )}
-                </div>
-              )}
+              <div className={styles.cardMedia}>
+                {group.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={group.image_url}
+                    alt={group.name}
+                    className={styles.cardImage}
+                    loading="lazy"
+                    decoding="async"
+                    onError={() => handleGroupImageError(group.id)}
+                  />
+                ) : (
+                  <div
+                    className={styles.cardCover}
+                    style={{ background: getCoverGradient(group.id) }}
+                    aria-hidden="true"
+                  >
+                    {buildCoverIcons(group.id, group.server_icons ?? []).map(
+                      (icon) => (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          key={icon.key}
+                          src={icon.url}
+                          alt=""
+                          className={styles.coverIcon}
+                          style={{
+                            left: `${icon.left}%`,
+                            top: `${icon.top}%`,
+                            width: icon.size,
+                            height: icon.size,
+                            transform: `rotate(${icon.rotate}deg)`,
+                          }}
+                        />
+                      ),
+                    )}
+                    {(group.server_icons ?? []).length === 0 && (
+                      <span>{getGroupInitials(group.name)}</span>
+                    )}
+                  </div>
+                )}
+              </div>
               <div className={styles.cardContent}>
                 <h2 className={styles.cardTitle}>{group.name}</h2>
                 {group.description && (
                   <p className={styles.cardDescription}>
-                    {group.description.length > 100
-                      ? group.description.slice(0, 100) + "..."
+                    {group.description.length > 110
+                      ? group.description.slice(0, 110) + "..."
                       : group.description}
                   </p>
                 )}
-                <div className="line">
-                  <p className={styles.cardMeta}>
+                <div className={styles.cardFooter}>
+                  <span className={styles.cardMetaPill}>
+                    <svg
+                      className={styles.cardMetaIcon}
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M10 2.75a7.25 7.25 0 1 0 0 14.5 7.25 7.25 0 0 0 0-14.5ZM2.95 10h14.1M10 2.75c1.85 2 2.85 4.5 2.85 7.25S11.85 15.25 10 17.25M10 2.75C8.15 4.75 7.15 7.25 7.15 10s1 5.25 2.85 7.25"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                     <span>
                       {t("explore.servers", { count: group.server_count || 0 })}
                     </span>
-                  </p>
-                  <p className={styles.cardMeta}>
+                  </span>
+                  <span className={styles.cardMetaPill}>
+                    <svg
+                      className={styles.cardMetaIcon}
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M3.75 5.75A2.25 2.25 0 0 1 6 3.5h8a2.25 2.25 0 0 1 2.25 2.25v5.5A2.25 2.25 0 0 1 14 13.5H8.5l-3.25 2.75V13.5H6a2.25 2.25 0 0 1-2.25-2.25v-5.5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                     <span>
                       {t("explore.messagesThisMonth", {
                         count: group.message_count || 0,
                       })}
                     </span>
-                  </p>
+                  </span>
                 </div>
               </div>
             </article>
