@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 import styles from "../styles/components/Footer.module.css";
 import config from "../utils/config.json";
+import { guides } from "../utils/guides";
 import { setCookie } from "../utils/cookies";
 import {
   SUPPORTED_LANGS,
@@ -244,6 +245,11 @@ export default function Footer({
           label: t("siteFooter.autoTranslateGuide"),
           href: localizedPath(lang, "/blog/discord-auto-translation-free"),
         },
+        ...(lang === "fr"
+          ? [{ label: guides.fr.label, href: localizedPath("fr", guides.fr.path) }]
+          : lang === "en"
+            ? [guides.chat, guides.setup].map(({ label, path }) => ({ label, href: path }))
+            : []),
       ],
     },
     {

@@ -1,4 +1,5 @@
 import { GetServerSideProps } from "next";
+import { guides, setupPaths } from "../utils/guides";
 
 const SITEMAP_BASE_URL = "https://oraxbot.com";
 
@@ -58,6 +59,12 @@ function localizedUrl(path: string, locale: Locale): string {
  * the `x-default` self-reference.
  */
 function hreflangLinks(path: string): string {
+  if (path === setupPaths.en || path === `/fr${setupPaths.fr}`) {
+    return ["en", "fr", "x-default"].map((code) => {
+      const href = code === "fr" ? localizedUrl(setupPaths.fr, "fr") : localizedUrl(setupPaths.en, "en");
+      return `    <xhtml:link rel="alternate" hreflang="${code}" href="${href}" />`;
+    }).join("\n");
+  }
   const isLocalized = LOCALIZED_PATHS.has(path);
 
   if (!isLocalized) {
@@ -82,7 +89,12 @@ function hreflangLinks(path: string): string {
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const lastModified = new Date().toISOString();
 
-  const allPages = [...STATIC_PAGES, ...BLOG_PAGES];
+  const guidePages = Object.entries(guides).map(([id, { path }]) => ({
+    path: id === "fr" ? `/fr${path}` : path,
+    priority: "0.7",
+    changefreq: "monthly",
+  }));
+  const allPages = [...STATIC_PAGES, ...BLOG_PAGES, ...guidePages];
 
   const urls = allPages
     .map(

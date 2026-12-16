@@ -72,6 +72,26 @@
   color: #374151;
 }
 
+.example {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  background: #232428;
+  color: #f2f3f5;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.example figcaption {
+  color: #ccd0db;
+  font-size: 0.875rem;
+}
+
+.example b {
+  display: block;
+  margin-top: 0.8rem;
+  color: #b6beff;
+}
+
 .content p {
   margin: 0 0 1.1rem;
 }

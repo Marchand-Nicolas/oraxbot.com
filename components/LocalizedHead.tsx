@@ -16,6 +16,7 @@ interface LocalizedHeadProps {
   title: string;
   description: string;
   imageAlt: string;
+  alternatePaths?: Partial<Record<LanguageCode, string>>;
   keywords?: string;
   /** Set to `true` for pages that should not be indexed (e.g. login). */
   noindex?: boolean;
@@ -38,8 +39,10 @@ export default function LocalizedHead({
   keywords,
   noindex = false,
   jsonLd,
+  alternatePaths,
 }: LocalizedHeadProps) {
   const canonical = localizedUrl(lang, path);
+  const languages = SUPPORTED_LANGS.filter((code) => !alternatePaths || alternatePaths[code]);
 
   return (
     <Head>
@@ -53,19 +56,17 @@ export default function LocalizedHead({
       />
       <link rel="canonical" href={canonical} />
 
-      {SUPPORTED_LANGS.map((code) => (
+      {languages.map((code) => (
         <link
           key={code}
           rel="alternate"
           hrefLang={code}
-          href={localizedUrl(code, path)}
+          href={localizedUrl(code, alternatePaths?.[code] ?? path)}
         />
       ))}
-      <link
-        rel="alternate"
-        hrefLang="x-default"
-        href={localizedUrl("en", path)}
-      />
+      {languages.includes("en") && (
+        <link rel="alternate" hrefLang="x-default" href={localizedUrl("en", alternatePaths?.en ?? path)} />
+      )}
 
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content={SITE_NAME} />
