@@ -40,9 +40,9 @@ const es: Translation = {
     supportTitle: "Apoyar a Orax y desbloquear Orax Plus",
     supporterTitle: "¡Gracias por apoyar a Orax!",
     activeDesc:
-      "Este servidor tiene los límites ampliados de Orax Plus, traducción automática, moderación de imágenes, el comando /resync y entrega prioritaria de mensajes.",
+      "Este servidor tiene los límites ampliados de Orax Plus, traducción automática, moderación de imágenes, el comando /resync y sincronización de mensajes más rápida.",
     supporterActiveDesc:
-      "Tu apoyo mantiene a Orax independiente y funcionando. Este servidor cuenta con límites ampliados, traducción automática, moderación de imágenes, /resync y entrega prioritaria.",
+      "Tu apoyo mantiene a Orax independiente y funcionando. Este servidor cuenta con límites ampliados, traducción automática, moderación de imágenes, /resync y sincronización de mensajes más rápida.",
     freeDescSupport:
       "Desarrollo Orax de forma independiente desde hace más de 5 años, sin anuncios ni venta de datos. Elijas la cantidad que elijas, desbloqueas todas las ventajas de Orax Plus.",
     bannerFreeSubtitle:
@@ -58,11 +58,11 @@ const es: Translation = {
     compareChannels: "Canales por grupo",
     compareTranslateResync: "Traducción auto y /resync",
     compareImageModeration: "Moderación de imágenes",
-    comparePriority: "Entrega prioritaria",
+    comparePriority: "Sincronización más rápida",
     freeDescVote:
-      "Vota gratis en {provider}, suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, moderación de imágenes, /resync y entrega prioritaria de mensajes.",
+      "Vota gratis en {provider}, suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, moderación de imágenes, /resync y sincronización de mensajes más rápida.",
     freeDescNoVote:
-      "Suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, moderación de imágenes, /resync y entrega prioritaria de mensajes.",
+      "Suscríbete mensualmente o compra de por vida para desbloquear límites más altos, traducción automática, moderación de imágenes, /resync y sincronización de mensajes más rápida.",
     learnMore: "Saber más",
     voteExpiresIn: "Expira en {time}, vuelve a votar para extender tu plan.",
     battleRewardExpiresIn:
@@ -479,7 +479,7 @@ const es: Translation = {
 
   serviceLimits: {
     title: "Límites del servicio",
-    desc: "Los servidores gratuitos pueden tener hasta 2 grupos y vincular hasta 5 canales por grupo. Orax Plus aumenta este servidor a 100 grupos y 50 canales por grupo, y desbloquea traducción automática, entrega prioritaria de mensajes y el comando '/resync'.",
+    desc: "Los servidores gratuitos pueden tener hasta 2 grupos y vincular hasta 5 canales por grupo. Orax Plus aumenta este servidor a 100 grupos y 50 canales por grupo, y desbloquea traducción automática, sincronización de mensajes más rápida y el comando '/resync'.",
     ownedGroupsProgress: "{owned}/{limit} grupos propios",
     channelsProgress: "{name} : {count}/{limit} canales conectados",
   },
@@ -617,7 +617,7 @@ const es: Translation = {
     tierPlusFeature2: "Hasta 50 canales sincronizados por grupo",
     tierPlusFeature3: "Traducción automática",
     tierPlusFeature4: "Comando /resync",
-    tierPlusFeature5: "Entrega prioritaria de mensajes",
+    tierPlusFeature5: "Sincronización de mensajes más rápida",
     tierPlusFeature6: "Soporte prioritario por correo",
     tierPlusFeature7: "Moderación de imágenes (NSFW, violencia, autolesiones)",
     tierPlusCta: "Obtener Orax Plus",

@@ -45,9 +45,9 @@ const en = {
     supportTitle: "Support Orax & unlock Orax Plus",
     supporterTitle: "Thank you for supporting Orax!",
     activeDesc:
-      "This server has the extended Orax Plus limits, auto-translate, image moderation, the /resync command, and priority message delivery.",
+      "This server has the extended Orax Plus limits, auto-translate, image moderation, the /resync command, and faster message sync.",
     supporterActiveDesc:
-      "Your support keeps Orax independent and running smoothly. This server has extended limits, auto-translate, image moderation, /resync, and priority message delivery.",
+      "Your support keeps Orax independent and running smoothly. This server has extended limits, auto-translate, image moderation, /resync, and faster message sync.",
     freeDescSupport:
       "I've been building Orax independently for over 5 years, with no ads or data selling. Whatever amount you choose, you unlock every Orax Plus perk.",
     bannerFreeSubtitle:
@@ -63,11 +63,11 @@ const en = {
     compareChannels: "Channels per group",
     compareTranslateResync: "Auto-translate & /resync",
     compareImageModeration: "Image moderation",
-    comparePriority: "Priority delivery",
+    comparePriority: "Faster message sync",
     freeDescVote:
-      "Vote for free on {provider}, subscribe monthly, or buy lifetime to unlock higher limits, auto-translate, image moderation, /resync, and priority message delivery.",
+      "Vote for free on {provider}, subscribe monthly, or buy lifetime to unlock higher limits, auto-translate, image moderation, /resync, and faster message sync.",
     freeDescNoVote:
-      "Subscribe monthly or buy lifetime to unlock higher limits, auto-translate, image moderation, /resync, and priority message delivery.",
+      "Subscribe monthly or buy lifetime to unlock higher limits, auto-translate, image moderation, /resync, and faster message sync.",
     learnMore: "Learn more",
     voteExpiresIn:
       "Expires in {time}, vote again to extend your plan.",
@@ -472,7 +472,7 @@ const en = {
 
   serviceLimits: {
     title: "Service limits",
-    desc: "Free servers can own up to 2 groups and link up to 5 channels per group. Orax Plus raises this server to 100 groups and 50 channels per group, and unlocks auto-translate, priority message delivery, and the '/resync' command.",
+    desc: "Free servers can own up to 2 groups and link up to 5 channels per group. Orax Plus raises this server to 100 groups and 50 channels per group, and unlocks auto-translate, faster message sync, and the '/resync' command.",
     ownedGroupsProgress: "{owned}/{limit} owned groups",
     channelsProgress: "{name} : {count}/{limit} connected channels",
   },
@@ -608,7 +608,7 @@ const en = {
     tierPlusFeature2: "Up to 50 synced channels per group",
     tierPlusFeature3: "Auto-translate feature",
     tierPlusFeature4: "/resync command",
-    tierPlusFeature5: "Priority message delivery",
+    tierPlusFeature5: "Faster message sync",
     tierPlusFeature6: "Priority email support",
     tierPlusFeature7: "Image moderation (NSFW, violence, self-harm)",
     tierPlusCta: "Get Orax Plus",
