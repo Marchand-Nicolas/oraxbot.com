@@ -5,6 +5,18 @@ import type { OraxPlusPricing } from "../../utils/pricing";
 import type { OraxPlusCustomAmount } from "../../utils/oraxPlus";
 import { t } from "../../utils/i18n";
 
+export const ORAX_THANK_YOU_ROWS = [
+  "Merci Thank you Gracias Danke Grazie Obrigado Arigato Kiitos Bedankt Merci Thank you Gracias Danke Grazie Obrigado",
+  "Dziękuję Teşekkürler Spasibo Shukran Xie Xie Tack Mahalo Efcharisto Dziękuję Teşekkürler Spasibo Shukran Xie Xie Tack",
+  "Gamsahamnida Cảm ơn Terima kasih Salamat Dhanyavaad Asante Děkuji Toda Gamsahamnida Cảm ơn Terima kasih Salamat Dhanyavaad",
+  "Köszönöm Mulțumesc Takk Khob khun Hvala Paldies Ačiū Diolch Köszönöm Mulțumesc Takk Khob khun Hvala Paldies Ačiū",
+] as const;
+
+const MODAL_WORD_ROWS = Array.from(
+  { length: 28 },
+  (_, index) => ORAX_THANK_YOU_ROWS[index % ORAX_THANK_YOU_ROWS.length],
+);
+
 interface OraxPlusSupportModalProps {
   pricing: OraxPlusPricing;
   groupLimit: number;
@@ -187,6 +199,14 @@ export default function OraxPlusSupportModal({
         aria-labelledby="orax-support-modal-title"
         onClick={(event) => event.stopPropagation()}
       >
+        <div className={styles.modalWords} aria-hidden="true">
+          {MODAL_WORD_ROWS.map((row, index) => (
+            <span key={index} className={styles.modalWordRow}>
+              {row}
+            </span>
+          ))}
+        </div>
+
         <button
           className={styles.closeButton}
           type="button"
@@ -203,69 +223,100 @@ export default function OraxPlusSupportModal({
           </svg>
         </button>
 
-        <div className={styles.body}>
-          <div className={styles.leftColumn}>
-            <div>
-              <h2 id="orax-support-modal-title" className={styles.title}>
-                {t("oraxPlus.supportTitle")}
-              </h2>
-              <p className={styles.intro}>
-                {t("oraxPlus.freeDescSupport")}{" "}
-                <a
-                  href="https://docs.oraxbot.com/premium"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {t("oraxPlus.learnMore")}
-                </a>
-              </p>
-            </div>
+        <div className={styles.modalScroll}>
+          <div className={styles.body}>
+            <div className={styles.leftColumn}>
+              <div>
+                <div className={styles.headerRow}>
+                  <div className={styles.logoWrap} aria-hidden="true">
+                    <img
+                      src="/logoshadow.webp"
+                      alt=""
+                      className={styles.logo}
+                      width={60}
+                      height={60}
+                    />
+                  </div>
+                  <h2 id="orax-support-modal-title" className={styles.title}>
+                    {t("oraxPlus.supportTitle")}
+                  </h2>
+                </div>
+                <p className={styles.intro}>
+                  {t("oraxPlus.freeDescSupport")}{" "}
+                  <a
+                    href="https://docs.oraxbot.com/premium"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t("oraxPlus.learnMore")}
+                  </a>
+                </p>
+              </div>
 
             <div className={styles.compareCard}>
-              <table className={styles.compareTable}>
-                <thead>
-                  <tr>
-                    <th aria-label="Feature" />
-                    <th>{t("oraxPlus.compareFree")}</th>
-                    <th className={styles.plusHeader}>
-                      {t("oraxPlus.comparePlus")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>{t("oraxPlus.compareGroups")}</td>
-                    <td>{isActive ? "2" : groupLimit}</td>
-                    <td className={styles.plusCell}>100</td>
-                  </tr>
-                  <tr>
-                    <td>{t("oraxPlus.compareChannels")}</td>
-                    <td>{isActive ? "5" : channelLimit}</td>
-                    <td className={styles.plusCell}>50</td>
-                  </tr>
-                  <tr>
-                    <td>{t("oraxPlus.compareTranslateResync")}</td>
-                    <td>—</td>
-                    <td className={styles.plusCell}>
+              <p className={styles.benefitsHeading}>
+                {t("oraxPlus.comparePlus")}
+              </p>
+              <ul className={styles.benefitsList}>
+                <li className={styles.benefitItem}>
+                  <span className={styles.benefitLabel}>
+                    <span className={styles.checkBadge} aria-hidden="true">
                       <CheckIcon />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>{t("oraxPlus.compareImageModeration")}</td>
-                    <td>—</td>
-                    <td className={styles.plusCell}>
+                    </span>
+                    <span>{t("oraxPlus.compareGroups")}</span>
+                  </span>
+                  <span className={styles.upgradePill}>
+                    <span className={styles.upgradeFrom}>
+                      {isActive ? "2" : groupLimit}
+                    </span>
+                    <span className={styles.upgradeArrow} aria-hidden="true">
+                      →
+                    </span>
+                    <span className={styles.upgradeTo}>100</span>
+                  </span>
+                </li>
+                <li className={styles.benefitItem}>
+                  <span className={styles.benefitLabel}>
+                    <span className={styles.checkBadge} aria-hidden="true">
                       <CheckIcon />
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>{t("oraxPlus.comparePriority")}</td>
-                    <td>—</td>
-                    <td className={styles.plusCell}>
+                    </span>
+                    <span>{t("oraxPlus.compareChannels")}</span>
+                  </span>
+                  <span className={styles.upgradePill}>
+                    <span className={styles.upgradeFrom}>
+                      {isActive ? "5" : channelLimit}
+                    </span>
+                    <span className={styles.upgradeArrow} aria-hidden="true">
+                      →
+                    </span>
+                    <span className={styles.upgradeTo}>50</span>
+                  </span>
+                </li>
+                <li className={styles.benefitItem}>
+                  <span className={styles.benefitLabel}>
+                    <span className={styles.checkBadge} aria-hidden="true">
                       <CheckIcon />
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                    </span>
+                    <span>{t("oraxPlus.compareTranslateResync")}</span>
+                  </span>
+                </li>
+                <li className={styles.benefitItem}>
+                  <span className={styles.benefitLabel}>
+                    <span className={styles.checkBadge} aria-hidden="true">
+                      <CheckIcon />
+                    </span>
+                    <span>{t("oraxPlus.compareImageModeration")}</span>
+                  </span>
+                </li>
+                <li className={styles.benefitItem}>
+                  <span className={styles.benefitLabel}>
+                    <span className={styles.checkBadge} aria-hidden="true">
+                      <CheckIcon />
+                    </span>
+                    <span>{t("oraxPlus.comparePriority")}</span>
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
 
@@ -453,6 +504,7 @@ export default function OraxPlusSupportModal({
           <a href="mailto:support@oraxbot.com">{t("oraxPlus.footnoteLink")}</a>
           {t("oraxPlus.footnoteSuffix")}
         </p>
+        </div>
       </section>
     </div>,
     document.body,

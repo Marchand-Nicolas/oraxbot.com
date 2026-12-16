@@ -19,7 +19,9 @@ import HiddenMenu from "../../../components/ui/hiddenMenu";
 import { notify } from "../../../components/ui/NotificationSystem";
 import OraxPlusPaywallModal from "../../../components/ui/OraxPlusPaywallModal";
 import OraxPlusApplyModal from "../../../components/ui/OraxPlusApplyModal";
-import OraxPlusSupportModal from "../../../components/ui/OraxPlusSupportModal";
+import OraxPlusSupportModal, {
+  ORAX_THANK_YOU_ROWS,
+} from "../../../components/ui/OraxPlusSupportModal";
 import StarIcon from "../../../components/ui/icons/StarIcon";
 import ErrorBoundary from "../../../components/ui/ErrorBoundary";
 import {
@@ -597,17 +599,12 @@ function Dashboard({
 
   const hasPaidAction = Boolean(showMonthlyButton || showLifetimeButton);
 
-  const oraxPlusBannerWordRows = [
-    "Merci Thank you Gracias Danke Grazie Obrigado Arigato Kiitos Bedankt Merci Thank you Gracias Danke Grazie Obrigado",
-    "Dziękuję Teşekkürler Spasibo Shukran Xie Xie Tack Mahalo Efcharisto Dziękuję Teşekkürler Spasibo Shukran Xie Xie Tack",
-    "Gamsahamnida Cảm ơn Terima kasih Salamat Dhanyavaad Asante Děkuji Toda Gamsahamnida Cảm ơn Terima kasih Salamat Dhanyavaad",
-    "Köszönöm Mulțumesc Takk Khob khun Hvala Paldies Ačiū Diolch Köszönöm Mulțumesc Takk Khob khun Hvala Paldies Ačiū",
-  ];
+  const bannerWordRows = [...ORAX_THANK_YOU_ROWS, ...ORAX_THANK_YOU_ROWS];
 
   const oraxPlusPanel = (
     <section className={styles.oraxPlusBanner}>
       <div className={styles.oraxPlusBannerWords} aria-hidden="true">
-        {oraxPlusBannerWordRows.map((row, index) => (
+        {bannerWordRows.map((row, index) => (
           <span key={index} className={styles.oraxPlusBannerWordRow}>
             {row}
           </span>

@@ -268,13 +268,15 @@
 
 .oraxPlusBannerWords {
   position: absolute;
-  inset: -10px -16px;
+  inset: -90px -80px;
   z-index: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 2px;
   overflow: hidden;
+  transform: rotate(-5deg);
+  transform-origin: center;
   pointer-events: none;
   user-select: none;
 }
@@ -289,19 +291,19 @@
   color: rgba(255, 255, 255, 0.24);
 }
 
-.oraxPlusBannerWordRow:nth-child(1) {
+.oraxPlusBannerWordRow:nth-child(4n + 1) {
   transform: translateX(-18px);
 }
 
-.oraxPlusBannerWordRow:nth-child(2) {
+.oraxPlusBannerWordRow:nth-child(4n + 2) {
   transform: translateX(-54px);
 }
 
-.oraxPlusBannerWordRow:nth-child(3) {
+.oraxPlusBannerWordRow:nth-child(4n + 3) {
   transform: translateX(-8px);
 }
 
-.oraxPlusBannerWordRow:nth-child(4) {
+.oraxPlusBannerWordRow:nth-child(4n) {
   transform: translateX(-42px);
 }
 
