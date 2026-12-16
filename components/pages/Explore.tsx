@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "../Header";
 import Footer from "../Footer";
 import GuildIcon from "../GuildIcon";
-import BetaTag from "../ui/BetaTag";
 import SearchableList from "../ui/SearchableList";
 import BackLink from "../ui/BackLink";
 import ChannelIcon from "../ui/icons/ChannelIcon";
@@ -16,10 +15,7 @@ import {
   platformList,
   type PlatformConfig,
 } from "../../utils/platforms";
-import {
-  createTranslator,
-  type LanguageCode,
-} from "../../utils/i18n";
+import { createTranslator, type LanguageCode } from "../../utils/i18n";
 import {
   AUTH_CHANGE_EVENT,
   clearPlatformToken,
@@ -96,7 +92,11 @@ function coverUnit(seed: number): number {
   return value - Math.floor(value);
 }
 
-function coverColor(hue: number, saturation: number, lightness: number): string {
+function coverColor(
+  hue: number,
+  saturation: number,
+  lightness: number,
+): string {
   return `hsl(${Math.round(hue)} ${Math.round(saturation)}% ${Math.round(lightness)}%)`;
 }
 
@@ -236,10 +236,7 @@ export default function Explore({ lang }: ExploreProps) {
   );
 
   const redirectToLogin = useCallback(
-    (
-      action: "publish" | "join" | "vote" | "explore",
-      groupId?: string,
-    ) => {
+    (action: "publish" | "join" | "vote" | "explore", groupId?: string) => {
       const targetParams = new URLSearchParams();
       targetParams.set("action", action);
       if (groupId) {
@@ -363,21 +360,24 @@ export default function Explore({ lang }: ExploreProps) {
     [t],
   );
 
-  const handleShareGroup = useCallback(async (groupId: string) => {
-    if (!groupId) return;
+  const handleShareGroup = useCallback(
+    async (groupId: string) => {
+      if (!groupId) return;
 
-    const groupUrl = `https://oraxbot.com/explore?group=${encodeURIComponent(
-      groupId,
-    )}`;
+      const groupUrl = `https://oraxbot.com/explore?group=${encodeURIComponent(
+        groupId,
+      )}`;
 
-    try {
-      await navigator.clipboard.writeText(groupUrl);
-      setShareMessage(t("explore.groupLinkCopied"));
-    } catch (e) {
-      console.error("Failed to copy group link:", e);
-      setShareMessage(t("explore.failedToCopyLink"));
-    }
-  }, [t]);
+      try {
+        await navigator.clipboard.writeText(groupUrl);
+        setShareMessage(t("explore.groupLinkCopied"));
+      } catch (e) {
+        console.error("Failed to copy group link:", e);
+        setShareMessage(t("explore.failedToCopyLink"));
+      }
+    },
+    [t],
+  );
 
   const handleGroupImageError = useCallback((groupId: string) => {
     if (!groupId) return;
@@ -453,7 +453,9 @@ export default function Explore({ lang }: ExploreProps) {
 
         if (!res.ok || data?.result === false) {
           throw new Error(
-            translateError(data?.message || "Failed to submit vote",               t("explore.failedToSubmitYourVote"),
+            translateError(
+              data?.message || "Failed to submit vote",
+              t("explore.failedToSubmitYourVote"),
             ),
           );
         }
@@ -485,11 +487,8 @@ export default function Explore({ lang }: ExploreProps) {
         console.error(e);
         setVoteError(
           e instanceof Error && e.message
-              ? translateError(
-                  e.message,
-                  t("explore.failedToSubmitYourVote"),
-                )
-              : t("explore.failedToSubmitYourVote"),
+            ? translateError(e.message, t("explore.failedToSubmitYourVote"))
+            : t("explore.failedToSubmitYourVote"),
         );
       } finally {
         setIsVoting(false);
@@ -533,7 +532,9 @@ export default function Explore({ lang }: ExploreProps) {
 
         const data = await res.json();
 
-        const newGroups: ExploreGroup[] = Array.isArray(data.groups) ? data.groups : [];
+        const newGroups: ExploreGroup[] = Array.isArray(data.groups)
+          ? data.groups
+          : [];
         // Avoid duplicates when the same page is loaded twice (e.g. initial load + observer)
         setGroups((prev) => {
           const existingIds = new Set(prev.map((g) => g.id));
@@ -569,7 +570,9 @@ export default function Explore({ lang }: ExploreProps) {
 
     const params = new URLSearchParams(window.location.search);
     const platformSlug = params.get("platform");
-    const platformFromQuery = platformSlug ? getPlatform(platformSlug) : undefined;
+    const platformFromQuery = platformSlug
+      ? getPlatform(platformSlug)
+      : undefined;
     if (platformFromQuery && getPlatformToken(platformFromQuery)) {
       setActivePlatformSession(platformFromQuery);
       setActivePlatform(platformFromQuery);
@@ -627,7 +630,9 @@ export default function Explore({ lang }: ExploreProps) {
     if (!groupId) return;
 
     const platformSlug = stateUrl?.searchParams.get("platform");
-    const platformFromState = platformSlug ? getPlatform(platformSlug) : undefined;
+    const platformFromState = platformSlug
+      ? getPlatform(platformSlug)
+      : undefined;
     const targetPlatform = platformFromState || detectActivePlatform();
     if (!targetPlatform) return;
 
@@ -808,11 +813,14 @@ export default function Explore({ lang }: ExploreProps) {
         if ((userData as { retry_after?: number })?.retry_after) {
           const retryAfter =
             (userData as { retry_after?: number }).retry_after ?? 1;
-          setTimeout(() => {
-            if (!cancelled) {
-              loadVoteCooldown();
-            }
-          }, retryAfter * 1000 + 50);
+          setTimeout(
+            () => {
+              if (!cancelled) {
+                loadVoteCooldown();
+              }
+            },
+            retryAfter * 1000 + 50,
+          );
           return;
         }
 
@@ -910,10 +918,14 @@ export default function Explore({ lang }: ExploreProps) {
 
         if ((userGuilds as unknown as { retry_after?: number })?.retry_after) {
           const retryAfter =
-            (userGuilds as unknown as { retry_after?: number }).retry_after ?? 1;
-          setTimeout(() => {
-            openPublishMenu(token, platform);
-          }, retryAfter * 1000 + 50);
+            (userGuilds as unknown as { retry_after?: number }).retry_after ??
+            1;
+          setTimeout(
+            () => {
+              openPublishMenu(token, platform);
+            },
+            retryAfter * 1000 + 50,
+          );
           return;
         }
 
@@ -972,10 +984,14 @@ export default function Explore({ lang }: ExploreProps) {
 
         if ((userGuilds as unknown as { retry_after?: number })?.retry_after) {
           const retryAfter =
-            (userGuilds as unknown as { retry_after?: number }).retry_after ?? 1;
-          setTimeout(() => {
-            openJoinMenu(groupId, token, platform);
-          }, retryAfter * 1000 + 50);
+            (userGuilds as unknown as { retry_after?: number }).retry_after ??
+            1;
+          setTimeout(
+            () => {
+              openJoinMenu(groupId, token, platform);
+            },
+            retryAfter * 1000 + 50,
+          );
           return;
         }
 
@@ -1035,7 +1051,9 @@ export default function Explore({ lang }: ExploreProps) {
       : stateUrl?.searchParams.get("group") || "";
 
     const platformSlug = stateUrl?.searchParams.get("platform");
-    const platformFromState = platformSlug ? getPlatform(platformSlug) : undefined;
+    const platformFromState = platformSlug
+      ? getPlatform(platformSlug)
+      : undefined;
     const platform =
       platformFromState || detectActivePlatform() || getPlatform("discord");
     if (!platform) return;
@@ -1080,7 +1098,7 @@ export default function Explore({ lang }: ExploreProps) {
       } catch (e) {
         console.error(e);
         if (isJoinState) {
-           setJoinError(t("explore.authenticationFailed"));
+          setJoinError(t("explore.authenticationFailed"));
         }
         router.replace("/explore", undefined, { shallow: true });
       } finally {
@@ -1109,7 +1127,9 @@ export default function Explore({ lang }: ExploreProps) {
 
     const groupIdFromQuery = params.get("group") || "";
     const platformSlug = params.get("platform");
-    const platformFromQuery = platformSlug ? getPlatform(platformSlug) : undefined;
+    const platformFromQuery = platformSlug
+      ? getPlatform(platformSlug)
+      : undefined;
 
     const session = resolveCurrentSession(platformFromQuery);
     if (!session) return;
@@ -1343,9 +1363,7 @@ export default function Explore({ lang }: ExploreProps) {
         console.error(e);
         if (!cancelled) {
           setViewGroupServers([]);
-          setViewGroupServersError(
-            t("explore.failedToLoadServers"),
-          );
+          setViewGroupServersError(t("explore.failedToLoadServers"));
         }
       } finally {
         if (!cancelled) {
@@ -1381,8 +1399,7 @@ export default function Explore({ lang }: ExploreProps) {
         return;
       }
 
-      const matches: Record<string, { guildId: string; platform: string }> =
-        {};
+      const matches: Record<string, { guildId: string; platform: string }> = {};
 
       await Promise.all(
         sessions.map(async ({ platform, token }) => {
@@ -1418,7 +1435,10 @@ export default function Explore({ lang }: ExploreProps) {
                   };
                 }
               } catch (e) {
-                console.error("Failed to load owned groups for explore edit:", e);
+                console.error(
+                  "Failed to load owned groups for explore edit:",
+                  e,
+                );
               }
             }),
           );
@@ -1463,7 +1483,7 @@ export default function Explore({ lang }: ExploreProps) {
 
   const handleSubmitJoinProposal = async () => {
     if (!joinGroupId || !joinSelectedGuildId || !joinSelectedChannelId) {
-        setJoinError(t("explore.selectServerChannelFirst"));
+      setJoinError(t("explore.selectServerChannelFirst"));
       return;
     }
 
@@ -1492,16 +1512,19 @@ export default function Explore({ lang }: ExploreProps) {
 
       const data = await res.json();
       if (!res.ok || data?.error) {
-         throw new Error(
-           translateError(data?.error || "Failed to send proposal", t("explore.failedToSendProposal")),
-         );
+        throw new Error(
+          translateError(
+            data?.error || "Failed to send proposal",
+            t("explore.failedToSendProposal"),
+          ),
+        );
       }
 
-       setJoinSuccess(t("explore.proposalSent"));
+      setJoinSuccess(t("explore.proposalSent"));
       setJoinStep(3);
     } catch (e) {
       console.error(e);
-       setJoinError(t("explore.failedToSendYourProposal"));
+      setJoinError(t("explore.failedToSendYourProposal"));
     } finally {
       setIsJoinSubmitting(false);
     }
@@ -1523,13 +1546,8 @@ export default function Explore({ lang }: ExploreProps) {
       <Header theme="dark" lang={lang} />
       <main className={styles.main}>
         <section className={styles.header}>
-          <h1 className={styles.title}>
-            {t("explore.pageTitle")}
-            <BetaTag />
-          </h1>
-          <p className={styles.subtitle}>
-            {t("explore.pageSubtitle")}
-          </p>
+          <h1 className={styles.title}>{t("explore.pageTitle")}</h1>
+          <p className={styles.subtitle}>{t("explore.pageSubtitle")}</p>
           <button
             type="button"
             className={styles.publishButton}
@@ -1627,10 +1645,16 @@ export default function Explore({ lang }: ExploreProps) {
                 )}
                 <div className="line">
                   <p className={styles.cardMeta}>
-                    <span>{t("explore.servers", { count: group.server_count || 0 })}</span>
+                    <span>
+                      {t("explore.servers", { count: group.server_count || 0 })}
+                    </span>
                   </p>
                   <p className={styles.cardMeta}>
-                    <span>{t("explore.messagesThisMonth", { count: group.message_count || 0 })}</span>
+                    <span>
+                      {t("explore.messagesThisMonth", {
+                        count: group.message_count || 0,
+                      })}
+                    </span>
                   </p>
                 </div>
               </div>
@@ -1645,7 +1669,9 @@ export default function Explore({ lang }: ExploreProps) {
 
         <div ref={sentinelRef} className={styles.sentinel} />
 
-        {isLoading && <p className={styles.loading}>{t("explore.loadingMore")}</p>}
+        {isLoading && (
+          <p className={styles.loading}>{t("explore.loadingMore")}</p>
+        )}
 
         {!hasMore && groups.length > 0 && (
           <p className={styles.end}>{t("explore.reachedEnd")}</p>
@@ -1680,13 +1706,21 @@ export default function Explore({ lang }: ExploreProps) {
                   {(viewGroup.server_count || viewGroup.member_count) && (
                     <p className={styles.groupMeta}>
                       {viewGroup.server_count ? (
-                        <span>{t("explore.servers", { count: viewGroup.server_count })}</span>
+                        <span>
+                          {t("explore.servers", {
+                            count: viewGroup.server_count,
+                          })}
+                        </span>
                       ) : null}
                       {viewGroup.server_count && viewGroup.member_count ? (
                         <span className={styles.dot}>•</span>
                       ) : null}
                       {viewGroup.member_count ? (
-                        <span>{t("explore.members", { count: viewGroup.member_count })}</span>
+                        <span>
+                          {t("explore.members", {
+                            count: viewGroup.member_count,
+                          })}
+                        </span>
                       ) : null}
                     </p>
                   )}
@@ -1697,7 +1731,9 @@ export default function Explore({ lang }: ExploreProps) {
                   )}
 
                   <div className={styles.publicServersSection}>
-                    <h3 className={styles.publicServersTitle}>{t("explore.serversTitle")}</h3>
+                    <h3 className={styles.publicServersTitle}>
+                      {t("explore.serversTitle")}
+                    </h3>
 
                     {isViewGroupServersLoading && (
                       <p className={styles.publicServersLoading}>
@@ -1780,13 +1816,11 @@ export default function Explore({ lang }: ExploreProps) {
                                     rel="noreferrer"
                                     className={styles.publicServerInvite}
                                   >
-                                     {t("explore.join")}
-
+                                    {t("explore.join")}
                                   </a>
                                 ) : (
                                   <span className={styles.publicServerNoInvite}>
-                                     {t("explore.noInvite")}
-
+                                    {t("explore.noInvite")}
                                   </span>
                                 )}
                               </div>
@@ -1821,8 +1855,7 @@ export default function Explore({ lang }: ExploreProps) {
                   className={styles.groupCloseMobile}
                   onClick={closeViewGroup}
                 >
-                   {t("explore.close")}
-
+                  {t("explore.close")}
                 </button>
                 <button
                   type="button"
@@ -1837,15 +1870,15 @@ export default function Explore({ lang }: ExploreProps) {
                   }
                 >
                   {isVoting
-                     ? t("explore.voting")
-                     : voteCooldownSeconds > 0
-                       ? t("explore.voteIn", {
-                           time: formatVoteCountdown(voteCooldownSeconds),
-                           count: Number(viewGroup?.vote) || 0,
-                         })
-                       : t("explore.vote", {
-                           count: Number(viewGroup?.vote) || 0,
-                         })}
+                    ? t("explore.voting")
+                    : voteCooldownSeconds > 0
+                      ? t("explore.voteIn", {
+                          time: formatVoteCountdown(voteCooldownSeconds),
+                          count: Number(viewGroup?.vote) || 0,
+                        })
+                      : t("explore.vote", {
+                          count: Number(viewGroup?.vote) || 0,
+                        })}
                 </button>
                 <button
                   type="button"
@@ -1867,8 +1900,7 @@ export default function Explore({ lang }: ExploreProps) {
                       d="M9 8.25H7.5a2.25 2.25 0 0 0-2.25 2.25v9a2.25 2.25 0 0 0 2.25 2.25h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25H15m0-3-3-3m0 0-3 3m3-3V15"
                     />
                   </svg>
-                   {t("explore.share")}
-
+                  {t("explore.share")}
                 </button>
                 <button
                   type="button"
@@ -1876,8 +1908,7 @@ export default function Explore({ lang }: ExploreProps) {
                   onClick={closeViewGroup}
                   id="desktop"
                 >
-                   {t("explore.close")}
-
+                  {t("explore.close")}
                 </button>
                 {editableGroups[String(viewGroup.id)] && (
                   <button
@@ -1885,8 +1916,7 @@ export default function Explore({ lang }: ExploreProps) {
                     className={styles.groupEditButton}
                     onClick={() => handleEditGroup(viewGroup.id)}
                   >
-                     {t("explore.edit")}
-
+                    {t("explore.edit")}
                   </button>
                 )}
                 <button
@@ -1898,11 +1928,13 @@ export default function Explore({ lang }: ExploreProps) {
                   }}
                   disabled={isAuthLoading}
                 >
-                   {isAuthLoading
-                     ? t("explore.connecting", {
-                         platform: activePlatform ? ` ${activePlatform.label}` : "",
-                       })
-                     : t("explore.joinGroup")}
+                  {isAuthLoading
+                    ? t("explore.connecting", {
+                        platform: activePlatform
+                          ? ` ${activePlatform.label}`
+                          : "",
+                      })
+                    : t("explore.joinGroup")}
                 </button>
               </div>
             </div>
@@ -1956,7 +1988,7 @@ export default function Explore({ lang }: ExploreProps) {
                           <span className={styles.guildName}>{g.name}</span>
                         </button>
                       ) : null,
-                     )}
+                    )}
                     {guilds.length === 0 && (
                       <p className={styles.empty}>
                         {t("explore.noServersFound", {
@@ -1981,9 +2013,7 @@ export default function Explore({ lang }: ExploreProps) {
                       }}
                     />
                     <h2>{t("explore.selectGroup")}</h2>
-                    <p>
-                      {t("explore.selectGroupDescription")}
-                    </p>
+                    <p>{t("explore.selectGroupDescription")}</p>
                   </div>
                   <SearchableList
                     items={ownedGroups}
@@ -2059,7 +2089,7 @@ export default function Explore({ lang }: ExploreProps) {
                           <span className={styles.guildName}>{g.name}</span>
                         </button>
                       ) : null,
-                     )}
+                    )}
                     {guilds.length === 0 && (
                       <p className={styles.empty}>
                         {t("explore.noServersFound", {
@@ -2086,16 +2116,16 @@ export default function Explore({ lang }: ExploreProps) {
                       }}
                     />
                     <h2>{t("explore.selectChannel")}</h2>
-                    <p>
-                       {t("explore.selectChannelDescription")}
-                    </p>
+                    <p>{t("explore.selectChannelDescription")}</p>
                   </div>
 
                   <SearchableList
                     items={joinChannels}
                     getKey={(channel) => channel.id}
                     getLabel={(channel) => channel.name}
-                    renderIcon={(channel) => <ChannelIcon type={channel.type} />}
+                    renderIcon={(channel) => (
+                      <ChannelIcon type={channel.type} />
+                    )}
                     onSelect={(channel) => {
                       setJoinSelectedChannelId(channel.id);
                       setJoinStep(3);
@@ -2124,9 +2154,7 @@ export default function Explore({ lang }: ExploreProps) {
                       }}
                     />
                     <h2>{t("explore.writeProposal")}</h2>
-                    <p>
-                       {t("explore.proposalDescription")}
-                    </p>
+                    <p>{t("explore.proposalDescription")}</p>
                   </div>
 
                   <textarea
@@ -2152,9 +2180,9 @@ export default function Explore({ lang }: ExploreProps) {
                         onClick={handleSubmitJoinProposal}
                         disabled={isJoinSubmitting || !joinSelectedChannelId}
                       >
-                          {isJoinSubmitting
-                           ? t("explore.sendingProposal")
-                           : t("explore.sendProposal")}
+                        {isJoinSubmitting
+                          ? t("explore.sendingProposal")
+                          : t("explore.sendProposal")}
                       </button>
                     </div>
                   )}
