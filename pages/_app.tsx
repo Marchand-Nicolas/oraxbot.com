@@ -2,7 +2,7 @@ import "../styles/globals.css";
 import ErrorBoundary from "../components/ui/ErrorBoundary";
 import { useEffect } from "react";
 import type { AppType } from "next/app";
-import { Analytics } from "@vercel/analytics/next";
+import Analytics from "../components/Analytics";
 import { ScrollProvider } from "../utils/ScrollContext";
 import NotificationSystem from "../components/ui/NotificationSystem";
 import initializeGlobalErrorHandling from "../utils/globalErrorHandler";
