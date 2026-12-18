@@ -127,8 +127,8 @@ const es: Translation = {
     voteOpenedDesc:
       "Orax Plus se activará automáticamente cuando Top.gg envíe el voto.",
     voteSetupFailedTitle: "Error al preparar el voto",
-    retrievingVote: "Recuperando tu voto…",
-    activatedFluxerDesc: "Tu voto se ha aplicado a este servidor.",
+    retrievingVote: "Esperando tu voto o bump en FluxerList…",
+    activatedFluxerDesc: "Gracias a tu apoyo en FluxerList, tienes Orax Plus durante 7 días.",
     voteActivationFailedTitle: "Error de activación del voto",
     groupLimitTitle: "Límite de grupos alcanzado",
     groupLimitDesc:
@@ -543,7 +543,7 @@ const es: Translation = {
 
   vote: {
     topgg: "Votar en Top.gg",
-    fluxerlist: "Votar en Fluxerlist",
+    fluxerlist: "Votar o hacer bump en FluxerList",
   },
 
   time: {

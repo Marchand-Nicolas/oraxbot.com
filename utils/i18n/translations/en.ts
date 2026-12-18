@@ -134,8 +134,8 @@ const en = {
     voteOpenedDesc:
       "Orax Plus will activate automatically when Top.gg sends the vote.",
     voteSetupFailedTitle: "Vote setup failed",
-    retrievingVote: "Retrieving your vote…",
-    activatedFluxerDesc: "Your vote was applied to this server.",
+    retrievingVote: "Waiting for your vote or bump on FluxerList…",
+    activatedFluxerDesc: "Your support on FluxerList unlocked Orax Plus for 7 days.",
     voteActivationFailedTitle: "Vote activation failed",
     groupLimitTitle: "Group limit reached",
     groupLimitDesc:
@@ -531,7 +531,7 @@ const en = {
 
   vote: {
     topgg: "Vote on Top.gg",
-    fluxerlist: "Vote on Fluxerlist",
+    fluxerlist: "Vote or bump on FluxerList",
   },
 
   time: {

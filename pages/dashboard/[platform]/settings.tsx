@@ -425,7 +425,6 @@ function SelfHostedFluxerSection({
   const [instance, setInstance] = useState<SelfHostedInstanceData | null>(null);
   const [oraxPlusActive, setOraxPlusActive] = useState<boolean>(false);
   const [oraxPlusSource, setOraxPlusSource] = useState<string | null>(null);
-  const [hasVotedFluxerlist, setHasVotedFluxerlist] = useState<boolean>(false);
   const [originUrl, setOriginUrl] = useState<string>("");
   const [botToken, setBotToken] = useState<string>("");
   const [loadingInstance, setLoadingInstance] = useState<boolean>(true);
@@ -465,7 +464,6 @@ function SelfHostedFluxerSection({
         if (res.result) {
           setOraxPlusActive(Boolean(res.oraxPlusActive));
           setOraxPlusSource(res.oraxPlusSource ?? null);
-          setHasVotedFluxerlist(Boolean(res.hasVotedFluxerlist));
           setInstance(res.instance || null);
           setOriginUrl(res.instance?.originUrl || "");
           setBotToken("");
@@ -481,16 +479,10 @@ function SelfHostedFluxerSection({
   }, []);
 
   async function handleVoteUnlock() {
-    const res = await startOraxPlusVote(
-      "0",
-      platform,
-      "dashboard",
-      hasVotedFluxerlist,
-    );
+    const res = await startOraxPlusVote("0", platform);
     if (res.activated) {
       setOraxPlusActive(true);
       setOraxPlusSource(voteSource);
-      setHasVotedFluxerlist(true);
       onServerApplied();
     }
   }

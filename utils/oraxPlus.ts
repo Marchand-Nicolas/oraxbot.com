@@ -87,18 +87,12 @@ export async function startOraxPlusVote(
   guildId: string,
   platform?: PlatformConfig,
   origin: OraxPlusOrigin = "dashboard",
-  hasVotedFluxerlist?: boolean,
 ): Promise<OraxPlusVoteResult> {
   const provider = platform?.vote?.provider;
 
   if (provider === "fluxerlist") {
     if (fluxerlistVoteAttempt) return fluxerlistVoteAttempt;
-    fluxerlistVoteAttempt = startFluxerlistVote(
-      guildId,
-      platform!,
-      origin,
-      hasVotedFluxerlist,
-    ).finally(() => {
+    fluxerlistVoteAttempt = startFluxerlistVote(guildId, platform!, origin).finally(() => {
       fluxerlistVoteAttempt = null;
     });
     return fluxerlistVoteAttempt;
@@ -195,32 +189,8 @@ async function startFluxerlistVote(
   guildId: string,
   platform: PlatformConfig,
   origin: OraxPlusOrigin,
-  hasVotedFluxerlist?: boolean,
 ): Promise<OraxPlusVoteResult> {
-  let votedBefore = hasVotedFluxerlist;
-
-  if (votedBefore === undefined) {
-    const voteWindow = window.open("about:blank", "_blank");
-    try {
-      const status = await getOraxPlusStatus(guildId, platform);
-      votedBefore = status?.hasVotedFluxerlist;
-    } catch {
-      votedBefore = false;
-    }
-    const voteUrl = votedBefore
-      ? config.fblVoteUrl
-      : platform.vote?.url || config.fluxerlistVoteUrl;
-    if (voteWindow) {
-      voteWindow.location.href = voteUrl;
-    } else {
-      window.open(voteUrl, "_blank");
-    }
-  } else {
-    const voteUrl = votedBefore
-      ? config.fblVoteUrl
-      : platform.vote?.url || config.fluxerlistVoteUrl;
-    window.open(voteUrl, "_blank");
-  }
+  window.open(platform.vote?.url || config.fluxerlistVoteUrl, "_blank");
 
   const controller = new AbortController();
   const { signal } = controller;

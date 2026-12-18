@@ -128,8 +128,8 @@ const fr: Translation = {
     voteOpenedDesc:
       "Orax Plus s'activera automatiquement dès que votre vote sera détecté.",
     voteSetupFailedTitle: "Échec de la préparation du vote",
-    retrievingVote: "Récupération de votre vote…",
-    activatedFluxerDesc: "Votre vote a été appliqué à ce serveur.",
+    retrievingVote: "En attente de votre vote ou bump sur FluxerList…",
+    activatedFluxerDesc: "Orax Plus est actif pour 7 jours grâce à votre soutien sur FluxerList.",
     voteActivationFailedTitle: "Échec de l'activation du vote",
     groupLimitTitle: "Limite de groupes atteinte",
     groupLimitDesc:
@@ -555,7 +555,7 @@ const fr: Translation = {
 
   vote: {
     topgg: "Voter sur Botillon",
-    fluxerlist: "Voter sur Fluxerlist",
+    fluxerlist: "Voter ou bumper sur FluxerList",
   },
 
   time: {

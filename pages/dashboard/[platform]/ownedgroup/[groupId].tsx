@@ -202,12 +202,7 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
   const startOraxPlusVote = async (origin: OraxPlusOrigin = "translation") => {
     if (!guildId || !platform) return;
 
-    const result = await startVote(
-      guildId,
-      platform,
-      origin,
-      oraxPlus?.hasVotedFluxerlist,
-    );
+    const result = await startVote(guildId, platform, origin);
     if (result.activated) refreshOraxPlusStatus();
     if (result.voteOpened) {
       startVotePolling(oraxPlus?.entitlement?.expiresAt || null);

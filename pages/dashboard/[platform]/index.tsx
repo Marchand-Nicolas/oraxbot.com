@@ -363,12 +363,7 @@ function Dashboard({
   });
 
   async function startOraxPlusVote(origin: OraxPlusOrigin = "dashboard") {
-    const result = await startVote(
-      guildId as string,
-      platform,
-      origin,
-      oraxPlus?.hasVotedFluxerlist,
-    );
+    const result = await startVote(guildId as string, platform, origin);
 
     if (result.activated) {
       setRefreshGuildDatas(true);
