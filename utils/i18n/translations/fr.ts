@@ -776,7 +776,7 @@ const fr: Translation = {
     noOwnedGroups: "Ce serveur ne possède encore aucun groupe.",
     selectChannel: "Sélectionner un salon",
     selectChannelDescription:
-      "Choisissez le salon où votre proposition sera envoyée.",
+      "Choisissez le salon que vous souhaitez connecter à ce groupe.",
     noChannelsFound: "Aucun salon disponible trouvé pour ce serveur.",
     searchGroups: "Rechercher un groupe…",
     searchChannels: "Rechercher un salon…",

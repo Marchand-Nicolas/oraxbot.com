@@ -748,7 +748,7 @@ const en = {
       "Choose one of your groups on this server to configure on the explore page.",
     noOwnedGroups: "This server does not own any group yet.",
     selectChannel: "Select a channel",
-    selectChannelDescription: "Choose the channel where your proposal should be sent.",
+    selectChannelDescription: "Choose the channel you want to connect to this group.",
     noChannelsFound: "No available channels found for this server.",
     searchGroups: "Search groups…",
     searchChannels: "Search channels…",

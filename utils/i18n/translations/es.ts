@@ -761,7 +761,7 @@ const es: Translation = {
       "Elige uno de tus grupos en este servidor para configurarlo en la página de exploración.",
     noOwnedGroups: "Este servidor aún no tiene ningún grupo.",
     selectChannel: "Selecciona un canal",
-    selectChannelDescription: "Elige el canal donde se enviará tu propuesta.",
+    selectChannelDescription: "Elige el canal que quieres conectar a este grupo.",
     noChannelsFound: "No se encontraron canales disponibles para este servidor.",
     searchGroups: "Buscar grupos…",
     searchChannels: "Buscar canales…",
