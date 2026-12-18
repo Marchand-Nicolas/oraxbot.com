@@ -1,5 +1,7 @@
 import { useEffect, useState, type ChangeEvent } from "react";
 import config from "../../../../utils/config.json";
+import { useGuildChannels } from "../../../../hooks/useGuildChannels";
+import ChannelCreator from "../../../ui/ChannelCreator";
 import styles from "../../../../styles/components/dashboard/groupSettings/settings.module.css";
 import { platformApi } from "../../../../utils/platformApi";
 import {
@@ -36,8 +38,8 @@ const OptionsField = ({
 }: OptionsFieldProps) => {
   const groupSettings = useOptionalGroupSettings();
   const [channelValue, setChannelValue] = useState("");
-  const [fetchedOptions, setFetchedOptions] = useState<Option[]>([]);
-  const availableOptions = options.length > 0 ? options : fetchedOptions;
+  const { channels, creation } = useGuildChannels(options.length || !fieldName ? undefined : guildId);
+  const availableOptions: Option[] = options.length ? options : channels;
   const fieldValue = channelId
     ? channelValue
     : getSettingString(groupSettings?.settings ?? {}, fieldName);
@@ -57,23 +59,7 @@ const OptionsField = ({
         );
       });
     }
-
-    // Fetch dynamic options if not provided
-    if (options.length === 0) {
-      platformApi<{ result?: { id: string; name: string }[] }>(
-        `${config.apiV2}get_guild_channels`,
-        {
-          guildId,
-        },
-      )
-        .then((res) => {
-          setFetchedOptions(
-            (res.result || []).map((c) => ({ id: c.id, name: c.name })),
-          );
-        });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [guildId, channelId, fieldName, options.length === 0]);
+  }, [guildId, channelId, fieldName]);
 
   const handleChange = (value: string) => {
     if (channelId) {
@@ -101,6 +87,7 @@ const OptionsField = ({
       <select
         className={styles.selectInput}
         value={fieldValue}
+        disabled={creation?.creating}
         onChange={(e: ChangeEvent<HTMLSelectElement>) =>
           handleChange(e.target.value)
         }
@@ -113,6 +100,7 @@ const OptionsField = ({
           </option>
         ))}
       </select>
+      <ChannelCreator creation={creation} onSelect={({ id }) => handleChange(id)} />
     </>
   );
 };

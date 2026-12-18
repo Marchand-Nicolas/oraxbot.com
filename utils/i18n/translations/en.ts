@@ -840,6 +840,8 @@ const en = {
     searchChannels: "Search channels…",
     noChannelAvailable: "No channel available on this server.",
     noChannelMatches: "No channel matches your search.",
+    createChannel: "Create a channel",
+    createChannelFailed: "Could not create the channel. Please try again.",
     addBotButton: "You must add Orax to your server to continue",
     expiredTitle: "The invitation link has expired",
     selectServerSubtitle: "Select a server to join the group.",

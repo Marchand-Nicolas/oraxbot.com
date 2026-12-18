@@ -1,0 +1,38 @@
+.creator {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .creator,
+  .creator button {
+    width: 100%;
+  }
+}
+
+.creator button {
+  color: white;
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid #ffffff30;
+  border-radius: 10px;
+  background: #ffffff10;
+}
+
+.creator button:enabled {
+  cursor: pointer;
+}
+
+.creator button:hover:enabled {
+  background: #ffffff24;
+}
+
+.creator button:disabled {
+  opacity: 0.55;
+}
+
+.creator span {
+  flex-basis: 100%;
+  color: #ffbaba;
+}

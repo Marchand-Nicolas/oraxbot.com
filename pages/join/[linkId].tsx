@@ -10,7 +10,8 @@ import OraxPlusPaywallModal from "../../components/ui/OraxPlusPaywallModal";
 import SearchableList from "../../components/ui/SearchableList";
 import BackLink from "../../components/ui/BackLink";
 import UserMenu from "../../components/dashboard/UserMenu";
-import ChannelIcon from "../../components/ui/icons/ChannelIcon";
+import GuildChannelList from "../../components/ui/GuildChannelList";
+import { useGuildChannels } from "../../hooks/useGuildChannels";
 import GuildIcon from "../../components/GuildIcon";
 import {
   openTopggVote,
@@ -333,11 +334,9 @@ export default function JoinGroup({
   const [botPresenceByGuild, setBotPresenceByGuild] = useState<
     Record<string, boolean>
   >({});
-  const [loadingChannels, setLoadingChannels] = useState(false);
   const [group, setGroup] = useState<Record<string, unknown>>(() =>
     preview.found ? { result: true, name: preview.name } : {},
   );
-  const [channels, setChannels] = useState<{ result?: Channel[] }>({});
   const [joiningChannelId, setJoiningChannelId] = useState<string | null>(
     null,
   );
@@ -476,40 +475,11 @@ export default function JoinGroup({
     return () => controller.abort();
   }, [adminGuildIdsKey, loggedIn, platform]);
 
-  useEffect(() => {
-    setChannels({});
-    if (!platform || !loggedIn || !guildId) {
-      setLoadingChannels(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    setLoadingChannels(true);
-    fetch(`${config.apiV2}get_guild_channels`, {
-      method: "POST",
-      body: JSON.stringify({ guildId, platform: platform.slug }),
-      headers: {
-        "Content-Type": "application/json",
-      },
-      signal: controller.signal,
-    })
-      .then((res) => res.json())
-      .then((res: { result?: Channel[] }) => {
-        if (controller.signal.aborted) return;
-        setChannels(res);
-        setLoadingChannels(false);
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setLoadingChannels(false);
-      });
-
-    return () => controller.abort();
-  }, [platform, guildId, loggedIn]);
+  const channels = useGuildChannels(platform && loggedIn ? guildId : undefined, platform);
 
   function handlePlatformChange(slug: string) {
     if (slug === platformSlug) return;
     setPlatformSlug(slug);
-    setChannels({});
     setBotPresenceByGuild({});
     if (guildId) router.replace(`/join/${linkId}`);
   }
@@ -532,7 +502,6 @@ export default function JoinGroup({
 
   // UserMenu has already cleared the token, so fall back to the login view.
   function handleLogout() {
-    setChannels({});
     setBotPresenceByGuild({});
     reloadAuth();
     if (guildId) router.replace(`/join/${linkId}`);
@@ -725,7 +694,7 @@ export default function JoinGroup({
             </div>
           </div>
         ) : guildId ? (
-          loadingChannels || channels.result ? (
+          !channels.failed ? (
             <div className={styles.channelStep}>
               <div className={styles.channelContent}>
                 <BackLink
@@ -745,21 +714,11 @@ export default function JoinGroup({
                     <p>{channelDescription}</p>
                   </div>
                 </div>
-                <SearchableList
-                  key={`channels-${guildId}`}
-                  items={channels.result ?? []}
-                  getKey={(channel) => channel.id}
-                  getLabel={(channel) => channel.name}
-                  renderIcon={(channel) => <ChannelIcon type={channel.type} />}
+                <GuildChannelList
+                  key={guildId}
+                  source={channels}
                   onSelect={joinChannel}
-                  loading={loadingChannels}
-                  loadingText={t("join.loadingChannels")}
                   pendingKey={joiningChannelId}
-                  searchPlaceholder={t("join.searchChannels")}
-                  emptyText={t("join.noChannelAvailable")}
-                  noResultsText={t("join.noChannelMatches")}
-                  clearSearchLabel={t("join.clearSearch")}
-                  autoFocus
                 />
               </div>
             </div>

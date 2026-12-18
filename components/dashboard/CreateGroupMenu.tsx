@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useGuildChannels } from "../../hooks/useGuildChannels";
 import styles from "../../styles/components/dashboard/CreateGroupMenu.module.css";
 import { unmountRoot } from "../../utils/reactRoot";
 import { platformApi } from "../../utils/platformApi";
@@ -6,8 +7,7 @@ import type { Channel, OraxPlusStatus } from "../../types";
 import type { PlatformConfig } from "../../utils/platforms";
 import { t } from "../../utils/i18n";
 import ActionModal from "../ui/ActionModal";
-import SearchableList from "../ui/SearchableList";
-import ChannelIcon from "../ui/icons/ChannelIcon";
+import GuildChannelList from "../ui/GuildChannelList";
 
 interface CreateGroupMenuProps {
   guildId: string | string[] | undefined;
@@ -28,24 +28,8 @@ export default function CreateGroupMenu(props: CreateGroupMenuProps) {
   const [group, setGroup] = useState<CreatedGroup | null>(null);
   const [creating, setCreating] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
-  const [channels, setChannels] = useState<Channel[] | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const channels = useGuildChannels(group ? guildId : undefined, platform);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!group || loadFailed) return;
-    const controller = new AbortController();
-    platformApi<{ result: Channel[] }>("get_guild_channels", { guildId }, {
-      platform,
-      signal: controller.signal,
-    }).then(({ result }) => {
-      if (Array.isArray(result)) setChannels(result);
-      else setLoadFailed(true);
-    }).catch(() => {
-      if (!controller.signal.aborted) setLoadFailed(true);
-    });
-    return () => controller.abort();
-  }, [group, guildId, platform, loadFailed]);
 
   function close() {
     unmountRoot(document.getElementById("menu"));
@@ -104,31 +88,12 @@ export default function CreateGroupMenu(props: CreateGroupMenuProps) {
     <ActionModal
       title={group ? t("createGroup.successDesc") : t("createGroup.title")}
       onClose={close}
-      busy={creating || pending !== null}
+      busy={creating || pending !== null || channels.creation?.creating}
       description={group ? (
         <div className={styles.step}>
           <p>{t("createGroup.firstChannel", { name: name.trim() })}</p>
           {error && <p role="alert" className={styles.error}>{error}</p>}
-          {loadFailed ? (
-            <p role="alert" className={styles.error}>{t("createGroup.channelLoadFailedDesc")}</p>
-          ) : (
-            <SearchableList
-              items={channels ?? []}
-              getKey={(channel) => channel.id}
-              getLabel={(channel) => channel.name}
-              renderIcon={(channel) => <ChannelIcon type={channel.type} />}
-              onSelect={connect}
-              loading={channels === null}
-              loadingText={t("join.loadingChannels")}
-              pendingKey={pending}
-              minItemsForSearch={1}
-              searchPlaceholder={t("join.searchChannels")}
-              emptyText={t("join.noChannelAvailable")}
-              noResultsText={t("join.noChannelMatches")}
-              clearSearchLabel={t("join.clearSearch")}
-              autoFocus
-            />
-          )}
+          <GuildChannelList source={channels} onSelect={connect} pendingKey={pending} minItemsForSearch={1} />
         </div>
       ) : (
         <form className={styles.step} onSubmit={(event) => {
@@ -146,7 +111,7 @@ export default function CreateGroupMenu(props: CreateGroupMenuProps) {
       )}
       actions={group ? [
         { label: t("createGroup.skip"), onClick: close },
-        ...(loadFailed ? [{ label: t("createGroup.retry"), onClick: () => setLoadFailed(false) }] : []),
+        ...(channels.failed ? [{ label: t("createGroup.retry"), onClick: channels.retry }] : []),
       ] : [
         { label: t("common.cancel"), onClick: close },
         {

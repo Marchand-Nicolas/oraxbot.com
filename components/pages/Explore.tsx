@@ -4,7 +4,8 @@ import Footer from "../Footer";
 import GuildIcon from "../GuildIcon";
 import SearchableList from "../ui/SearchableList";
 import BackLink from "../ui/BackLink";
-import ChannelIcon from "../ui/icons/ChannelIcon";
+import GuildChannelList from "../ui/GuildChannelList";
+import { useGuildChannels } from "../../hooks/useGuildChannels";
 import LocalizedHead from "../LocalizedHead";
 import styles from "../../styles/Explore.module.css";
 import config from "../../utils/config.json";
@@ -31,7 +32,6 @@ import {
 import type {
   DiscordGuild,
   ExploreGroup,
-  LinkedChannel,
   OwnedGroup,
   PublicServer,
 } from "../../types";
@@ -71,10 +71,6 @@ interface PublicServersResponse {
 
 interface OwnedGroupsResponse {
   ownedGroups?: OwnedGroup[];
-}
-
-interface GuildChannelsResponse {
-  result?: LinkedChannel[];
 }
 
 interface ApiErrorResponse {
@@ -209,8 +205,6 @@ export default function Explore({ lang }: ExploreProps) {
   const [joinStep, setJoinStep] = useState(1); // 1 = guild, 2 = channel, 3 = proposal
   const [joinGroupId, setJoinGroupId] = useState("");
   const [joinSelectedGuildId, setJoinSelectedGuildId] = useState("");
-  const [joinChannels, setJoinChannels] = useState<LinkedChannel[]>([]);
-  const [isJoinChannelsLoading, setIsJoinChannelsLoading] = useState(false);
   const [joinSelectedChannelId, setJoinSelectedChannelId] = useState("");
   const [joinDescription, setJoinDescription] = useState("");
   const [isJoinSubmitting, setIsJoinSubmitting] = useState(false);
@@ -1024,7 +1018,6 @@ export default function Explore({ lang }: ExploreProps) {
 
         setJoinGroupId(groupId);
         setJoinSelectedGuildId("");
-        setJoinChannels([]);
         setJoinSelectedChannelId("");
         setJoinDescription("");
         setJoinError("");
@@ -1256,63 +1249,16 @@ export default function Explore({ lang }: ExploreProps) {
     unlockScroll();
   };
 
-  useEffect(() => {
-    async function loadGuildChannels() {
-      if (!joinSelectedGuildId) {
-        setJoinChannels([]);
-        setJoinSelectedChannelId("");
-        return;
-      }
-
-      const session = resolveCurrentSession(activePlatform);
-
-      setIsJoinChannelsLoading(true);
-      try {
-        const res = await fetch(`${config.apiV2}get_guild_channels`, {
-          method: "POST",
-          body: JSON.stringify({
-            guildId: joinSelectedGuildId,
-            platform: session?.platform.slug,
-          }),
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-        const data = await res.json();
-
-        if (data && Array.isArray(data.result)) {
-          setJoinChannels(data.result);
-          setJoinSelectedChannelId(data.result[0]?.id || "");
-        } else {
-          setJoinChannels([]);
-          setJoinSelectedChannelId("");
-        }
-      } catch (e) {
-        console.error("Failed to load guild channels for join:", e);
-        setJoinChannels([]);
-        setJoinSelectedChannelId("");
-      } finally {
-        setIsJoinChannelsLoading(false);
-      }
-    }
-
-    if (isJoinMenuOpen && joinStep === 2) {
-      loadGuildChannels();
-    }
-  }, [
-    activePlatform,
-    isJoinMenuOpen,
-    joinStep,
-    joinSelectedGuildId,
-    resolveCurrentSession,
-  ]);
+  const joinChannels = useGuildChannels(
+    isJoinMenuOpen && joinStep >= 2 ? joinSelectedGuildId : undefined,
+    activePlatform ?? undefined,
+  );
 
   const closeJoinMenu = () => {
     setIsJoinMenuOpen(false);
     setJoinStep(1);
     setJoinGroupId("");
     setJoinSelectedGuildId("");
-    setJoinChannels([]);
     setJoinSelectedChannelId("");
     setJoinDescription("");
     setJoinError("");
@@ -2199,7 +2145,6 @@ export default function Explore({ lang }: ExploreProps) {
                           className={styles.guildCard}
                           onClick={() => {
                             setJoinSelectedGuildId(g.id);
-                            setIsJoinChannelsLoading(true);
                             setJoinStep(2);
                             setJoinError("");
                           }}
@@ -2237,7 +2182,6 @@ export default function Explore({ lang }: ExploreProps) {
                       onClick={() => {
                         setJoinStep(1);
                         setJoinSelectedGuildId("");
-                        setJoinChannels([]);
                         setJoinSelectedChannelId("");
                         setJoinError("");
                       }}
@@ -2246,25 +2190,13 @@ export default function Explore({ lang }: ExploreProps) {
                     <p>{t("explore.selectChannelDescription")}</p>
                   </div>
 
-                  <SearchableList
-                    items={joinChannels}
-                    getKey={(channel) => channel.id}
-                    getLabel={(channel) => channel.name}
-                    renderIcon={(channel) => (
-                      <ChannelIcon type={channel.type} />
-                    )}
+                  <GuildChannelList
+                    source={joinChannels}
                     onSelect={(channel) => {
                       setJoinSelectedChannelId(channel.id);
                       setJoinStep(3);
                       setJoinError("");
                     }}
-                    loading={isJoinChannelsLoading}
-                    loadingText={t("explore.loadingChannels")}
-                    searchPlaceholder={t("explore.searchChannels")}
-                    emptyText={t("explore.noChannelsFound")}
-                    noResultsText={t("explore.noSearchResults")}
-                    clearSearchLabel={t("explore.clearSearch")}
-                    autoFocus
                   />
                 </>
               )}

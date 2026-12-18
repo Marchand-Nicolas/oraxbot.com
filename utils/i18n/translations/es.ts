@@ -853,6 +853,8 @@ const es: Translation = {
     searchChannels: "Buscar canales…",
     noChannelAvailable: "No hay ningún canal disponible en este servidor.",
     noChannelMatches: "Ningún canal coincide con tu búsqueda.",
+    createChannel: "Crear un canal",
+    createChannelFailed: "No se pudo crear el canal. Inténtalo de nuevo.",
     addBotButton: "Debes añadir Orax a tu servidor para continuar",
     expiredTitle: "El enlace de invitación ha caducado",
     selectServerSubtitle: "Selecciona un servidor para unirte al grupo.",

@@ -16,6 +16,7 @@ interface SearchableListProps<T> {
   renderIcon?: (item: T) => ReactNode;
   renderBadge?: (item: T) => ReactNode;
   searchPlaceholder: string;
+  searchAction?: ReactNode;
   /** Shown when `items` is empty. */
   emptyText: string;
   /** Shown when the search matches nothing. */
@@ -82,6 +83,7 @@ export default function SearchableList<T>({
   renderIcon,
   renderBadge,
   searchPlaceholder,
+  searchAction,
   emptyText,
   noResultsText,
   clearSearchLabel = "Clear search",
@@ -156,7 +158,9 @@ export default function SearchableList<T>({
       className={styles.root}
       style={lockedHeight ? { minHeight: lockedHeight } : undefined}
     >
-      {showSearch && (
+      {(showSearch || searchAction) && (
+        <div className={styles.toolbar}>
+          {showSearch && (
         <div className={styles.search}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -198,6 +202,9 @@ export default function SearchableList<T>({
               ×
             </button>
           )}
+        </div>
+          )}
+          {searchAction}
         </div>
       )}
 

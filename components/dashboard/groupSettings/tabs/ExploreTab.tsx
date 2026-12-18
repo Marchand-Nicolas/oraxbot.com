@@ -11,7 +11,8 @@ import styles from "../../../../styles/dashboard/OwnedGroup.module.css";
 import settingsStyles from "../../../../styles/components/dashboard/groupSettings/settings.module.css";
 import exploreStyles from "../../../../styles/components/dashboard/groupSettings/exploreTab.module.css";
 import config from "../../../../utils/config.json";
-import type { Channel } from "../../../../types";
+import { useGuildChannels } from "../../../../hooks/useGuildChannels";
+import ChannelCreator from "../../../ui/ChannelCreator";
 import type { PlatformConfig } from "../../../../utils/platforms";
 import { platformApi } from "../../../../utils/platformApi";
 import { t } from "../../../../utils/i18n";
@@ -61,7 +62,7 @@ const ExploreTab = ({
 
   const [form, setForm] = useState<PublishForm>(EMPTY_FORM);
   const [isPublishedLive, setIsPublishedLive] = useState(false);
-  const [channels, setChannels] = useState<Channel[]>([]);
+  const { channels, creation } = useGuildChannels(guildId, platform);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -153,35 +154,6 @@ const ExploreTab = ({
       cancelled = true;
     };
   }, [resolvedGroupId, onGroupNameResolved]);
-
-  useEffect(() => {
-    if (!guildId) return;
-    let cancelled = false;
-
-    async function loadChannels() {
-      try {
-        const data = await platformApi<{ result?: Channel[] }>(
-          "get_guild_channels",
-          { guildId },
-          { platform },
-        );
-        if (cancelled) return;
-        if (data && Array.isArray(data.result)) {
-          setChannels(data.result);
-        } else {
-          setChannels([]);
-        }
-      } catch (e) {
-        console.error("Failed to load channels for explore tab", e);
-        if (!cancelled) setChannels([]);
-      }
-    }
-
-    loadChannels();
-    return () => {
-      cancelled = true;
-    };
-  }, [guildId, platform]);
 
   const flushSave = useCallback(async () => {
     if (!resolvedGroupId || savingRef.current) return;
@@ -303,8 +275,7 @@ const ExploreTab = ({
     queueImmediateSave();
   };
 
-  const handleChannelChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    const value = e.target.value;
+  const handleChannelChange = (value: string) => {
     setForm((prev) => {
       const next = { ...prev, alerts_channel_id: value };
       formRef.current = next;
@@ -511,7 +482,8 @@ const ExploreTab = ({
               className={settingsStyles.selectInput}
               name="alerts_channel_id"
               value={form.alerts_channel_id}
-              onChange={handleChannelChange}
+              disabled={creation?.creating}
+              onChange={(event) => handleChannelChange(event.target.value)}
             >
               <option value="">
                 {t("groupSettings.exploreSelectChannel")}
@@ -522,6 +494,7 @@ const ExploreTab = ({
                 </option>
               ))}
             </select>
+            <ChannelCreator creation={creation} onSelect={({ id }) => handleChannelChange(id)} />
             <p className={exploreStyles.hint}>
               {t("groupSettings.exploreProposalsChannelHint", {
                 platform: platform?.label || "",

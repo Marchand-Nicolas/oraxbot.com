@@ -873,6 +873,8 @@ const fr: Translation = {
     searchChannels: "Rechercher des salons…",
     noChannelAvailable: "Aucun salon disponible sur ce serveur.",
     noChannelMatches: "Aucun salon ne correspond à votre recherche.",
+    createChannel: "Créer un salon",
+    createChannelFailed: "Impossible de créer le salon. Veuillez réessayer.",
     addBotButton: "Vous devez ajouter Orax à votre serveur pour continuer",
     expiredTitle: "Le lien d'invitation a expiré",
     selectServerSubtitle: "Sélectionnez un serveur pour rejoindre le groupe.",
