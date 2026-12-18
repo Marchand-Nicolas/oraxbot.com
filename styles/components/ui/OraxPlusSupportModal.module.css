@@ -216,6 +216,10 @@
   text-shadow: 0 1px 6px rgba(0, 52, 96, 0.26);
 }
 
+.intro p {
+  margin: 0;
+}
+
 .intro a {
   color: #ffffff;
   font-weight: 700;
@@ -303,9 +307,6 @@
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(125, 232, 255, 0.28);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -604,6 +605,7 @@
 
 .voteRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -617,7 +619,8 @@
 }
 
 .voteButton {
-  flex-shrink: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 7px 13px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.28);

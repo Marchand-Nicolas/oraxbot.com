@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import styles from "../../styles/components/ui/OraxPlusSupportModal.module.css";
 import type { OraxPlusPricing } from "../../utils/pricing";
@@ -74,7 +74,6 @@ export default function OraxPlusSupportModal({
   onCheckout,
   onClose,
 }: OraxPlusSupportModalProps) {
-  const [mounted, setMounted] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<"monthly" | "lifetime">(
     showMonthlyButton ? "monthly" : "lifetime",
   );
@@ -93,26 +92,11 @@ export default function OraxPlusSupportModal({
         : "lifetime";
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    function handleKeydown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", handleKeydown);
-    return () => document.removeEventListener("keydown", handleKeydown);
-  }, [onClose]);
-
-  useEffect(() => {
     setSelectionMode("preset");
     setSelectedPresetIndex(0);
     setCustomInput("");
   }, [plan, pricing.currency]);
 
-  if (!mounted) return null;
-
-  const hasVote = Boolean(showVoteButton && voteLabel && onVote);
   const minCents =
     plan === "lifetime" ? pricing.lifetimeMinCents : pricing.monthlyMinCents;
   const maxCents =
@@ -190,13 +174,292 @@ export default function OraxPlusSupportModal({
     });
   }
 
+  return (
+    <OraxPlusModalFrame
+      title={t("oraxPlus.supportTitle")}
+      onClose={onClose}
+      onVote={showVoteButton ? onVote : undefined}
+      voteLabel={voteLabel}
+      description={
+        <>
+          {t("oraxPlus.freeDescSupport")}{" "}
+          <a
+            href="https://docs.oraxbot.com/premium"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {t("oraxPlus.learnMore")}
+          </a>
+        </>
+      }
+      benefits={
+        <div className={styles.compareCard}>
+          <p className={styles.benefitsHeading}>{t("oraxPlus.comparePlus")}</p>
+          <ul className={styles.benefitsList}>
+            <li className={styles.benefitItem}>
+              <span className={styles.benefitLabel}>
+                <span className={styles.checkBadge} aria-hidden="true">
+                  <CheckIcon />
+                </span>
+                <span>{t("oraxPlus.compareGroups")}</span>
+              </span>
+              <span className={styles.upgradePill}>
+                <span className={styles.upgradeFrom}>
+                  {isActive ? "2" : groupLimit}
+                </span>
+                <span className={styles.upgradeArrow} aria-hidden="true">
+                  →
+                </span>
+                <span className={styles.upgradeTo}>100</span>
+              </span>
+            </li>
+            <li className={styles.benefitItem}>
+              <span className={styles.benefitLabel}>
+                <span className={styles.checkBadge} aria-hidden="true">
+                  <CheckIcon />
+                </span>
+                <span>{t("oraxPlus.compareChannels")}</span>
+              </span>
+              <span className={styles.upgradePill}>
+                <span className={styles.upgradeFrom}>
+                  {isActive ? "5" : channelLimit}
+                </span>
+                <span className={styles.upgradeArrow} aria-hidden="true">
+                  →
+                </span>
+                <span className={styles.upgradeTo}>50</span>
+              </span>
+            </li>
+            <li className={styles.benefitItem}>
+              <span className={styles.benefitLabel}>
+                <span className={styles.checkBadge} aria-hidden="true">
+                  <CheckIcon />
+                </span>
+                <span>{t("oraxPlus.compareTranslateResync")}</span>
+              </span>
+            </li>
+            <li className={styles.benefitItem}>
+              <span className={styles.benefitLabel}>
+                <span className={styles.checkBadge} aria-hidden="true">
+                  <CheckIcon />
+                </span>
+                <span>{t("oraxPlus.compareImageModeration")}</span>
+              </span>
+            </li>
+            <li className={styles.benefitItem}>
+              <span className={styles.benefitLabel}>
+                <span className={styles.checkBadge} aria-hidden="true">
+                  <CheckIcon />
+                </span>
+                <span>{t("oraxPlus.comparePriority")}</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      }
+    >
+      {showMonthlyButton && showLifetimeButton ? (
+        <div
+          className={styles.planToggle}
+          role="tablist"
+          aria-label={t("oraxPlus.billingCycle")}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={plan === "monthly"}
+            className={[
+              styles.planToggleOption,
+              plan === "monthly" ? styles.planToggleActive : "",
+            ].join(" ")}
+            onClick={() => setSelectedPlan("monthly")}
+          >
+            {t("oraxPlus.planMonthlyTab")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={plan === "lifetime"}
+            className={[
+              styles.planToggleOption,
+              plan === "lifetime" ? styles.planToggleActive : "",
+            ].join(" ")}
+            onClick={() => setSelectedPlan("lifetime")}
+          >
+            {t("oraxPlus.planLifetimeTab")}
+          </button>
+        </div>
+      ) : (
+        <p className={styles.singlePlanLabel}>
+          {plan === "lifetime"
+            ? t("oraxPlus.upgradeToLifetime")
+            : t("oraxPlus.planMonthlyTab")}
+        </p>
+      )}
+
+      <div className={styles.priceHero}>
+        <span className={styles.priceHeroCaption}>
+          {t("oraxPlus.chooseContribution")} ·{" "}
+          {plan === "lifetime"
+            ? t("oraxPlus.minOnce", {
+                price: pricing.formatCents(minCents),
+              })
+            : t("oraxPlus.minPerMonth", {
+                price: pricing.formatCents(minCents),
+              })}
+        </span>
+        <div className={styles.priceHeroLine}>
+          <span className={styles.priceHeroAmount}>{formattedAmount}</span>
+          <span className={styles.priceHeroPeriod}>
+            {plan === "lifetime"
+              ? t("oraxPlus.onceLabel")
+              : t("oraxPlus.perMonthShort")}
+          </span>
+        </div>
+        <p
+          className={[
+            styles.impactNote,
+            aboveMinimum ? styles.impactNoteBoost : "",
+          ].join(" ")}
+        >
+          {impactText}
+        </p>
+      </div>
+
+      <div
+        className={[
+          styles.presetsGrid,
+          presets.length >= 4 ? styles.presetsGrid4 : styles.presetsGrid3,
+        ].join(" ")}
+        role="radiogroup"
+        aria-label={t("oraxPlus.chooseContribution")}
+      >
+        {presets.map((cents, index) => {
+          const isSelected =
+            selectionMode === "preset" && selectedPresetIndex === index;
+          return (
+            <button
+              key={`${plan}-${cents}`}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              className={[
+                styles.presetTile,
+                isSelected ? styles.presetTileSelected : "",
+              ].join(" ")}
+              onClick={() => {
+                setSelectionMode("preset");
+                setSelectedPresetIndex(index);
+              }}
+            >
+              <span className={styles.presetValue}>
+                {pricing.formatCents(cents)}
+              </span>
+              {index === 0 && (
+                <span className={styles.presetSub}>{t("oraxPlus.minTag")}</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {selectionMode === "custom" ? (
+        <div className={styles.customFieldWrapper}>
+          <label
+            className={styles.customField}
+            aria-label={t("oraxPlus.customAmountLabel")}
+          >
+            <span className={styles.customSymbol}>
+              {pricing.currencySymbol}
+            </span>
+            <input
+              ref={customInputRef}
+              type="text"
+              inputMode="decimal"
+              className={styles.customInput}
+              value={customInput}
+              onChange={(event) => setCustomInput(event.target.value)}
+              placeholder={(minCents / 100).toFixed(2)}
+            />
+            {plan === "monthly" && (
+              <span className={styles.customUnit}>
+                {t("oraxPlus.perMonthShort")}
+              </span>
+            )}
+          </label>
+          {customError && (
+            <span className={styles.customError} role="alert">
+              {customError}
+            </span>
+          )}
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={styles.customToggle}
+          onClick={handleSelectCustom}
+        >
+          {t("oraxPlus.customAmountAction")}
+        </button>
+      )}
+
+      <button
+        type="button"
+        className={styles.checkoutButton}
+        onClick={handleCheckoutClick}
+        disabled={!isAmountValid}
+      >
+        {plan === "lifetime"
+          ? t("oraxPlus.supportLifetimeCta", { price: formattedAmount })
+          : t("oraxPlus.supportMonthlyCta", { price: formattedAmount })}
+      </button>
+    </OraxPlusModalFrame>
+  );
+}
+
+interface OraxPlusModalFrameProps {
+  title: string;
+  description: ReactNode;
+  benefits?: ReactNode;
+  children: ReactNode;
+  voteLabel?: string;
+  onVote?: () => void;
+  onClose: () => void;
+}
+
+export function OraxPlusModalFrame({
+  title,
+  description,
+  benefits,
+  children,
+  voteLabel,
+  onVote,
+  onClose,
+}: OraxPlusModalFrameProps) {
+  const titleId = useId();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    function handleKeydown(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    document.addEventListener("keydown", handleKeydown);
+    return () => document.removeEventListener("keydown", handleKeydown);
+  }, [onClose]);
+
+  if (!mounted) return null;
+
   return createPortal(
     <div className={styles.overlay} role="presentation" onClick={onClose}>
       <section
         className={styles.modal}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="orax-support-modal-title"
+        aria-labelledby={titleId}
         onClick={(event) => event.stopPropagation()}
       >
         <div className={styles.modalWords} aria-hidden="true">
@@ -206,7 +469,6 @@ export default function OraxPlusSupportModal({
             </span>
           ))}
         </div>
-
         <button
           className={styles.closeButton}
           type="button"
@@ -222,7 +484,6 @@ export default function OraxPlusSupportModal({
             />
           </svg>
         </button>
-
         <div className={styles.modalScroll}>
           <div className={styles.body}>
             <div className={styles.leftColumn}>
@@ -237,273 +498,43 @@ export default function OraxPlusSupportModal({
                       height={60}
                     />
                   </div>
-                  <h2 id="orax-support-modal-title" className={styles.title}>
-                    {t("oraxPlus.supportTitle")}
+                  <h2 id={titleId} className={styles.title}>
+                    {title}
                   </h2>
                 </div>
-                <p className={styles.intro}>
-                  {t("oraxPlus.freeDescSupport")}{" "}
-                  <a
-                    href="https://docs.oraxbot.com/premium"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {t("oraxPlus.learnMore")}
-                  </a>
-                </p>
+                <div className={styles.intro}>{description}</div>
               </div>
-
-            <div className={styles.compareCard}>
-              <p className={styles.benefitsHeading}>
-                {t("oraxPlus.comparePlus")}
-              </p>
-              <ul className={styles.benefitsList}>
-                <li className={styles.benefitItem}>
-                  <span className={styles.benefitLabel}>
-                    <span className={styles.checkBadge} aria-hidden="true">
-                      <CheckIcon />
-                    </span>
-                    <span>{t("oraxPlus.compareGroups")}</span>
-                  </span>
-                  <span className={styles.upgradePill}>
-                    <span className={styles.upgradeFrom}>
-                      {isActive ? "2" : groupLimit}
-                    </span>
-                    <span className={styles.upgradeArrow} aria-hidden="true">
-                      →
-                    </span>
-                    <span className={styles.upgradeTo}>100</span>
-                  </span>
-                </li>
-                <li className={styles.benefitItem}>
-                  <span className={styles.benefitLabel}>
-                    <span className={styles.checkBadge} aria-hidden="true">
-                      <CheckIcon />
-                    </span>
-                    <span>{t("oraxPlus.compareChannels")}</span>
-                  </span>
-                  <span className={styles.upgradePill}>
-                    <span className={styles.upgradeFrom}>
-                      {isActive ? "5" : channelLimit}
-                    </span>
-                    <span className={styles.upgradeArrow} aria-hidden="true">
-                      →
-                    </span>
-                    <span className={styles.upgradeTo}>50</span>
-                  </span>
-                </li>
-                <li className={styles.benefitItem}>
-                  <span className={styles.benefitLabel}>
-                    <span className={styles.checkBadge} aria-hidden="true">
-                      <CheckIcon />
-                    </span>
-                    <span>{t("oraxPlus.compareTranslateResync")}</span>
-                  </span>
-                </li>
-                <li className={styles.benefitItem}>
-                  <span className={styles.benefitLabel}>
-                    <span className={styles.checkBadge} aria-hidden="true">
-                      <CheckIcon />
-                    </span>
-                    <span>{t("oraxPlus.compareImageModeration")}</span>
-                  </span>
-                </li>
-                <li className={styles.benefitItem}>
-                  <span className={styles.benefitLabel}>
-                    <span className={styles.checkBadge} aria-hidden="true">
-                      <CheckIcon />
-                    </span>
-                    <span>{t("oraxPlus.comparePriority")}</span>
-                  </span>
-                </li>
-              </ul>
+              {benefits}
             </div>
-          </div>
-
-          <div className={styles.rightColumn}>
-            {showMonthlyButton && showLifetimeButton ? (
-              <div
-                className={styles.planToggle}
-                role="tablist"
-                aria-label={t("oraxPlus.billingCycle")}
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={plan === "monthly"}
-                  className={[
-                    styles.planToggleOption,
-                    plan === "monthly" ? styles.planToggleActive : "",
-                  ].join(" ")}
-                  onClick={() => setSelectedPlan("monthly")}
-                >
-                  {t("oraxPlus.planMonthlyTab")}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={plan === "lifetime"}
-                  className={[
-                    styles.planToggleOption,
-                    plan === "lifetime" ? styles.planToggleActive : "",
-                  ].join(" ")}
-                  onClick={() => setSelectedPlan("lifetime")}
-                >
-                  {t("oraxPlus.planLifetimeTab")}
-                </button>
-              </div>
-            ) : (
-              <p className={styles.singlePlanLabel}>
-                {plan === "lifetime"
-                  ? t("oraxPlus.upgradeToLifetime")
-                  : t("oraxPlus.planMonthlyTab")}
-              </p>
-            )}
-
-            <div className={styles.priceHero}>
-              <span className={styles.priceHeroCaption}>
-                {t("oraxPlus.chooseContribution")} ·{" "}
-                {plan === "lifetime"
-                  ? t("oraxPlus.minOnce", {
-                      price: pricing.formatCents(minCents),
-                    })
-                  : t("oraxPlus.minPerMonth", {
-                      price: pricing.formatCents(minCents),
-                    })}
-              </span>
-              <div className={styles.priceHeroLine}>
-                <span className={styles.priceHeroAmount}>{formattedAmount}</span>
-                <span className={styles.priceHeroPeriod}>
-                  {plan === "lifetime"
-                    ? t("oraxPlus.onceLabel")
-                    : t("oraxPlus.perMonthShort")}
-                </span>
-              </div>
-              <p
-                className={[
-                  styles.impactNote,
-                  aboveMinimum ? styles.impactNoteBoost : "",
-                ].join(" ")}
-              >
-                {impactText}
-              </p>
-            </div>
-
-            <div
-              className={[
-                styles.presetsGrid,
-                presets.length >= 4 ? styles.presetsGrid4 : styles.presetsGrid3,
-              ].join(" ")}
-              role="radiogroup"
-              aria-label={t("oraxPlus.chooseContribution")}
-            >
-              {presets.map((cents, index) => {
-                const isSelected =
-                  selectionMode === "preset" && selectedPresetIndex === index;
-                return (
+            <div className={styles.rightColumn}>
+              {children}
+              {voteLabel && onVote && (
+                <div className={styles.voteRow}>
+                  <span className={styles.voteHint}>
+                    {t("oraxPlus.freeVoteHint")}
+                  </span>
                   <button
-                    key={`${plan}-${cents}`}
                     type="button"
-                    role="radio"
-                    aria-checked={isSelected}
-                    className={[
-                      styles.presetTile,
-                      isSelected ? styles.presetTileSelected : "",
-                    ].join(" ")}
+                    className={styles.voteButton}
                     onClick={() => {
-                      setSelectionMode("preset");
-                      setSelectedPresetIndex(index);
+                      onClose();
+                      onVote?.();
                     }}
                   >
-                    <span className={styles.presetValue}>
-                      {pricing.formatCents(cents)}
-                    </span>
-                    {index === 0 && (
-                      <span className={styles.presetSub}>
-                        {t("oraxPlus.minTag")}
-                      </span>
-                    )}
+                    {voteLabel}
                   </button>
-                );
-              })}
+                </div>
+              )}
             </div>
-
-            {selectionMode === "custom" ? (
-              <div className={styles.customFieldWrapper}>
-                <label
-                  className={styles.customField}
-                  aria-label={t("oraxPlus.customAmountLabel")}
-                >
-                  <span className={styles.customSymbol}>
-                    {pricing.currencySymbol}
-                  </span>
-                  <input
-                    ref={customInputRef}
-                    type="text"
-                    inputMode="decimal"
-                    className={styles.customInput}
-                    value={customInput}
-                    onChange={(event) => setCustomInput(event.target.value)}
-                    placeholder={(minCents / 100).toFixed(2)}
-                  />
-                  {plan === "monthly" && (
-                    <span className={styles.customUnit}>
-                      {t("oraxPlus.perMonthShort")}
-                    </span>
-                  )}
-                </label>
-                {customError && (
-                  <span className={styles.customError} role="alert">
-                    {customError}
-                  </span>
-                )}
-              </div>
-            ) : (
-              <button
-                type="button"
-                className={styles.customToggle}
-                onClick={handleSelectCustom}
-              >
-                {t("oraxPlus.customAmountAction")}
-              </button>
-            )}
-
-            <button
-              type="button"
-              className={styles.checkoutButton}
-              onClick={handleCheckoutClick}
-              disabled={!isAmountValid}
-            >
-              {plan === "lifetime"
-                ? t("oraxPlus.supportLifetimeCta", { price: formattedAmount })
-                : t("oraxPlus.supportMonthlyCta", { price: formattedAmount })}
-            </button>
-
-            {hasVote && (
-              <div className={styles.voteRow}>
-                <span className={styles.voteHint}>
-                  {t("oraxPlus.freeVoteHint")}
-                </span>
-                <button
-                  type="button"
-                  className={styles.voteButton}
-                  onClick={() => {
-                    onClose();
-                    onVote?.();
-                  }}
-                >
-                  {voteLabel}
-                </button>
-              </div>
-            )}
           </div>
-        </div>
 
-        <p className={styles.footnote}>
-          {t("oraxPlus.footnotePrefix")}
-          <a href="mailto:support@oraxbot.com">{t("oraxPlus.footnoteLink")}</a>
-          {t("oraxPlus.footnoteSuffix")}
-        </p>
+          <p className={styles.footnote}>
+            {t("oraxPlus.footnotePrefix")}
+            <a href="mailto:support@oraxbot.com">
+              {t("oraxPlus.footnoteLink")}
+            </a>
+            {t("oraxPlus.footnoteSuffix")}
+          </p>
         </div>
       </section>
     </div>,
