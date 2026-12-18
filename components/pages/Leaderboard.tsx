@@ -4,6 +4,7 @@ import Footer from "../Footer";
 import GuildIcon from "../GuildIcon";
 import LocalizedHead from "../LocalizedHead";
 import BattleCountdown from "../ui/BattleCountdown";
+import explore from "../../styles/Explore.module.css";
 import styles from "../../styles/Leaderboard.module.css";
 import config from "../../utils/config.json";
 import { createTranslator, type LanguageCode } from "../../utils/i18n";
@@ -13,7 +14,7 @@ import type {
 } from "../../types";
 
 const DOCS_URL = "https://docs.oraxbot.com/features/group-battle";
-const MEDALS = ["🥇", "🥈", "🥉"];
+const HERO_ROW = "Battle  /  Batalla  /  Bataille  /  ".repeat(5);
 const REFRESH_INTERVAL_MS = 5_000;
 const HIGHLIGHT_MS = 2_500;
 
@@ -204,14 +205,14 @@ export default function Leaderboard({ lang }: LeaderboardProps) {
     const movement = movements[id];
     if (movement === "up") {
       return (
-        <span className={`${styles.arrow} ${styles.arrowUp}`} title={t("leaderboard.movedUp")}>
+        <span className={styles.arrow} title={t("leaderboard.movedUp")}>
           ▲
         </span>
       );
     }
     if (movement === "down") {
       return (
-        <span className={`${styles.arrow} ${styles.arrowDown}`} title={t("leaderboard.movedDown")}>
+        <span className={styles.arrow} title={t("leaderboard.movedDown")}>
           ▼
         </span>
       );
@@ -268,7 +269,10 @@ export default function Leaderboard({ lang }: LeaderboardProps) {
           bonus: pct(group.active_boosts * 0.1),
         })}
       >
-        ⚡ +{pct(group.active_boosts * 0.1)}
+        <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true">
+          <path d="M7 0 1 8h4l-1 6 7-9H7z" />
+        </svg>
+        +{pct(group.active_boosts * 0.1)}
       </span>
     ) : null;
 
@@ -283,28 +287,44 @@ export default function Leaderboard({ lang }: LeaderboardProps) {
         imageAlt={t("leaderboard.ogImageAlt")}
       />
       <Header theme="dark" lang={lang} />
-      <main className={styles.main}>
-        <section className={styles.header}>
-          <h1 className={styles.title}>⚔️ {t("leaderboard.pageTitle")}</h1>
-          <p className={styles.subtitle}>{t("leaderboard.pageSubtitle")}</p>
-
-          {data && (
-            <p className={styles.seasonInfo}>
-              <strong>{seasonLabel}</strong>
-              {" · "}
-              {data.finished
-                ? t("leaderboard.seasonEnded")
-                : t("leaderboard.endsIn")}
-            </p>
-          )}
-          {data && !data.finished && (
-            <BattleCountdown
-              target={data.ends_at}
-              labels={countdownLabels}
-              ariaLabel={t("leaderboard.countdown.aria")}
-              onEnd={reloadOnEnd}
-            />
-          )}
+      <main className={explore.main}>
+        <section className={explore.header}>
+          <div className={explore.heroWords} aria-hidden="true">
+            {Array.from({ length: 14 }, (_, index) => (
+              <span key={index} className={explore.heroWordRow}>{HERO_ROW}</span>
+            ))}
+          </div>
+          <div className={explore.heroContent}>
+            <div className={explore.heroMain}>
+              <svg className={explore.heroLogoWrap} viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges">
+                <path fill="#082b47" fillRule="evenodd" d="M5 2h14v2h4v6h-2v2h-4v2h-2v2h-1v2h3v2h2v3H5v-3h2v-2h3v-2H9v-2H7v-2H3v-2H1V4h4zM3 6v3h2V6zm16 0v3h2V6z" />
+                <path fill="#ffb531" d="M6 3h12v8h-2v2h-2v2h-1v4h3v2H8v-2h3v-4h-1v-2H8v-2H6z" />
+                <path fill="#ffe476" d="M6 3h10v7h-2v2H8v-2H6zM8 19h6v1H8z" />
+                <path fill="white" d="M7 4h8v1H8v4H7zM1 15h1v-1h1v1h1v1H3v1H2v-1H1zm19 1h1v-1h1v1h1v1h-1v1h-1v-1h-1z" />
+              </svg>
+              <div className={explore.heroText}>
+                <h1 className={explore.title}>{t("leaderboard.pageTitle")}</h1>
+                <p className={explore.subtitle}>{t("leaderboard.pageSubtitle")}</p>
+              </div>
+            </div>
+            {data && (
+              <div className={styles.season}>
+                <p>
+                  <strong>{seasonLabel}</strong>
+                  {" · "}
+                  {data.finished ? t("leaderboard.seasonEnded") : t("leaderboard.endsIn")}
+                </p>
+                {!data.finished && (
+                  <BattleCountdown
+                    target={data.ends_at}
+                    labels={countdownLabels}
+                    ariaLabel={t("leaderboard.countdown.aria")}
+                    onEnd={reloadOnEnd}
+                  />
+                )}
+              </div>
+            )}
+          </div>
         </section>
 
         {isLoading && !data && (
@@ -324,7 +344,7 @@ export default function Leaderboard({ lang }: LeaderboardProps) {
                 className={`${styles.podiumCard} ${styles[`rank${group.rank}`] ?? ""} ${movementClass(group.id)}`}
               >
                 {movementArrow(group.id)}
-                <span className={styles.medal}>{MEDALS[group.rank - 1]}</span>
+                <span className={styles.medal}>#{group.rank}</span>
                 {renderIcons(group, "lg")}
                 <h2 className={styles.podiumName}>{group.name}</h2>
                 <p className={styles.podiumScore}>
@@ -370,12 +390,12 @@ export default function Leaderboard({ lang }: LeaderboardProps) {
         <section className={styles.howTo}>
           <h2>{t("leaderboard.howToTitle")}</h2>
           <ul>
-            <li>💬 {t("leaderboard.howToChat")}</li>
-            <li>👥 {t("leaderboard.howToDiversity")}</li>
-            <li>⚡ {t("leaderboard.howToVote")}</li>
-            <li>📅 {t("leaderboard.howToSeason")}</li>
+            <li>{t("leaderboard.howToChat")}</li>
+            <li>{t("leaderboard.howToDiversity")}</li>
+            <li>{t("leaderboard.howToVote")}</li>
+            <li>{t("leaderboard.howToSeason")}</li>
           </ul>
-          <p className={styles.howToCta}>
+          <p>
             {t("leaderboard.useCommand")}{" "}
             <a
               href={DOCS_URL}

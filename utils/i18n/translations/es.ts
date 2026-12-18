@@ -482,7 +482,9 @@ const es: Translation = {
     limitWarning:
       "Este servidor ha alcanzado su límite actual de grupos. Activa Orax Plus desde el panel para crear más grupos.",
     groupNamePlaceholder: "Nombre del grupo",
-    firstChannel: "Primer canal vinculado",
+    firstChannel: "Elige el primer canal que quieras conectar a «{name}».",
+    skip: "Más tarde",
+    retry: "Reintentar",
     channelLoadFailedTitle: "Error al cargar canales",
     channelLoadFailedDesc:
       "No se pudieron cargar los canales del servidor. Inténtalo de nuevo.",

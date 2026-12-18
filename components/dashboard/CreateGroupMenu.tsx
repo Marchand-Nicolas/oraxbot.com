@@ -1,224 +1,161 @@
-import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import styles from "../../styles/components/dashboard/CreateGroupMenu.module.css";
 import { unmountRoot } from "../../utils/reactRoot";
-import { notify } from "../ui/NotificationSystem";
 import { platformApi } from "../../utils/platformApi";
 import type { Channel, OraxPlusStatus } from "../../types";
 import type { PlatformConfig } from "../../utils/platforms";
 import { t } from "../../utils/i18n";
+import ActionModal from "../ui/ActionModal";
+import SearchableList from "../ui/SearchableList";
+import ChannelIcon from "../ui/icons/ChannelIcon";
 
 interface CreateGroupMenuProps {
   guildId: string | string[] | undefined;
   setRefreshGuildDatas: (value: boolean) => void;
   ownedGroupsCount?: number;
   oraxPlus?: OraxPlusStatus;
-  /** Closes this menu so the dashboard can show its Orax Plus paywall. */
   onGroupLimitReached?: () => void;
   onGroupCreated?: (groupId: number | string, groupName: string) => void;
   platform?: PlatformConfig;
 }
 
-export default function CreateGroupMenu(props: CreateGroupMenuProps) {
-  const [channels, setChannels] = useState<Channel[]>([]);
-  const groupLimit = props.oraxPlus?.limits?.groupsPerGuild || 2;
-  const ownedGroupsCount = props.ownedGroupsCount || 0;
-  const isAtGroupLimit = ownedGroupsCount >= groupLimit;
+type CreatedGroup = { result: "success"; id: number | string; link: string };
 
-  function showGroupLimitPaywall() {
-    unmountRoot(document.getElementById("menu"));
-    props.onGroupLimitReached?.();
-  }
+export default function CreateGroupMenu(props: CreateGroupMenuProps) {
+  const { guildId, platform, oraxPlus, ownedGroupsCount: owned = 0 } = props;
+  const limit = oraxPlus?.limits?.groupsPerGuild || 2;
+  const [name, setName] = useState("");
+  const [group, setGroup] = useState<CreatedGroup | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
+  const [channels, setChannels] = useState<Channel[] | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (props.guildId) {
-      platformApi<{ result?: Channel[] }>(
-        "get_guild_channels",
-        { guildId: props.guildId },
-        { platform: props.platform },
-      )
-        .then((res) => {
-          setChannels(res.result || []);
-        })
-        .catch(() => {
-          notify.error(
-            t("createGroup.channelLoadFailedTitle"),
-            t("createGroup.channelLoadFailedDesc"),
-          );
-          setChannels([]);
-        });
-    } else {
-      console.warn("No guildId provided to CreateGroupMenu");
+    if (!group || loadFailed) return;
+    const controller = new AbortController();
+    platformApi<{ result: Channel[] }>("get_guild_channels", { guildId }, {
+      platform,
+      signal: controller.signal,
+    }).then(({ result }) => {
+      if (Array.isArray(result)) setChannels(result);
+      else setLoadFailed(true);
+    }).catch(() => {
+      if (!controller.signal.aborted) setLoadFailed(true);
+    });
+    return () => controller.abort();
+  }, [group, guildId, platform, loadFailed]);
+
+  function close() {
+    unmountRoot(document.getElementById("menu"));
+    if (!group) return;
+    if (props.onGroupCreated) props.onGroupCreated(group.id, name.trim());
+    else props.setRefreshGuildDatas(true);
+  }
+
+  async function create() {
+    if (creating || group || !name.trim()) return;
+    setCreating(true);
+    setError("");
+    try {
+      const data = await platformApi<CreatedGroup | { result: false; error: number }>(
+        "create_group",
+        { guildId, groupName: name.trim() },
+        { platform },
+      );
+      if (data.result === "success") {
+        setGroup(data);
+      } else if (data.error === 2 && !oraxPlus?.active && props.onGroupLimitReached) {
+        close();
+        props.onGroupLimitReached();
+      } else {
+        setError(data.error === 2
+          ? t("createGroup.groupLimitError", { owned, limit })
+          : t("createGroup.creationFailedDesc"));
+      }
+    } catch {
+      setError(t("createGroup.creationFailedDesc"));
+    } finally {
+      setCreating(false);
     }
-  }, [props.guildId, props.platform]);
+  }
+
+  async function connect(channel: Channel) {
+    if (!group || pending) return;
+    setPending(channel.id);
+    setError("");
+    try {
+      const data = await platformApi<{ success: boolean; message?: string; error?: string }>(
+        "join_group_with_link",
+        { guildId, channelId: channel.id, linkId: group.link },
+        { platform },
+      );
+      if (data.success) close();
+      else setError(data.message || data.error || t("join.errorGeneric"));
+    } catch {
+      setError(t("join.errorGeneric"));
+    } finally {
+      setPending(null);
+    }
+  }
 
   return (
-    <>
-      <div className={"popup"}>
-        <div className="container">
-          <div>
-            <Image
-              alt="decoration"
-              src="/icons/drop.svg"
-              height={50}
-              width={50}
+    <ActionModal
+      title={group ? t("createGroup.successDesc") : t("createGroup.title")}
+      onClose={close}
+      busy={creating || pending !== null}
+      description={group ? (
+        <div className={styles.step}>
+          <p>{t("createGroup.firstChannel", { name: name.trim() })}</p>
+          {error && <p role="alert" className={styles.error}>{error}</p>}
+          {loadFailed ? (
+            <p role="alert" className={styles.error}>{t("createGroup.channelLoadFailedDesc")}</p>
+          ) : (
+            <SearchableList
+              items={channels ?? []}
+              getKey={(channel) => channel.id}
+              getLabel={(channel) => channel.name}
+              renderIcon={(channel) => <ChannelIcon type={channel.type} />}
+              onSelect={connect}
+              loading={channels === null}
+              loadingText={t("join.loadingChannels")}
+              pendingKey={pending}
+              minItemsForSearch={1}
+              searchPlaceholder={t("join.searchChannels")}
+              emptyText={t("join.noChannelAvailable")}
+              noResultsText={t("join.noChannelMatches")}
+              clearSearchLabel={t("join.clearSearch")}
+              autoFocus
             />
-            <h2 style={{ marginLeft: "15px" }}>{t("createGroup.title")}</h2>
-          </div>
-          <br></br>
-          <p className={styles.quotaHint}>
-            {props.oraxPlus?.active
-              ? t("createGroup.quotaWithPlus", {
-                  owned: ownedGroupsCount,
-                  limit: groupLimit,
-                })
-              : t("createGroup.quotaFree", {
-                  owned: ownedGroupsCount,
-                  limit: groupLimit,
-                })}
-          </p>
-          {isAtGroupLimit && (
-            <p className={styles.limitWarning}>
-              {t("createGroup.limitWarning")}
-            </p>
           )}
-          <input
-            id="groupName"
-            className="textInput"
-            placeholder={t("createGroup.groupNamePlaceholder")}
-            disabled={isAtGroupLimit}
-          ></input>
-          <p className="description">{t("createGroup.firstChannel")}</p>
-          <select
-            id="selectChannel"
-            className={["textInput", styles.textInput].join(" ")}
-            disabled={isAtGroupLimit}
-          >
-            {channels.map((channel, index) => (
-              <option key={"option_" + index} value={channel.id}>
-                {channel.name}
-              </option>
-            ))}
-          </select>
-          <br></br>
-          <br></br>
-          <div className="line">
-            <button
-              className={[styles.cancelButton, "button default"].join(" ")}
-              onClick={() => {
-                unmountRoot(document.getElementById("menu"));
-              }}
-            >
-              {t("common.cancel")}
-            </button>
-            <button
-              className="button default"
-              onClick={() => {
-                if (isAtGroupLimit) {
-                  showGroupLimitPaywall();
-                  return;
-                }
-                const groupNameEl = document.getElementById(
-                  "groupName",
-                ) as HTMLInputElement | null;
-                const selectedChannelEl = document.getElementById(
-                  "selectChannel",
-                ) as HTMLSelectElement | null;
-                const groupName = groupNameEl?.value ?? "";
-                const selectedChannelId = selectedChannelEl?.value ?? "";
-                if (!groupName) {
-                  notify.error(
-                    t("createGroup.validationTitle"),
-                    t("createGroup.enterGroupName"),
-                  );
-                  return;
-                }
-                if (!selectedChannelId) {
-                  notify.error(
-                    t("createGroup.validationTitle"),
-                    t("createGroup.selectChannel"),
-                  );
-                  return;
-                }
-                platformApi<{
-                  result?: string | boolean;
-                  id?: number | string;
-                  error?: number;
-                  customError?: string;
-                }>(
-                  "create_group",
-                  {
-                    guildId: props.guildId,
-                    channelId: selectedChannelId,
-                    groupName: groupName,
-                  },
-                  { platform: props.platform },
-                )
-                  .then((data) => {
-                    // The server enforces the group limit too (e.g. a stale
-                    // count here): offer Orax Plus rather than an error.
-                    if (data.error === 2 && !props.oraxPlus?.active) {
-                      showGroupLimitPaywall();
-                      return;
-                    }
-                    if (data.error) {
-                      let errorMessage: string;
-                      switch (data.error) {
-                        case 1:
-                          errorMessage = t("createGroup.manageWebhooksError");
-                          break;
-                        case 2:
-                          errorMessage = t("createGroup.groupLimitError", {
-                            owned: ownedGroupsCount,
-                            limit: groupLimit,
-                          });
-                          break;
-                        default:
-                          errorMessage =
-                            t("createGroup.unknownError", {
-                              code: data.error,
-                            }) +
-                            (data.customError
-                              ? t("createGroup.customErrorSuffix", {
-                                  error: data.customError,
-                                })
-                              : "");
-                          break;
-                      }
-                      notify.error(
-                        t("createGroup.creationFailedTitle"),
-                        errorMessage,
-                      );
-                    } else {
-                      notify.success(
-                        t("createGroup.successTitle"),
-                        t("createGroup.successDesc"),
-                      );
-                      unmountRoot(document.getElementById("menu"));
-                      if (
-                        data.id !== undefined &&
-                        data.id !== null &&
-                        props.onGroupCreated
-                      ) {
-                        props.onGroupCreated(data.id, groupName);
-                      } else {
-                        props.setRefreshGuildDatas(true);
-                      }
-                    }
-                  })
-                  .catch(() => {
-                    notify.error(
-                      t("createGroup.creationFailedTitle"),
-                      t("createGroup.creationFailedDesc"),
-                    );
-                  });
-              }}
-            >
-              {t("common.create")}
-            </button>
-          </div>
         </div>
-      </div>
-    </>
+      ) : (
+        <form className={styles.step} onSubmit={(event) => {
+          event.preventDefault();
+          create();
+        }}>
+          <label>
+            {t("createGroup.groupNamePlaceholder")}
+            <input className={styles.name} value={name} disabled={creating}
+              onChange={(event) => setName(event.target.value)} required />
+          </label>
+          <small>{t(oraxPlus?.active ? "createGroup.quotaWithPlus" : "createGroup.quotaFree", { owned, limit })}</small>
+          {error && <p role="alert" className={styles.error}>{error}</p>}
+        </form>
+      )}
+      actions={group ? [
+        { label: t("createGroup.skip"), onClick: close },
+        ...(loadFailed ? [{ label: t("createGroup.retry"), onClick: () => setLoadFailed(false) }] : []),
+      ] : [
+        { label: t("common.cancel"), onClick: close },
+        {
+          label: creating ? t("common.loading") : t("common.create"),
+          variant: "primary",
+          disabled: !name.trim(),
+          onClick: create,
+        },
+      ]}
+    />
   );
 }

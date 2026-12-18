@@ -473,7 +473,9 @@ const en = {
     limitWarning:
       "This server has reached its current group limit. Activate Orax Plus from the dashboard to create more groups.",
     groupNamePlaceholder: "Group name",
-    firstChannel: "First linked channel",
+    firstChannel: "Choose a first channel to connect to “{name}”.",
+    skip: "Maybe later",
+    retry: "Try again",
     channelLoadFailedTitle: "Channel Loading Failed",
     channelLoadFailedDesc: "Unable to load server channels. Please try again.",
     validationTitle: "Validation Error",

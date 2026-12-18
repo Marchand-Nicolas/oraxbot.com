@@ -1,28 +1,30 @@
 .overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.62);
+  width: min(calc(100% - 32px), 480px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  overscroll-behavior: contain;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+}
+
+.overlay::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
 .modal {
   position: relative;
-  width: min(100%, 460px);
+  box-sizing: border-box;
+  width: 100%;
+  overflow-wrap: anywhere;
   padding: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 16px;
   color: white;
-  background: linear-gradient(
-    145deg,
-    rgba(16, 24, 39, 0.98),
-    rgba(35, 27, 71, 0.98)
-  );
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.42);
 }
 
 .closeButton {
@@ -44,7 +46,34 @@
 }
 
 .modal h2 {
-  margin: 0 36px 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 36px 18px 0;
+  font-size: 1.4rem;
+}
+
+.closeButton {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.overlay :focus-visible {
+  outline: 2px solid #99aaff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay[open] {
+    animation: appear 180ms ease-out;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
 }
 
 .description {
@@ -88,7 +117,7 @@
 }
 
 .primary {
-  background: linear-gradient(135deg, rgb(0, 161, 232), #8151fc);
+  background: rgb(0, 161, 232);
 }
 
 .secondary {

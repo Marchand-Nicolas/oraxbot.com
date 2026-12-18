@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import { renderWithRoot, unmountRoot } from "./reactRoot";
 import Image from "next/image";
+import ActionModal from "../components/ui/ActionModal";
+import { renderWithRoot, unmountRoot } from "./reactRoot";
+import { t } from "./i18n";
 
 export interface PopupButton {
   name: string;
@@ -24,75 +26,29 @@ export default function popup(
   datas: PopupData = {},
 ): void {
   if (typeof window === "undefined") return;
-  const popupContainer = document.getElementById("popup");
+  const container = document.getElementById("popup");
+  const close = () => unmountRoot(container);
+  const buttons = datas.buttons ?? [{
+    name: datas.customButtonName ?? t("common.okay"),
+    action: datas.action,
+    className: type === "error" && datas.customButtonName ? "dangerous" : "",
+  }];
   renderWithRoot(
-    <div className={["popup", type].join(" ")}>
-      <div className="container">
-        {datas.close && (
-          <svg
-            className="close"
-            onClick={() => unmountRoot(popupContainer)}
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={1.5}
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        )}
-        <div>
-          {datas && datas.icon ? (
-            <Image
-              src={datas.icon.src}
-              height={datas.icon.height}
-              width={datas.icon.width}
-              alt=""
-            />
-          ) : (
-            ""
-          )}
-          <h2 style={{ marginLeft: datas && datas.icon ? "15px" : 0 }}>
-            {title}
-          </h2>
-        </div>
-        {typeof description === "string" ? (
-          <p className="description">{description}</p>
-        ) : (
-          description
-        )}
-        {datas && datas.content ? datas.content : ""}
-        {datas.buttons ? (
-          <div className="line">
-            {datas.buttons.map((button, i) => (
-              <button
-                className={["button round ", button.className].join(" ")}
-                key={"button_" + i}
-                onClick={() => {
-                  if (button.action) button.action();
-                  unmountRoot(popupContainer);
-                }}
-              >
-                {button.name}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <button
-            className="button default"
-            onClick={() => {
-              if (datas.action) datas.action();
-              unmountRoot(popupContainer);
-            }}
-          >
-            {datas.customButtonName ? datas.customButtonName : "Okay"}
-          </button>
-        )}
-      </div>
-    </div>,
-    popupContainer,
+    <ActionModal
+      title={<>{datas.icon && <Image {...datas.icon} alt="" />}{title}</>}
+      description={<>{description}{datas.content}</>}
+      onClose={datas.close ? close : undefined}
+      actions={buttons.map((button) => ({
+        label: button.name,
+        variant: button.className?.includes("dangerous")
+          ? "danger"
+          : button.className?.includes("normal") ? "secondary" : "primary",
+        onClick: () => {
+          button.action?.();
+          close();
+        },
+      }))}
+    />,
+    container,
   );
 }

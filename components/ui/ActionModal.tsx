@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { t } from "../../utils/i18n";
 import styles from "../../styles/components/ui/ActionModal.module.css";
 
 export interface ActionModalAction {
@@ -10,10 +11,11 @@ export interface ActionModalAction {
 }
 
 interface ActionModalProps {
-  title: string;
+  title: ReactNode;
   description: ReactNode;
   actions: ActionModalAction[];
-  onClose: () => void;
+  onClose?: () => void;
+  busy?: boolean;
 }
 
 export default function ActionModal({
@@ -21,44 +23,50 @@ export default function ActionModal({
   description,
   actions,
   onClose,
+  busy = false,
 }: ActionModalProps) {
-  const [mounted, setMounted] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
-    setMounted(true);
+    const node = dialog.current!;
+    node.showModal();
+    node.querySelector<HTMLInputElement>("input:not(:disabled)")?.focus();
+    return () => node.close();
   }, []);
 
-  if (!mounted) return null;
+  if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div className={styles.overlay} role="presentation" onClick={onClose}>
-      <section
-        className={styles.modal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="action-modal-title"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <button
-          className={styles.closeButton}
-          type="button"
-          aria-label="Close modal"
-          onClick={onClose}
-        >
-          x
-        </button>
-        <h2 id="action-modal-title">{title}</h2>
+    <dialog
+      ref={dialog}
+      className={styles.overlay}
+      aria-labelledby={titleId}
+      aria-busy={busy}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!busy) onClose?.();
+      }}
+      onClick={(event) => {
+        if (!busy && event.target === event.currentTarget) onClose?.();
+      }}
+    >
+      <section className={styles.modal}>
+        {onClose && (
+          <button type="button" className={styles.closeButton} disabled={busy}
+            aria-label={t("common.close")} onClick={onClose}>
+            ×
+          </button>
+        )}
+        <h2 id={titleId} aria-live="polite">{title}</h2>
         <div className={styles.description}>{description}</div>
         <div className={styles.actions}>
           {actions.map((action) => (
             <button
               key={action.label}
               type="button"
-              className={[
-                styles.actionButton,
-                styles[action.variant || "secondary"],
-              ].join(" ")}
-              disabled={action.disabled}
+              className={`${styles.actionButton} ${styles[action.variant || "secondary"]}`}
+              disabled={busy || action.disabled}
               onClick={action.onClick}
             >
               {action.label}
@@ -66,7 +74,7 @@ export default function ActionModal({
           ))}
         </div>
       </section>
-    </div>,
+    </dialog>,
     document.body,
   );
 }
