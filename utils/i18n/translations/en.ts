@@ -303,6 +303,9 @@ const en = {
     syncMentions: "Sync role mentions across servers",
     syncMentionsDesc:
       "Allow @Role pings to notify matching roles across linked servers (names must exactly match).",
+    syncReactions: "Sync reactions",
+    syncReactionsDesc:
+      "Copy new reactions to the same message in linked channels.",
     acceptCalls: "Accept incoming /call requests",
     acceptCallsDesc:
       "Allow random /call requests from other servers to temporarily join this group.",

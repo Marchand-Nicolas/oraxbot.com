@@ -308,6 +308,9 @@ const fr: Translation = {
     syncMentions: "Synchroniser les mentions de rôle entre serveurs",
     syncMentionsDesc:
       "Autoriser les mentions @Rôle à notifier les rôles correspondants dans les serveurs liés (les noms doivent correspondre exactement).",
+    syncReactions: "Synchroniser les réactions",
+    syncReactionsDesc:
+      "Copier les nouvelles réactions sur le même message dans les salons liés.",
     acceptCalls: "Accepter les appels entrants (/call)",
     acceptCallsDesc:
       "Autoriser les demandes d'appel aléatoires (/call) d'autres serveurs à rejoindre temporairement ce groupe.",

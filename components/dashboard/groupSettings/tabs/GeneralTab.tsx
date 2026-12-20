@@ -128,6 +128,14 @@ const GeneralTab = ({
 
           <div className={styles.settingItem}>
             <CheckboxField
+              label={t("groupSettings.syncReactions")}
+              description={t("groupSettings.syncReactionsDesc")}
+              fieldName="syncReactions"
+            />
+          </div>
+
+          <div className={styles.settingItem}>
+            <CheckboxField
               label={t("groupSettings.acceptCalls")}
               description={
                 <>
