@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import styles from "../../styles/components/ui/OraxPlusSupportModal.module.css";
 import type { OraxPlusPricing } from "../../utils/pricing";
-import type { OraxPlusCustomAmount } from "../../utils/oraxPlus";
+import { trackOraxPlusDashboard, type OraxPlusCustomAmount } from "../../utils/oraxPlus";
 import { t } from "../../utils/i18n";
 
 export const ORAX_THANK_YOU_ROWS = [
@@ -148,6 +148,11 @@ export default function OraxPlusSupportModal({
           ? t("oraxPlus.impactMonthlyBoost")
           : t("oraxPlus.impactMonthlySuper");
 
+  function selectPlan(plan: "monthly" | "lifetime") {
+    setSelectedPlan(plan);
+    void trackOraxPlusDashboard({ event: "plan_selected", plan });
+  }
+
   function handleSelectCustom() {
     setSelectionMode("custom");
     if (!customInput) {
@@ -272,7 +277,7 @@ export default function OraxPlusSupportModal({
               styles.planToggleOption,
               plan === "monthly" ? styles.planToggleActive : "",
             ].join(" ")}
-            onClick={() => setSelectedPlan("monthly")}
+            onClick={() => selectPlan("monthly")}
           >
             {t("oraxPlus.planMonthlyTab")}
           </button>
@@ -284,7 +289,7 @@ export default function OraxPlusSupportModal({
               styles.planToggleOption,
               plan === "lifetime" ? styles.planToggleActive : "",
             ].join(" ")}
-            onClick={() => setSelectedPlan("lifetime")}
+            onClick={() => selectPlan("lifetime")}
           >
             {t("oraxPlus.planLifetimeTab")}
           </button>

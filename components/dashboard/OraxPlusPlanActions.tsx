@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "../../styles/Dashboard.module.css";
 import type { OraxPlusPricing } from "../../utils/pricing";
-import type { OraxPlusCustomAmount } from "../../utils/oraxPlus";
+import { trackOraxPlusDashboard, type OraxPlusCustomAmount } from "../../utils/oraxPlus";
 import { t } from "../../utils/i18n";
 
 export interface OraxPlusPlanActionsProps {
@@ -46,6 +46,11 @@ export default function OraxPlusPlanActions({
       : showMonthlyButton
         ? "monthly"
         : "lifetime";
+
+  function selectPlan(plan: "monthly" | "lifetime") {
+    setSelectedPlan(plan);
+    void trackOraxPlusDashboard({ event: "plan_selected", plan });
+  }
 
   const minCents =
     plan === "lifetime" ? pricing.lifetimeMinCents : pricing.monthlyMinCents;
@@ -182,7 +187,7 @@ export default function OraxPlusPlanActions({
                 styles.planToggleOption,
                 plan === "monthly" ? styles.planToggleActive : "",
               ].join(" ")}
-              onClick={() => setSelectedPlan("monthly")}
+              onClick={() => selectPlan("monthly")}
             >
               {t("oraxPlus.planMonthlyTab")}
             </button>
@@ -194,7 +199,7 @@ export default function OraxPlusPlanActions({
                 styles.planToggleOption,
                 plan === "lifetime" ? styles.planToggleActive : "",
               ].join(" ")}
-              onClick={() => setSelectedPlan("lifetime")}
+              onClick={() => selectPlan("lifetime")}
             >
               {t("oraxPlus.planLifetimeTab")}
             </button>

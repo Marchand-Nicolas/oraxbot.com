@@ -49,6 +49,22 @@ export function trackOraxPlusEvent(
   ).catch(() => {});
 }
 
+type DashboardEvent =
+  | { event: "offer_shown"; plan?: never }
+  | {
+      event: "modal_opened" | "plan_selected" | "checkout_clicked" | "checkout_failed";
+      plan: "monthly" | "lifetime";
+    };
+
+export async function trackOraxPlusDashboard(
+  body: DashboardEvent,
+  platform?: PlatformConfig,
+) {
+  try {
+    await platformApi("track_orax_plus_dashboard", body, { platform, keepalive: true });
+  } catch {}
+}
+
 const FLUXERLIST_POLL_INTERVAL_MS = 5000;
 let fluxerlistVoteAttempt: Promise<OraxPlusVoteResult> | null = null;
 
@@ -316,6 +332,9 @@ export async function startOraxPlusCheckout(
     aboveMinimum,
   }: OraxPlusCheckoutOptions = {},
 ) {
+  if (origin === "dashboard") {
+    void trackOraxPlusDashboard({ event: "checkout_clicked", plan }, platform);
+  }
   showCheckoutOverlay();
   const returnGuild = returnGuildId ?? guildId;
   const queryPrefix =
@@ -344,7 +363,10 @@ export async function startOraxPlusCheckout(
     }
     window.location.href = data.url;
   } catch (error) {
-hideCheckoutOverlay();
+    if (origin === "dashboard") {
+      void trackOraxPlusDashboard({ event: "checkout_failed", plan }, platform);
+    }
+    hideCheckoutOverlay();
       notify.error(
         t("oraxPlus.checkoutFailedTitle"),
         error instanceof Error

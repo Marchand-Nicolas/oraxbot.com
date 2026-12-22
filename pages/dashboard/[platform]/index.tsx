@@ -26,6 +26,7 @@ import StarIcon from "../../../components/ui/icons/StarIcon";
 import ErrorBoundary from "../../../components/ui/ErrorBoundary";
 import {
   startOraxPlusCheckout as startCheckout,
+  trackOraxPlusDashboard,
   startOraxPlusVote as startVote,
   type OraxPlusCustomAmount,
   type OraxPlusOrigin,
@@ -596,8 +597,37 @@ function Dashboard({
 
   const bannerWordRows = [...ORAX_THANK_YOU_ROWS, ...ORAX_THANK_YOU_ROWS];
 
+  const offerRef = useRef<HTMLElement>(null);
+  const shownOffer = useRef<string>();
+  const offerKey = `${platform.slug}:${guild.id}`;
+  const offerReady = !loading && guildDatas.bot && hasPaidAction && guild.id === lastLoadedGuildId;
+
+  useEffect(() => {
+    const banner = offerRef.current;
+    if (!offerReady || !banner || shownOffer.current === offerKey) return;
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting || entry.intersectionRatio <= 0 || document.hidden) return;
+      if (shownOffer.current === offerKey || !banner.isConnected) return;
+      shownOffer.current = offerKey;
+      void trackOraxPlusDashboard({ event: "offer_shown" }, platform);
+      observer.disconnect();
+    }, { threshold: 0.01 });
+    function observeVisibleTab() {
+      observer.disconnect();
+      if (!document.hidden && shownOffer.current !== offerKey) observer.observe(banner!);
+    }
+    observeVisibleTab();
+    document.addEventListener("visibilitychange", observeVisibleTab);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", observeVisibleTab);
+    };
+  }, [offerReady, offerKey, platform, hasOwnedGroups]);
+
   const oraxPlusPanel = (
-    <section className={styles.oraxPlusBanner}>
+    <section ref={offerRef} className={styles.oraxPlusBanner}>
       <div className={styles.oraxPlusBannerWords} aria-hidden="true">
         {bannerWordRows.map((row, index) => (
           <span key={index} className={styles.oraxPlusBannerWordRow}>
@@ -651,7 +681,13 @@ function Dashboard({
             <button
               type="button"
               className={styles.supportTriggerButton}
-              onClick={() => setShowSupportModal(true)}
+              onClick={() => {
+                setShowSupportModal(true);
+                void trackOraxPlusDashboard({
+                  event: "modal_opened",
+                  plan: showMonthlyButton ? "monthly" : "lifetime",
+                }, platform);
+              }}
             >
               <StarIcon className={styles.supportTriggerIcon} />
               <span className={styles.supportTriggerLabel}>

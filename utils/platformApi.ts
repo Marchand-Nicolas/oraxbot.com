@@ -72,6 +72,7 @@ export function platformApi<T = unknown>(
     method?: "POST" | "GET" | "PUT" | "DELETE";
     platform?: PlatformConfig;
     signal?: AbortSignal;
+    keepalive?: boolean;
   } = {},
 ): Promise<T> {
   const platform = options.platform ?? getCurrentPlatform();
@@ -99,6 +100,7 @@ export function platformApi<T = unknown>(
         ? undefined
         : { "Content-Type": "text/plain;charset=UTF-8" },
     signal: options.signal,
+    keepalive: options.keepalive,
   }).then((res) => res.json() as Promise<T>);
 }
 
