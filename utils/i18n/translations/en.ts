@@ -324,7 +324,7 @@ const en = {
       "Automatically translate synced messages. Target language can be selected in every channel's settings.",
     imageModeration: "Image moderation",
     imageModerationDesc:
-      "Automatically scan images before relaying and block NSFW, graphic violence, and self-harm content.",
+      "Automatically scan images before relaying them to block sensitive or inappropriate content.",
     moderationSecurity: "Moderation & Security",
     moderators: "Moderators",
     moderatorsDesc:
@@ -649,7 +649,7 @@ const en = {
     tierPlusFeature4: "/resync command",
     tierPlusFeature5: "Faster message sync",
     tierPlusFeature6: "Priority email support",
-    tierPlusFeature7: "Image moderation (NSFW, violence, self-harm)",
+    tierPlusFeature7: "Automatic image moderation",
     tierPlusCta: "Get Orax Plus",
     freeVoteNotePrefix: "or get it",
     freeVoteNoteStrong: "free",

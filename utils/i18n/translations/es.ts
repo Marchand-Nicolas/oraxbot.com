@@ -319,7 +319,7 @@ const es: Translation = {
       "Traducir automáticamente los mensajes sincronizados. El idioma de destino se puede seleccionar en los ajustes de cada canal.",
     imageModeration: "Moderación de imágenes",
     imageModerationDesc:
-      "Analizar automáticamente las imágenes antes de reenviarlas y bloquear contenido NSFW, violencia gráfica o autolesiones.",
+      "Analizar automáticamente las imágenes antes de reenviarlas para bloquear contenido sensible o inapropiado.",
     moderationSecurity: "Moderación y seguridad",
     moderators: "Moderadores",
     moderatorsDesc:
@@ -662,7 +662,7 @@ const es: Translation = {
     tierPlusFeature4: "Comando /resync",
     tierPlusFeature5: "Sincronización de mensajes más rápida",
     tierPlusFeature6: "Soporte prioritario por correo",
-    tierPlusFeature7: "Moderación de imágenes (NSFW, violencia, autolesiones)",
+    tierPlusFeature7: "Moderación automática de imágenes",
     tierPlusCta: "Obtener Orax Plus",
     freeVoteNotePrefix: "u obténlo",
     freeVoteNoteStrong: "gratis",

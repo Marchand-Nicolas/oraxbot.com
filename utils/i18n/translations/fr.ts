@@ -329,7 +329,7 @@ const fr: Translation = {
       "Traduire automatiquement les messages synchronisés. La langue cible peut être sélectionnée dans les paramètres de chaque salon.",
     imageModeration: "Modération d'images",
     imageModerationDesc:
-      "Analyser automatiquement les images avant relais et bloquer les contenus NSFW, violents/choquants ou d'automutilation.",
+      "Analyser automatiquement les images avant leur diffusion pour bloquer les contenus sensibles ou inappropriés.",
     moderationSecurity: "Modération et sécurité",
     moderators: "Modérateurs",
     moderatorsDesc:
@@ -673,7 +673,7 @@ const fr: Translation = {
     tierPlusFeature4: "Commande /resync",
     tierPlusFeature5: "Synchronisation plus rapide des messages",
     tierPlusFeature6: "Support prioritaire par e-mail",
-    tierPlusFeature7: "Modération d'images (NSFW, violence, automutilation)",
+    tierPlusFeature7: "Modération automatique des images",
     tierPlusCta: "Obtenir Orax Plus",
     freeVoteNotePrefix: "ou obtenez-le",
     freeVoteNoteStrong: "gratuitement",
