@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import config from "../utils/config.json";
 import Link from "next/link";
 import styles from "../styles/PlatformLogin.module.css";
 import { platformList, getPlatform } from "../utils/platforms";
 import type { PlatformConfig } from "../utils/platforms/types";
 import {
   detectActivePlatform,
+  fetchPlatformUser,
   exchangeOauthCode,
   getPlatformToken,
   persistPlatformToken,
@@ -57,7 +59,10 @@ export default function LoginHub({
   const [redirectTarget, setRedirectTarget] = useState<string | null>(null);
   const [loginAction, setLoginAction] = useState<LoginAction | null>(null);
 
+  const started = useRef(false);
   useEffect(() => {
+    if (started.current) return;
+    started.current = true;
     void handleEntry();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -66,7 +71,13 @@ export default function LoginHub({
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
     const stateParam = params.get("state");
-    const redirectParam = sanitizeRedirectPath(params.get("redirect"));
+    const pending = stateParam?.startsWith("group.") ? readGroupLogin(stateParam) : null;
+    if (stateParam?.startsWith("group.") && !pending) {
+      cleanOAuthQuery();
+      setStatus("ready");
+      return;
+    }
+    const redirectParam = pending?.path ?? sanitizeRedirectPath(params.get("redirect"));
     const actionParam = resolveLoginAction(
       params.get("action"),
       redirectParam,
@@ -75,9 +86,26 @@ export default function LoginHub({
     if (redirectParam) setRedirectTarget(redirectParam);
     if (actionParam) setLoginAction(actionParam);
 
-    // OAuth callback: provider returned here with a code.
+    if (pending && !code) {
+      cleanOAuthQuery();
+      setStatus("ready");
+      return;
+    }
+    if (redirectParam && !code && window.location.hash.startsWith("#ticket=")) {
+      const ticket = window.location.hash.slice(8);
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      const discord = getPlatform("discord");
+      if (discord && redirectParam.startsWith("/dashboard/discord/ownedgroup/")) {
+        if (getPlatformToken(discord)) {
+          window.location.replace(redirectParam);
+          return;
+        }
+        const userId = await redeemTicket(redirectParam, ticket);
+        if (userId && startGroupLogin(discord, redirectParam, userId)) return;
+      }
+    }
     if (code) {
-      const targetPlatform = resolvePlatformFromState(stateParam);
+      const targetPlatform = pending ? getPlatform(pending.slug) : resolvePlatformFromState(stateParam);
 
       if (!targetPlatform) {
         notify.error(
@@ -92,6 +120,14 @@ export default function LoginHub({
       setStatus("exchanging");
       try {
         const response = await exchangeOauthCode(targetPlatform, code);
+        if (pending?.userId) {
+          const user = response.access_token && await fetchPlatformUser(targetPlatform, response.access_token);
+          if (!user || user.id !== pending.userId) {
+            cleanOAuthQuery();
+            setStatus("ready");
+            return;
+          }
+        }
         if (!response.access_token || response.access_token === "undefined") {
           notify.error(
             t("notifications.loginFailedTitle"),
@@ -113,7 +149,7 @@ export default function LoginHub({
         // If state points somewhere other than the platform root (e.g. a
         // deep link the user wanted to land on post-login), honour it as
         // long as it is a relative path.
-        const decodedState = decodeStateParam(stateParam);
+        const decodedState = pending?.path ?? sanitizeRedirectPath(decodeStateParam(stateParam));
         const deepLink =
           decodedState &&
           decodedState.startsWith("/") &&
@@ -189,6 +225,8 @@ export default function LoginHub({
       // keep the per-platform cookie; just clear the shared alias.
       setCookie("token", "", 0);
     }
+    if (destination.startsWith(`/dashboard/${platform.slug}/ownedgroup/`) &&
+        startGroupLogin(platform, destination)) return;
     window.location.href = buildAuthorizeUrl(platform, destination);
   }
 
@@ -244,7 +282,10 @@ export default function LoginHub({
           <h1 className={styles.title}>{t("login.pageTitle")}</h1>
           <p className={styles.subtitle}>{subtitleText}</p>
           <div className={styles.buttonList}>
-            {platformList.map((platform) => (
+            {platformList.filter((platform) =>
+              !redirectTarget?.match(/^\/dashboard\/[^/]+\/ownedgroup\//) ||
+              redirectTarget.startsWith(`/dashboard/${platform.slug}/`),
+            ).map((platform) => (
               <button
                 key={platform.slug}
                 type="button"
@@ -343,11 +384,66 @@ function resolvePlatformFromState(
 function sanitizeRedirectPath(redirect: string | null): string | null {
   if (!redirect) return null;
   const trimmed = redirect.trim();
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return null;
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || /[\\\r\n\t]/.test(trimmed)) return null;
   return trimmed;
 }
 
+async function redeemTicket(path: string, ticket: string): Promise<string | null> {
+  if (!/^[\w-]{43}$/.test(ticket)) return null;
+  const url = new URL(path, window.location.origin);
+  const groupId = url.pathname.match(/^\/dashboard\/discord\/ownedgroup\/(\d+)\/?$/)?.[1];
+  const guildId = url.searchParams.get("guild");
+  if (!guildId || !groupId) return null;
+  try {
+    const response = await fetch(`${config.apiV2}dashboard_ticket`, {
+      method: "POST",
+      body: JSON.stringify({ ticket, groupId, guildId }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const data = await response.json();
+    return typeof data.userId === "string" ? data.userId : null;
+  } catch {
+    return null;
+  }
+}
+
+interface GroupLogin {
+  path: string;
+  slug: string;
+  expires: number;
+  userId?: string;
+}
+
+function startGroupLogin(platform: PlatformConfig, path: string, userId?: string): boolean {
+  try {
+    const state = `group.${crypto.randomUUID()}`;
+    const login: GroupLogin = { path, slug: platform.slug, userId, expires: Date.now() + 600000 };
+    sessionStorage.setItem(state, JSON.stringify(login));
+    const url = new URL(platform.authorizeUrl);
+    url.searchParams.set("state", state);
+    if (userId) url.searchParams.set("prompt", "none");
+    window.location.replace(url.href);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function readGroupLogin(state: string): GroupLogin | null {
+  try {
+    const raw = sessionStorage.getItem(state);
+    sessionStorage.removeItem(state);
+    if (!raw) return null;
+    const login: GroupLogin = JSON.parse(raw);
+    if (login.expires <= Date.now() || !sanitizeRedirectPath(login.path)?.startsWith(`/dashboard/${login.slug}/ownedgroup/`)) return null;
+    return login;
+  } catch {
+    return null;
+  }
+}
+
 function appendPlatformParam(path: string, platformSlug: string): string {
+  if (path.startsWith(`/dashboard/${platformSlug}/`)) return path;
   try {
     const url = new URL(path, "https://oraxbot.com");
     url.searchParams.set("platform", platformSlug);

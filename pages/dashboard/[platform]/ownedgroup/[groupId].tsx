@@ -28,6 +28,7 @@ import {
   setAuthRedirectTarget,
 } from "../../../../utils/apiClient";
 import { getPlatform } from "../../../../utils/platforms";
+import { getPlatformToken, fetchPlatformUser, clearPlatformToken } from "../../../../utils/platforms/oauth";
 import { platformApi } from "../../../../utils/platformApi";
 import { t } from "../../../../utils/i18n";
 import {
@@ -94,7 +95,30 @@ export const getServerSideProps: GetServerSideProps<OwnedGroupProps> = async ({
   },
 });
 
-export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
+function loginUrl() {
+  const target = window.location.pathname + window.location.search;
+  return `/login?redirect=${encodeURIComponent(target)}`;
+}
+
+export default function OwnedGroup(props: OwnedGroupProps) {
+  const router = useRouter();
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!router.isReady) return;
+    const slug = router.query.platform;
+    const platform = typeof slug === "string" && getPlatform(slug);
+    if (!platform) return window.location.replace("/dashboard");
+    const ticket = window.location.hash.startsWith("#ticket=") ? window.location.hash : "";
+    if (ticket || !getPlatformToken(platform)) {
+      window.location.replace(loginUrl() + ticket);
+      return;
+    }
+    setReady(true);
+  }, [router.isReady, router.query.platform]);
+  return ready ? <GroupPage {...props} /> : null;
+}
+
+function GroupPage({ pricingRegion }: OwnedGroupProps) {
   const router = useRouter();
   const { groupId, platform: platformSlug } = router.query;
   const platform =
@@ -167,8 +191,8 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
   useEffect(() => {
     if (!platform) return;
     setActiveTokenCookie(platform.cookieName);
-    setAuthRedirectTarget(`/dashboard/${platform.slug}`);
-  }, [platform]);
+    setAuthRedirectTarget(loginUrl());
+  }, [platform, router.asPath]);
 
   const refreshOraxPlusStatus = useCallback(async () => {
     if (!guildId) return undefined;
@@ -213,13 +237,25 @@ export default function OwnedGroup({ pricingRegion }: OwnedGroupProps) {
     if (groupId && platform) {
       platformApi<{
         result?: boolean;
+        message?: string;
         link?: string;
         channels?: LinkedChannel[];
         oraxPlus?: OraxPlusStatus;
       }>("get_admin_group_data", {
         groupId,
         guildId,
-      }).then((datas) => {
+      }).then(async (datas) => {
+        if (datas.message === "Unauthorized") {
+          const token = getPlatformToken(platform);
+          const user = token && await fetchPlatformUser(platform, token).catch(() => null);
+          if (user && user.id) {
+            window.location.replace(`/dashboard/${platform.slug}`);
+          } else {
+            clearPlatformToken(platform);
+            window.location.replace(loginUrl());
+          }
+          return;
+        }
         if (datas.result) {
           setLink(
             (process.env.NEXT_PUBLIC_WEBSITE_URL || "") +
