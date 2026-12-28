@@ -6,6 +6,7 @@ import { notify } from "../components/ui/NotificationSystem";
 import {
   cachePlatformSession,
   clearPlatformToken,
+  dashboardLoginUrl,
   exchangeOauthCode,
   fetchPlatformGuilds,
   fetchPlatformUser,
@@ -144,6 +145,11 @@ export function usePlatformAuth(
           loading: false,
           loggedIn: false,
         });
+        return;
+      }
+
+      if (activePlatform.supportsSilentLogin) {
+        window.location.replace(dashboardLoginUrl());
         return;
       }
 

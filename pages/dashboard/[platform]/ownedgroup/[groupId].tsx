@@ -28,7 +28,7 @@ import {
   setAuthRedirectTarget,
 } from "../../../../utils/apiClient";
 import { getPlatform } from "../../../../utils/platforms";
-import { getPlatformToken, fetchPlatformUser, clearPlatformToken } from "../../../../utils/platforms/oauth";
+import { getPlatformToken, fetchPlatformUser, clearPlatformToken, dashboardLoginUrl } from "../../../../utils/platforms/oauth";
 import { platformApi } from "../../../../utils/platformApi";
 import { t } from "../../../../utils/i18n";
 import {
@@ -95,11 +95,6 @@ export const getServerSideProps: GetServerSideProps<OwnedGroupProps> = async ({
   },
 });
 
-function loginUrl() {
-  const target = window.location.pathname + window.location.search;
-  return `/login?redirect=${encodeURIComponent(target)}`;
-}
-
 export default function OwnedGroup(props: OwnedGroupProps) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -110,7 +105,7 @@ export default function OwnedGroup(props: OwnedGroupProps) {
     if (!platform) return window.location.replace("/dashboard");
     const ticket = window.location.hash.startsWith("#ticket=") ? window.location.hash : "";
     if (ticket || !getPlatformToken(platform)) {
-      window.location.replace(loginUrl() + ticket);
+      window.location.replace(dashboardLoginUrl() + ticket);
       return;
     }
     setReady(true);
@@ -191,7 +186,7 @@ function GroupPage({ pricingRegion }: OwnedGroupProps) {
   useEffect(() => {
     if (!platform) return;
     setActiveTokenCookie(platform.cookieName);
-    setAuthRedirectTarget(loginUrl());
+    setAuthRedirectTarget(dashboardLoginUrl());
   }, [platform, router.asPath]);
 
   const refreshOraxPlusStatus = useCallback(async () => {
@@ -252,7 +247,7 @@ function GroupPage({ pricingRegion }: OwnedGroupProps) {
             window.location.replace(`/dashboard/${platform.slug}`);
           } else {
             clearPlatformToken(platform);
-            window.location.replace(loginUrl());
+            window.location.replace(dashboardLoginUrl());
           }
           return;
         }

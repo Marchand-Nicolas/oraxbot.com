@@ -10,6 +10,7 @@ const redirectUri = `${encodeURIComponent(WEBSITE_URL)}%2Fdashboard`;
 
 const discord: PlatformConfig = {
   slug: "discord",
+  supportsSilentLogin: true,
   label: "Discord",
   brandColor: "#5865F2",
   brandGradient: "linear-gradient(135deg, #5865F2 0%, #404EED 100%)",

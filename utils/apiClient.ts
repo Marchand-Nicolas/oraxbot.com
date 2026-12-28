@@ -1,5 +1,7 @@
 import { notify } from "../components/ui/NotificationSystem";
 import { getCookie } from "./cookies";
+import { getPlatform } from "./platforms";
+import { dashboardLoginUrl } from "./platforms/oauth";
 
 type NotificationType = "success" | "error" | "warning" | "info" | "custom";
 
@@ -279,7 +281,9 @@ export async function apiRequest(
 
     // Redirect to login after a short delay
     setTimeout(() => {
-      window.location.href = authRedirectTarget;
+      const slug = window.location.pathname.match(/^\/dashboard\/([^/]+)/)?.[1];
+      const target = getPlatform(slug)?.supportsSilentLogin ? dashboardLoginUrl() : authRedirectTarget;
+      window.location.replace(target);
     }, 2000);
   }
 

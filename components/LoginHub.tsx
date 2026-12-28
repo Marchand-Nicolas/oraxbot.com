@@ -6,13 +6,14 @@ import { platformList, getPlatform } from "../utils/platforms";
 import type { PlatformConfig } from "../utils/platforms/types";
 import {
   detectActivePlatform,
+  lastDashboardPlatform,
   fetchPlatformUser,
   exchangeOauthCode,
   getPlatformToken,
   persistPlatformToken,
   setActivePlatformSession,
 } from "../utils/platforms/oauth";
-import { setCookie } from "../utils/cookies";
+import { getCookie, setCookie } from "../utils/cookies";
 import { notify } from "./ui/NotificationSystem";
 import Loading from "./Loading";
 import LocalizedHead from "./LocalizedHead";
@@ -71,8 +72,9 @@ export default function LoginHub({
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
     const stateParam = params.get("state");
-    const pending = stateParam?.startsWith("group.") ? readGroupLogin(stateParam) : null;
-    if (stateParam?.startsWith("group.") && !pending) {
+    const dashboardState = stateParam?.startsWith("dashboard.") || stateParam?.startsWith("group.");
+    const pending = dashboardState && stateParam ? readDashboardLogin(stateParam) : null;
+    if (dashboardState && !pending) {
       cleanOAuthQuery();
       setStatus("ready");
       return;
@@ -86,7 +88,7 @@ export default function LoginHub({
     if (redirectParam) setRedirectTarget(redirectParam);
     if (actionParam) setLoginAction(actionParam);
 
-    if (pending && !code) {
+    if (!code && (pending || params.has("error"))) {
       cleanOAuthQuery();
       setStatus("ready");
       return;
@@ -101,7 +103,19 @@ export default function LoginHub({
           return;
         }
         const userId = await redeemTicket(redirectParam, ticket);
-        if (userId && startGroupLogin(discord, redirectParam, userId)) return;
+        if (userId && startDashboardLogin(discord, redirectParam, true, userId)) return;
+      }
+      setStatus("ready");
+      return;
+    }
+    if (!code && redirectParam && params.get("resume") === "1") {
+      const platform = dashboardPlatform(redirectParam);
+      if (platform?.supportsSilentLogin) {
+        if (getPlatformToken(platform)) {
+          window.location.replace(redirectParam);
+          return;
+        }
+        if (startDashboardLogin(platform, redirectParam, true)) return;
       }
     }
     if (code) {
@@ -157,7 +171,7 @@ export default function LoginHub({
             ? decodedState
             : `/dashboard/${targetPlatform.slug}`;
 
-        window.location.href = deepLink;
+        window.location.replace(deepLink);
         return;
       } catch (error) {
         notify.error(
@@ -173,9 +187,10 @@ export default function LoginHub({
     // Already logged in to a platform? Bounce to its dashboard, but only
     // when the caller opted into the auto-redirect behaviour.
     if (autoRedirect) {
-      const activePlatform = detectActivePlatform();
+      const active = detectActivePlatform();
+      const activePlatform = active ?? lastDashboardPlatform();
       if (activePlatform) {
-        if (redirectParam) {
+        if (redirectParam && active) {
           window.location.href = appendPlatformParam(
             redirectParam,
             activePlatform.slug,
@@ -196,8 +211,15 @@ export default function LoginHub({
           !guild && (oraxPlus === "success" || sessionId)
             ? `/dashboard/${activePlatform.slug}/settings`
             : `/dashboard/${activePlatform.slug}`;
-        window.location.href = `${destination}${query ? `?${query}` : ""}`;
-        return;
+        const target = redirectParam ?? `${destination}${query ? `?${query}` : ""}`;
+        if (active) {
+          window.location.replace(target);
+          return;
+        }
+        if (dashboardPlatform(target) === activePlatform) {
+          setRedirectTarget(target);
+          if (startDashboardLogin(activePlatform, target, true)) return;
+        }
       }
     }
 
@@ -225,8 +247,8 @@ export default function LoginHub({
       // keep the per-platform cookie; just clear the shared alias.
       setCookie("token", "", 0);
     }
-    if (destination.startsWith(`/dashboard/${platform.slug}/ownedgroup/`) &&
-        startGroupLogin(platform, destination)) return;
+    if (dashboardPlatform(destination) === platform &&
+        startDashboardLogin(platform, destination, false)) return;
     window.location.href = buildAuthorizeUrl(platform, destination);
   }
 
@@ -283,8 +305,7 @@ export default function LoginHub({
           <p className={styles.subtitle}>{subtitleText}</p>
           <div className={styles.buttonList}>
             {platformList.filter((platform) =>
-              !redirectTarget?.match(/^\/dashboard\/[^/]+\/ownedgroup\//) ||
-              redirectTarget.startsWith(`/dashboard/${platform.slug}/`),
+              !redirectTarget || !dashboardPlatform(redirectTarget) || dashboardPlatform(redirectTarget) === platform,
             ).map((platform) => (
               <button
                 key={platform.slug}
@@ -407,21 +428,33 @@ async function redeemTicket(path: string, ticket: string): Promise<string | null
   }
 }
 
-interface GroupLogin {
+interface DashboardLogin {
   path: string;
   slug: string;
   expires: number;
   userId?: string;
 }
 
-function startGroupLogin(platform: PlatformConfig, path: string, userId?: string): boolean {
+function dashboardPlatform(path: string) {
+  const slug = sanitizeRedirectPath(path)?.match(/^\/dashboard\/([^/?#]+)/)?.[1];
+  return platformList.find((platform) => platform.slug === slug);
+}
+
+function startDashboardLogin(platform: PlatformConfig, path: string, silent: boolean, userId?: string): boolean {
   try {
-    const state = `group.${crypto.randomUUID()}`;
-    const login: GroupLogin = { path, slug: platform.slug, userId, expires: Date.now() + 600000 };
+    if (dashboardPlatform(path) !== platform) return false;
+    if (silent) {
+      if (!platform.supportsSilentLogin || getCookie(`signed_out_${platform.slug}`)) return false;
+      const key = `last_silent_login:${platform.slug}`;
+      if (Date.now() - Number(sessionStorage.getItem(key)) < 30000) return false;
+      sessionStorage.setItem(key, String(Date.now()));
+    }
+    const state = `dashboard.${crypto.randomUUID()}`;
+    const login: DashboardLogin = { path, slug: platform.slug, userId, expires: Date.now() + 600000 };
     sessionStorage.setItem(state, JSON.stringify(login));
     const url = new URL(platform.authorizeUrl);
     url.searchParams.set("state", state);
-    if (userId) url.searchParams.set("prompt", "none");
+    if (silent) url.searchParams.set("prompt", "none");
     window.location.replace(url.href);
     return true;
   } catch {
@@ -429,13 +462,13 @@ function startGroupLogin(platform: PlatformConfig, path: string, userId?: string
   }
 }
 
-function readGroupLogin(state: string): GroupLogin | null {
+function readDashboardLogin(state: string): DashboardLogin | null {
   try {
     const raw = sessionStorage.getItem(state);
     sessionStorage.removeItem(state);
     if (!raw) return null;
-    const login: GroupLogin = JSON.parse(raw);
-    if (login.expires <= Date.now() || !sanitizeRedirectPath(login.path)?.startsWith(`/dashboard/${login.slug}/ownedgroup/`)) return null;
+    const login: DashboardLogin = JSON.parse(raw);
+    if (login.expires <= Date.now() || dashboardPlatform(login.path)?.slug !== login.slug) return null;
     return login;
   } catch {
     return null;
@@ -443,7 +476,7 @@ function readGroupLogin(state: string): GroupLogin | null {
 }
 
 function appendPlatformParam(path: string, platformSlug: string): string {
-  if (path.startsWith(`/dashboard/${platformSlug}/`)) return path;
+  if (dashboardPlatform(path)?.slug === platformSlug) return path;
   try {
     const url = new URL(path, "https://oraxbot.com");
     url.searchParams.set("platform", platformSlug);

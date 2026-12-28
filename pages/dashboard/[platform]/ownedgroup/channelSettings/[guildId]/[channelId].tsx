@@ -13,6 +13,7 @@ import {
 } from "../../../../../../utils/apiClient";
 import { getPlatform } from "../../../../../../utils/platforms";
 import { platformApi } from "../../../../../../utils/platformApi";
+import { usePlatformAuth } from "../../../../../../hooks/usePlatformAuth";
 import { t } from "../../../../../../utils/i18n";
 import {
   LanguageProvider,
@@ -36,6 +37,14 @@ type TranslationLanguagesResponse = {
 };
 
 export default function ChannelSettings() {
+  const { query } = useRouter();
+  const platform = typeof query.platform === "string" ? getPlatform(query.platform) : undefined;
+  const { loggedIn } = usePlatformAuth(platform?.supportsSilentLogin ? platform : undefined);
+  if (!platform || (platform.supportsSilentLogin && !loggedIn)) return null;
+  return <ChannelSettingsPage />;
+}
+
+function ChannelSettingsPage() {
   const router = useRouter();
   const params = new URLSearchParams(router.asPath.split("?")[1]);
   const { guildId, channelId, platform: platformSlug } = router.query;

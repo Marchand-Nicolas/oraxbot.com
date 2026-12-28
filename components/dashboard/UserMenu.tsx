@@ -10,6 +10,7 @@ import {
 } from "../../utils/apiClient";
 import {
   clearPlatformToken,
+  forgetDashboardLogin,
   getPlatformToken,
   setActivePlatformSession,
 } from "../../utils/platforms/oauth";
@@ -78,6 +79,7 @@ export default function UserMenu({
 
   function handleLogout() {
     setOpen(false);
+    forgetDashboardLogin(platform);
     clearPlatformToken(platform);
     removeStorage(platform.cachedUserStorageKey);
     removeStorage(platform.cachedGuildsStorageKey);

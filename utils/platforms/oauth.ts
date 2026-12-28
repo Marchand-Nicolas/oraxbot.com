@@ -9,6 +9,26 @@ export const ACTIVE_PLATFORM_COOKIE = "active_platform";
 export const AUTH_CHANGE_EVENT = "orax:auth-changed";
 
 const DEFAULT_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
+const LAST_PLATFORM = "last_dashboard_platform";
+const REMEMBER_SECONDS = 90 * 24 * 60 * 60;
+
+export function lastDashboardPlatform() {
+  const slug = getCookie(LAST_PLATFORM);
+  return slug ? getPlatform(slug) : platformList.find((p) =>
+    p.supportsSilentLogin && localStorage.getItem(p.cachedUserStorageKey),
+  );
+}
+
+export function forgetDashboardLogin(platform: PlatformConfig) {
+  setCookie(LAST_PLATFORM, "signed-out", REMEMBER_SECONDS);
+  setCookie(`signed_out_${platform.slug}`, "1", REMEMBER_SECONDS);
+}
+
+export function dashboardLoginUrl() {
+  const { pathname, search, hash } = window.location;
+  const fragment = hash.startsWith("#ticket=") ? "" : hash;
+  return `/login?resume=1&redirect=${encodeURIComponent(pathname + search + fragment)}`;
+}
 
 function notifyAuthChange(): void {
   if (typeof window === "undefined") return;
@@ -48,6 +68,8 @@ export function setActivePlatformSession(
   const token = tokenOverride ?? getPlatformToken(platform);
   if (!token) return;
   setCookie(ACTIVE_PLATFORM_COOKIE, platform.slug, expiresInSeconds);
+  setCookie(LAST_PLATFORM, platform.slug, REMEMBER_SECONDS);
+  setCookie(`signed_out_${platform.slug}`, "", 0);
   setCookie("token", token, expiresInSeconds);
   notifyAuthChange();
 }
@@ -101,6 +123,8 @@ export function persistPlatformToken(
   setCookie("token", token, expiresInSeconds);
   if (token) {
     setCookie(ACTIVE_PLATFORM_COOKIE, platform.slug, expiresInSeconds);
+    setCookie(LAST_PLATFORM, platform.slug, REMEMBER_SECONDS);
+    setCookie(`signed_out_${platform.slug}`, "", 0);
   } else if (getCookie(ACTIVE_PLATFORM_COOKIE) === platform.slug) {
     setCookie(ACTIVE_PLATFORM_COOKIE, "", 0);
   }

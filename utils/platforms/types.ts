@@ -43,6 +43,7 @@ export interface PlatformConfig {
    * The redirect_uri should point back at "/dashboard".
    */
   authorizeUrl: string;
+  supportsSilentLogin?: boolean;
 
   /**
    * Function that builds the bot-invite URL for a guild on this platform.
