@@ -221,6 +221,8 @@ const en = {
     subtitle: "Manage your Orax Plus purchases and get help.",
     back: "Back to dashboard",
     purchaseHistory: "Purchase history",
+    manageSubscription: "Manage subscription",
+    portalFailed: "Unable to open the Stripe portal. Please try again.",
     empty: "You have no Orax Plus purchases yet.",
     loadFailed: "Unable to load your purchase history. Please try again.",
     unknownServer: "Unknown server",

@@ -215,6 +215,8 @@ const es: Translation = {
     subtitle: "Gestiona tus compras de Orax Plus y obtén ayuda.",
     back: "Volver al panel",
     purchaseHistory: "Historial de compras",
+    manageSubscription: "Gestionar suscripción",
+    portalFailed: "No se pudo abrir el portal de Stripe. Inténtalo de nuevo.",
     empty: "Aún no tienes compras de Orax Plus.",
     loadFailed: "No se pudo cargar tu historial de compras. Inténtalo de nuevo.",
     unknownServer: "Servidor desconocido",

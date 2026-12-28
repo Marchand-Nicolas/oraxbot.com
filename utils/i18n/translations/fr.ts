@@ -217,6 +217,8 @@ const fr: Translation = {
     subtitle: "Gérez vos achats Orax Plus et obtenez de l'aide.",
     back: "Retour au tableau de bord",
     purchaseHistory: "Historique d'achat",
+    manageSubscription: "Gérer l'abonnement",
+    portalFailed: "Impossible d’ouvrir le portail Stripe. Veuillez réessayer.",
     empty: "Vous n'avez pas encore d'achat Orax Plus.",
     loadFailed:
       "Impossible de charger votre historique d'achat. Veuillez réessayer.",

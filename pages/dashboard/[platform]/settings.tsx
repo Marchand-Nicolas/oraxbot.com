@@ -277,6 +277,26 @@ function UserSettingsContent({
   const { t, lang } = useLanguage();
   setGlobalLanguage(lang);
   const [selected, setSelected] = useState<Purchase | null>(null);
+  const [openingPortal, setOpeningPortal] = useState<number | null>(null);
+  const [portalError, setPortalError] = useState<number | null>(null);
+
+  async function manageSubscription(purchaseId: number) {
+    setOpeningPortal(purchaseId);
+    setPortalError(null);
+    try {
+      const res = await platformApi<{ result: boolean; url?: string }>(
+        "create_orax_plus_portal_session",
+        { purchaseId },
+      );
+      if (!res.result || !res.url) throw new Error("Missing portal URL");
+      window.location.assign(res.url);
+    } catch {
+      setPortalError(purchaseId);
+    } finally {
+      setOpeningPortal(null);
+    }
+  }
+
   const dateLocale = DATE_LOCALES[lang] || "en-US";
   const pricing = getOraxPlusPricing(pricingRegion, lang);
   const hasUnassignedActivePurchase = purchases.some(
@@ -356,6 +376,26 @@ function UserSettingsContent({
                     {" · "}
                     {formatDate(purchase.purchasedAt)}
                   </span>
+                  {purchase.source === "stripe" && purchase.active &&
+                    purchase.platform === platform.slug && purchase.stripe.customerId && (
+                      <div className={styles.buttonRow}>
+                        <button
+                          type="button"
+                          className={styles.primaryButton}
+                          disabled={openingPortal !== null}
+                          onClick={() => manageSubscription(purchase.id)}
+                        >
+                          {openingPortal === purchase.id
+                            ? t("common.loading")
+                            : t("userSettings.manageSubscription")}
+                        </button>
+                        {portalError === purchase.id && (
+                          <span role="alert" className={styles.error}>
+                            {t("userSettings.portalFailed")}
+                          </span>
+                        )}
+                      </div>
+                    )}
                 </div>
                 <button
                   type="button"
