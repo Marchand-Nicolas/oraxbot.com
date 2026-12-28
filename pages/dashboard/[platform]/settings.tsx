@@ -91,7 +91,12 @@ interface SelfHostedInstanceData {
   originUrl: string;
   botUserId: string | null;
   botUsername: string | null;
-  status: "running" | "paused_no_plus" | "invalid_token" | "unreachable" | string;
+  status:
+    | "running"
+    | "paused_no_plus"
+    | "invalid_token"
+    | "unreachable"
+    | string;
   connected?: boolean;
   lastError: string | null;
 }
@@ -182,7 +187,9 @@ function UserSettings({
       window.history.replaceState(
         {},
         "",
-        window.location.pathname + (search ? `?${search}` : "") + window.location.hash,
+        window.location.pathname +
+          (search ? `?${search}` : "") +
+          window.location.hash,
       );
     }
   }, []);
@@ -322,7 +329,10 @@ function UserSettingsContent({
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <Link href={`/dashboard/${platform.slug}`} aria-label={t("userSettings.back")}>
+        <Link
+          href={`/dashboard/${platform.slug}`}
+          aria-label={t("userSettings.back")}
+        >
           <svg
             className={styles.back}
             fill="none"
@@ -351,7 +361,9 @@ function UserSettingsContent({
       )}
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{t("userSettings.purchaseHistory")}</h2>
+        <h2 className={styles.sectionTitle}>
+          {t("userSettings.purchaseHistory")}
+        </h2>
         {historyLoading ? (
           <p className={styles.empty}>{t("common.loading")}</p>
         ) : historyError ? (
@@ -376,12 +388,14 @@ function UserSettingsContent({
                     {" · "}
                     {formatDate(purchase.purchasedAt)}
                   </span>
-                  {purchase.source === "stripe" && purchase.active &&
-                    purchase.platform === platform.slug && purchase.stripe.customerId && (
+                  {purchase.source === "stripe" &&
+                    purchase.active &&
+                    purchase.platform === platform.slug &&
+                    purchase.stripe.customerId && (
                       <div className={styles.buttonRow}>
                         <button
                           type="button"
-                          className={styles.primaryButton}
+                          className={styles.smallButton}
                           disabled={openingPortal !== null}
                           onClick={() => manageSubscription(purchase.id)}
                         >
@@ -411,7 +425,9 @@ function UserSettingsContent({
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>{t("userSettings.supportTitle")}</h2>
+        <h2 className={styles.sectionTitle}>
+          {t("userSettings.supportTitle")}
+        </h2>
         <p className={styles.supportText}>{t("userSettings.supportDesc")}</p>
         <a className={styles.supportLink} href={`mailto:${supportEmail}`}>
           {supportEmail}
@@ -864,7 +880,10 @@ function PurchaseDetailsModal({
           </div>
         </div>
         <dl className={styles.details}>
-          <Detail label={t("userSettings.purchasedAt")} value={formatDate(purchase.purchasedAt)} />
+          <Detail
+            label={t("userSettings.purchasedAt")}
+            value={formatDate(purchase.purchasedAt)}
+          />
           <Detail
             label={t("userSettings.expiresAt")}
             value={
@@ -883,7 +902,10 @@ function PurchaseDetailsModal({
               value={purchase.previousGuildId}
             />
           )}
-          <Detail label={t("userSettings.platform")} value={purchase.platform} />
+          <Detail
+            label={t("userSettings.platform")}
+            value={purchase.platform}
+          />
           {purchase.stripe.customerId && (
             <Detail
               label={t("userSettings.stripeCustomer")}
@@ -909,7 +931,10 @@ function PurchaseDetailsModal({
             />
           )}
           {purchase.sourceRef && (
-            <Detail label={t("userSettings.reference")} value={purchase.sourceRef} />
+            <Detail
+              label={t("userSettings.reference")}
+              value={purchase.sourceRef}
+            />
           )}
         </dl>
       </section>

@@ -305,6 +305,18 @@
   background: #4a7de0;
 }
 
+.smallButton {
+  padding: 6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5b8def;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .primaryButton:disabled {
   opacity: 0.55;
   cursor: not-allowed;
