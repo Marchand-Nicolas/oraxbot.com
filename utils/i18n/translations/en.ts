@@ -71,8 +71,6 @@ const en = {
     learnMore: "Learn more",
     voteExpiresIn:
       "Expires in {time}, vote again to extend your plan.",
-    battleRewardExpiresIn:
-      "🏆 Won in the Group Battle, expires in {time}.",
     ownedGroups: "owned groups",
     channelsPerGroup: "channels per group",
     chooseContribution: "Choose your contribution",
@@ -571,7 +569,6 @@ const en = {
     addToFluxer: "Add to Fluxer",
     docs: "Docs",
     explore: "Explore groups",
-    leaderboard: "Group Battle leaderboard",
     autoTranslateGuide: "Auto-translation guide",
     supportServer: "Support server",
     github: "GitHub",
@@ -774,44 +771,6 @@ const en = {
     selectServerChannelFirst: "Please select a server and a channel first.",
     closePublishMenu: "Close publish menu",
     closeJoinMenu: "Close join menu",
-  },
-
-  leaderboard: {
-    metaTitle: "Group Battle leaderboard — Orax",
-    metaDescription:
-      "Every month, interserver groups compete to be the most active community on Orax. See the live leaderboard.",
-    metaKeywords:
-      "Orax leaderboard, group battle, most active Discord groups, interserver ranking",
-    ogImageAlt: "Orax logo",
-    pageTitle: "Group Battle",
-    pageSubtitle:
-      "Every month, interserver groups compete to be the most active community on Orax.",
-    endsIn: "season ends in",
-    seasonEnded: "season ended",
-    countdown: {
-      days: "Days",
-      hours: "Hours",
-      minutes: "Minutes",
-      seconds: "Seconds",
-      aria: "Time left in the season",
-    },
-    loading: "Loading leaderboard…",
-    loadError: "An error occurred while loading the leaderboard. Please try again.",
-    empty: "No group has scored yet this season. Be the first!",
-    points: "{points} pts",
-    authors: "{count} authors",
-    bonus: "+{bonus} bonus",
-    boostTooltip: "Vote boost active: +{bonus} points",
-    moreServers: "{count} more server(s)",
-    movedUp: "Moved up",
-    movedDown: "Moved down",
-    howToTitle: "How it works",
-    howToChat: "Every message of at least 4 words earns points for your group (max 4 messages per person per minute, so spam doesn't help).",
-    howToDiversity: "The more different people take part, the bigger your group's bonus.",
-    howToVote: "Each vote for Orax (Top.gg, Botillon) boosts your group by +10% for 12h. Votes stack!",
-    howToSeason: "Scores reset on the 1st of every month (UTC).",
-    useCommand: "Use /battle in a linked channel to see your group's rank and boost it.",
-    learnMore: "Learn more",
   },
 
   join: {

@@ -19,7 +19,6 @@ const LOCALIZED_PATHS = [
   "/pricing",
   "/login",
   "/explore",
-  "/leaderboard",
   "/blog/discord-auto-translation-free",
 ] as const;
 
@@ -90,7 +89,6 @@ export const config = {
     "/pricing",
     "/login",
     "/explore",
-    "/leaderboard",
     "/blog/discord-auto-translation-free",
   ],
 };

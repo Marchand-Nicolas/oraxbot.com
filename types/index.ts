@@ -49,7 +49,6 @@ export interface OraxPlusStatus {
       | "stripe"
       | "stripe_lifetime"
       | "manual"
-      | "battle_reward"
       | string;
     sourceRef?: string | null;
     userId?: string | null;
@@ -84,29 +83,6 @@ export interface ExploreGroup {
   message_count?: number;
   vote?: number;
   [key: string]: unknown;
-}
-
-export interface BattleLeaderboardGroup {
-  rank: number;
-  id: string;
-  name: string;
-  score: number;
-  message_count: number;
-  unique_authors: number;
-  active_boosts: number;
-  total_bonus: number;
-  server_icons: string[];
-  servers?: { name: string; icon: string | null }[];
-  server_count?: number;
-}
-
-export interface BattleLeaderboardResponse {
-  result: boolean;
-  season: number;
-  starts_at: string;
-  ends_at: string;
-  finished: boolean;
-  groups: BattleLeaderboardGroup[];
 }
 
 export interface PublicServer {

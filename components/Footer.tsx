@@ -27,7 +27,6 @@ const LOCALIZED_PATHS = new Set([
   "/pricing",
   "/login",
   "/explore",
-  "/leaderboard",
   "/blog/discord-auto-translation-free",
 ]);
 
@@ -240,7 +239,6 @@ export default function Footer({
           external: true,
         },
         { label: t("siteFooter.explore"), href: localizedPath(lang, "/explore") },
-        { label: t("siteFooter.leaderboard"), href: localizedPath(lang, "/leaderboard") },
         {
           label: t("siteFooter.autoTranslateGuide"),
           href: localizedPath(lang, "/blog/discord-auto-translation-free"),

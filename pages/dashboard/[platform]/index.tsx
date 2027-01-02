@@ -328,21 +328,9 @@ function Dashboard({
   const isPaidSupporter = Boolean(
     oraxPlus?.active && (source === "stripe" || source === "stripe_lifetime"),
   );
-  const isBattleReward = Boolean(
-    oraxPlus?.active && source === "battle_reward",
-  );
-  const battleRewardExpiresIn = isBattleReward
-    ? formatRemainingPlanTime(oraxPlus?.entitlement?.expiresAt)
-    : null;
-  const showVoteButton =
-    voteProvider && (!oraxPlus?.active || source === voteSource);
-  const showMonthlyButton =
-    !oraxPlus?.active || source === voteSource || isBattleReward;
-  const showLifetimeButton =
-    !oraxPlus?.active ||
-    source === voteSource ||
-    source === "stripe" ||
-    isBattleReward;
+  const showMonthlyButton = !oraxPlus?.active || source === voteSource;
+  const showVoteButton = voteProvider && showMonthlyButton;
+  const showLifetimeButton = showMonthlyButton || source === "stripe";
   const isAtGroupLimit = ownedGroupsCount >= groupLimit;
 
   const startOraxPlusCheckout = (
@@ -663,13 +651,6 @@ function Dashboard({
           {votePlanExpiresIn && (
             <p className={styles.planRenewalNote}>
               {tt("oraxPlus.voteExpiresIn", { time: votePlanExpiresIn })}
-            </p>
-          )}
-          {battleRewardExpiresIn && (
-            <p className={styles.planRenewalNote}>
-              {tt("oraxPlus.battleRewardExpiresIn", {
-                time: battleRewardExpiresIn,
-              })}
             </p>
           )}
         </div>

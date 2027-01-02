@@ -493,17 +493,9 @@ function SelfHostedFluxerSection({
     : undefined;
   const voteSource =
     platform.vote?.provider === "fluxerlist" ? "fluxerlist_vote" : "topgg_vote";
-  const showVoteButton = Boolean(
-    voteLabel && (!oraxPlusActive || oraxPlusSource === voteSource),
-  );
-  const isBattleReward = oraxPlusActive && oraxPlusSource === "battle_reward";
-  const showMonthlyButton =
-    !oraxPlusActive || oraxPlusSource === voteSource || isBattleReward;
-  const showLifetimeButton =
-    !oraxPlusActive ||
-    oraxPlusSource === voteSource ||
-    oraxPlusSource === "stripe" ||
-    isBattleReward;
+  const showMonthlyButton = !oraxPlusActive || oraxPlusSource === voteSource;
+  const showVoteButton = Boolean(voteLabel && showMonthlyButton);
+  const showLifetimeButton = showMonthlyButton || oraxPlusSource === "stripe";
 
   useEffect(() => {
     if (!targetGuildId && guilds[0]?.id) {

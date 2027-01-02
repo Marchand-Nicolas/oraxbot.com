@@ -66,8 +66,6 @@ const fr: Translation = {
     learnMore: "En savoir plus",
     voteExpiresIn:
       "Expire dans {time}, votez à nouveau pour prolonger votre plan.",
-    battleRewardExpiresIn:
-      "🏆 Gagné à la Battle de groupes, expire dans {time}.",
     ownedGroups: "groupes possédés",
     channelsPerGroup: "canaux par groupe",
     chooseContribution: "Choisis ta contribution",
@@ -595,7 +593,6 @@ const fr: Translation = {
     addToFluxer: "Ajouter à Fluxer",
     docs: "Documentation",
     explore: "Explorer les groupes",
-    leaderboard: "Classement de la Battle",
     autoTranslateGuide: "Guide de traduction automatique",
     supportServer: "Serveur de support",
     github: "GitHub",
@@ -802,50 +799,6 @@ const fr: Translation = {
     selectServerChannelFirst: "Sélectionnez d'abord un serveur et un salon.",
     closePublishMenu: "Fermer le menu de publication",
     closeJoinMenu: "Fermer le menu pour rejoindre un groupe",
-  },
-
-  leaderboard: {
-    metaTitle: "Classement de la Battle de groupes — Orax",
-    metaDescription:
-      "Chaque mois, les groupes interserveurs s'affrontent pour devenir la communauté la plus active d'Orax. Découvrez le classement en direct.",
-    metaKeywords:
-      "classement Orax, battle de groupes, groupes Discord les plus actifs, classement interserveur",
-    ogImageAlt: "Logo Orax",
-    pageTitle: "Battle de groupes",
-    pageSubtitle:
-      "Chaque mois, les groupes interserveurs s'affrontent pour devenir la communauté la plus active d'Orax.",
-    endsIn: "fin de la saison dans",
-    seasonEnded: "saison terminée",
-    countdown: {
-      days: "Jours",
-      hours: "Heures",
-      minutes: "Minutes",
-      seconds: "Secondes",
-      aria: "Temps restant dans la saison",
-    },
-    loading: "Chargement du classement…",
-    loadError:
-      "Une erreur est survenue lors du chargement du classement. Veuillez réessayer.",
-    empty:
-      "Aucun groupe n'a encore marqué de points cette saison. Soyez les premiers !",
-    points: "{points} pts",
-    authors: "{count} auteurs",
-    bonus: "+{bonus} de bonus",
-    boostTooltip: "Boost de vote actif : +{bonus} de points",
-    moreServers: "{count} autre(s) serveur(s)",
-    movedUp: "A gagné des places",
-    movedDown: "A perdu des places",
-    howToTitle: "Comment ça marche",
-    howToChat:
-      "Chaque message d'au moins 4 mots rapporte des points à votre groupe (max 4 messages par personne et par minute : spammer ne sert à rien).",
-    howToDiversity:
-      "Plus il y a de personnes différentes qui participent, plus le bonus de votre groupe est grand.",
-    howToVote:
-      "Chaque vote pour Orax (Top.gg, Botillon) donne +10 % de points à votre groupe pendant 12h. Les votes se cumulent !",
-    howToSeason: "Les scores sont remis à zéro le 1er de chaque mois (UTC).",
-    useCommand:
-      "Utilisez /battle dans un salon lié pour voir le rang de votre groupe et le booster.",
-    learnMore: "En savoir plus",
   },
 
   join: {
