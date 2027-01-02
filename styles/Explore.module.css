@@ -270,10 +270,6 @@
 }
 
 .card:hover {
-  transform: translateY(-5px);
-  box-shadow:
-    0 20px 44px rgba(0, 128, 210, 0.22),
-    0 14px 32px rgba(1, 4, 12, 0.65);
   border-color: rgba(23, 195, 248, 0.55);
 }
 
@@ -347,7 +343,7 @@
 
 .card:hover .cardImage,
 .card:hover .cardCover {
-  transform: scale(1.04);
+  transform: scale(1);
 }
 
 .coverIcon {
